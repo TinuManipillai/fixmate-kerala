@@ -319,4 +319,21 @@ ARTICLES_DAILY = [
 <p>If water is leaking near a switch board, socket, water heater or the washing machine plug, switch off that circuit at the MCB before you go near it. Do not stand in water and touch electrical points.</p>
 <p>FixMate Kerala offers plumber services, including tap, valve and sink pipe repairs, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-11-28"),
+    ("drilling-walls-tv-shelf-curtain-rod-safely", "Hanging a TV, Shelf or Curtain Rod? How to Drill Walls Safely",
+     "How to drill and fix a wall mounted TV, shelf or curtain rod safely in Kerala homes, avoiding hidden wires and pipes, and when to call a handyman.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>Before Christmas and the New Year, many families put up a new TV, a few shelves, fresh curtains or a hook for the Christmas star. Drilling a hole looks like a five minute job, but a hole in the wrong place can hit a concealed wire or water pipe, and a bracket fixed with the wrong plug can pull out of the wall later with the TV or shelf on it.</p>
+<div class="tip"><b>Quick tip:</b> wires inside walls usually run straight up or down from switch boards and sockets, or straight across from them. Avoid drilling directly above, below or beside a switch board or socket.</div>
+<h2>1. Check the wall before you drill</h2>
+<ul><li>Find out if the wall is brick, laterite, concrete block, solid concrete or gypsum board. Each needs a different bit and fixing</li><li>Do not drill directly above or below taps, in bathroom and kitchen walls near pipes, or close to the water heater</li><li>Keep away from the line of switch boards, sockets and the distribution board</li><li>If you have an old house plan or wiring photos taken during construction, look at them first</li></ul>
+<h2>2. Use the right fixing</h2>
+<ul><li>Use a masonry bit and proper wall plugs of the size the screw needs. A loose plug will not hold</li><li>A TV needs a bracket made for its size and weight, fixed on a solid wall, not on a gypsum partition or false ceiling</li><li>Shelves that will hold books or vessels need strong brackets and enough screws, not just two small plugs</li><li>Curtain rods on a long window need a middle support so they do not bend</li><li>Old walls with damp or loose plaster may not hold screws well. Fix into the solid wall behind, not just the plaster</li></ul>
+<h2>3. Drill safely</h2>
+<ul><li>Wear safety glasses and keep children away from the area</li><li>Check that the drill cable and plug are not damaged, and do not use the drill with wet hands</li><li>Stand on a stable ladder, not on a chair or stool</li><li>If the drill suddenly goes in easily, hits metal or you see copper or water, stop at once</li><li>Mark and measure twice before drilling, so you do not end up with extra holes</li></ul>
+<h2>4. When to call a handyman</h2>
+<p>Call a handyman for a large TV, heavy shelves, mirrors, high curtain rods, gypsum board walls, or if you are not sure what is inside the wall. A handyman brings the right drill bits, plugs and level, fixes brackets firmly, and can patch extra holes. If the TV needs a new socket nearby, an electrician should do that wiring.</p>
+<h2>Safety note</h2>
+<p>If you drill into a wire, do not touch the drill bit or the hole. Switch off the main switch or MCB first, then call an electrician. If you hit a water pipe, close the main valve or the tank outlet valve and call a plumber. Do not plaster over a damaged wire or pipe.</p>
+<p>FixMate Kerala offers handyman services, including TV mounting, shelf, curtain rod and wall fixing work, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-11-29"),
 ]
