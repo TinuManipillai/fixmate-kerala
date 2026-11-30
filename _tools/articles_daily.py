@@ -336,4 +336,23 @@ ARTICLES_DAILY = [
 <p>If you drill into a wire, do not touch the drill bit or the hole. Switch off the main switch or MCB first, then call an electrician. If you hit a water pipe, close the main valve or the tank outlet valve and call a plumber. Do not plaster over a damaged wire or pipe.</p>
 <p>FixMate Kerala offers handyman services, including TV mounting, shelf, curtain rod and wall fixing work, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-11-29"),
+    ("cctv-not-recording-offline-blurry-checks", "CCTV Camera Offline, Blurry or Not Recording? Checks Before You Travel for the Holidays",
+     "Simple checks for a home CCTV camera that is offline on the phone, blurry at night or not recording, before you travel for Christmas, and when to call a technician.",
+     "cctv-installation", "/images/cctv-installation-north-paravur.jpg", """
+<p>Many families travel in December for Christmas, the New Year or to visit relatives. This is when you depend on the CCTV most, and it is also when people find out that a camera stopped recording weeks ago or that the phone app has not shown live video for a while.</p>
+<div class="tip"><b>Quick tip:</b> do not only check live view. Open the playback for yesterday on each camera. A camera can show live video and still not be recording to the DVR, NVR or memory card.</div>
+<h2>1. Camera not showing on the phone</h2>
+<ul><li>Check that the home router is working. If the WiFi or broadband is down, the app cannot connect</li><li>Restart the router and the DVR or NVR once, switching them off for a minute</li><li>If you changed the WiFi password or the router recently, WiFi cameras need to be connected again</li><li>If live view works at home but not outside, the problem is usually with the internet connection or app settings</li></ul>
+<h2>2. Not recording or old footage missing</h2>
+<ul><li>Check the date and time on the DVR or NVR. A wrong date makes it hard to find recordings</li><li>See if the hard disk or memory card shows an error, full or not detected message</li><li>Make sure recording mode is set to continuous or motion, not switched off</li></ul>
+<h2>3. Blurry picture or poor night view</h2>
+<ul><li>Wipe the camera glass gently with a soft dry cloth. Dust, spider webs and water marks are common after the rains</li><li>Check that a plant, a new light or a decoration is not blocking the view or shining into the lens</li><li>If the night picture is white or foggy, a spider web or a nearby wall reflecting the infrared light is often the cause</li><li>Look for water inside the camera glass or loose camera mounting after strong wind</li></ul>
+<h2>4. Before you travel</h2>
+<ul><li>Check live view and playback on every camera from your phone</li><li>Keep the DVR or NVR and router on a UPS or inverter if possible, so a power cut does not stop recording</li><li>Do not leave the DVR in an open place where someone can take it away. Keep it in a closed spot with air flow</li><li>Change the default password of the DVR and the app to a strong one</li></ul>
+<h2>5. When to call a technician</h2>
+<p>Call a CCTV technician if a camera shows no video at all, the hard disk is not detected, cables are cut or chewed by rats, there is water inside a camera, or a camera keeps going off and on. The technician can test the cables, power supply, connectors and disk, and move or replace cameras if needed.</p>
+<h2>Safety note</h2>
+<p>Do not open the DVR, power adapter or camera while it is connected to power. Use a stable ladder for high cameras and do not work on outdoor cameras in rain or near overhead electric lines.</p>
+<p>FixMate Kerala offers CCTV installation and repair services in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-11-30"),
 ]
