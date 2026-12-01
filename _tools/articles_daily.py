@@ -355,4 +355,23 @@ ARTICLES_DAILY = [
 <p>Do not open the DVR, power adapter or camera while it is connected to power. Use a stable ladder for high cameras and do not work on outdoor cameras in rain or near overhead electric lines.</p>
 <p>FixMate Kerala offers CCTV installation and repair services in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-11-30"),
+    ("ants-in-kitchen-home-kerala", "Ants in the Kitchen and House? Simple Ways to Stop Them in Kerala Homes",
+     "Why ants keep coming into Kerala kitchens and rooms, simple safe steps to clear the trail and block their way in, ants in switch boards, and when to call pest control.",
+     "pest-control", "/images/pest-control-north-paravur.jpg", """
+<p>As the rains end and the weather turns dry, many Kerala homes see long lines of ants on the kitchen counter, around the sugar tin, near the pet bowl or along the wall. Ants come in looking for food and water. If you only kill the ants you see, more will follow the same path.</p>
+<div class="tip"><b>Quick tip:</b> do not just sweep the ants away. Wipe the whole trail with soapy water. Ants follow a scent trail, and wiping it off stops others from finding the same way.</div>
+<h2>1. Remove what they come for</h2>
+<ul><li>Keep sugar, jaggery, honey, biscuits and snacks in containers with tight lids</li><li>Wipe the counter and stove after cooking and do not leave dirty vessels overnight</li><li>Empty the kitchen waste bin daily and keep it closed</li><li>Do not leave pet food out for long, and clean the area around the bowl</li><li>Fix dripping taps and wet spots under the sink, since ants also come for water</li></ul>
+<h2>2. Find where they come in</h2>
+<p>Follow the line of ants back to where it starts. Common entry points are gaps around window frames, cracks in the wall or floor, holes where pipes and wires enter, and gaps under doors. Fill small cracks with suitable filler or putty, and seal gaps around pipes.</p>
+<h2>3. Outside the house</h2>
+<ul><li>Cut back tree branches and plants that touch the walls or roof, since ants use them as a bridge</li><li>Do not stack firewood, coconut husk or old materials against the wall</li><li>Clear leaf piles and stagnant water near the house</li></ul>
+<h2>4. Ants in switch boards and appliances</h2>
+<p>Ants sometimes build nests inside switch boards, meter boxes, the inverter or the back of a TV, because these places are warm and dry. Do not spray insecticide or water into a switch board or appliance. Switch off power and call an electrician or technician to open and clean it safely.</p>
+<h2>5. When to call pest control</h2>
+<p>Call pest control if ants keep coming back after cleaning, you find nests inside walls or wooden furniture, there are many biting red ants, or ants are in several rooms. A pest control team can find the nests and treat them in a way that is suitable for homes.</p>
+<h2>Safety note</h2>
+<p>Do not spray insecticide on food, plates, the stove or counters where you cook. Keep ant powders, gels and sprays away from children and pets, and read the label before use. If someone is bitten and has swelling that spreads or trouble breathing, see a doctor at once.</p>
+<p>FixMate Kerala offers pest control services in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-01"),
 ]
