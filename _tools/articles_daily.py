@@ -374,4 +374,24 @@ ARTICLES_DAILY = [
 <p>Do not spray insecticide on food, plates, the stove or counters where you cook. Keep ant powders, gels and sprays away from children and pets, and read the label before use. If someone is bitten and has swelling that spreads or trouble breathing, see a doctor at once.</p>
 <p>FixMate Kerala offers pest control services in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-01"),
+    ("kitchen-chimney-exhaust-fan-grease-cleaning", "Greasy Kitchen Chimney or Exhaust Fan? How to Clean It Before Christmas",
+     "How to safely clean a greasy kitchen chimney filter and exhaust fan in a Kerala home, how often to do it, what not to use, and when to call a cleaning team.",
+     "home-deep-cleaning", "/images/home-deep-cleaning-north-paravur.jpg", """
+<p>Kerala cooking uses a lot of oil, from frying fish to making snacks for Christmas and New Year. Over time, the oily smoke sticks to the kitchen chimney filter, the exhaust fan blades and the wall around them. A greasy chimney pulls less smoke, makes more noise and leaves the kitchen smelling of old oil. December, before the festival cooking starts, is a good time to clean it.</p>
+<div class="tip"><b>Quick tip:</b> soak the chimney filters in hot water with dish wash liquid and a little baking soda for 20 to 30 minutes before scrubbing. The grease comes off much more easily.</div>
+<h2>1. Signs it needs cleaning</h2>
+<ul><li>Smoke and cooking smell stay in the kitchen even with the chimney on</li><li>Oil drips from the filter or the chimney body</li><li>The fan sounds louder than before or shakes</li><li>Exhaust fan blades and the mesh outside are covered with sticky black dust</li></ul>
+<h2>2. Cleaning the chimney filter</h2>
+<ul><li>Switch off the chimney and the plug point, and let the stove and chimney cool down</li><li>Remove the filters as shown in the user manual</li><li>Soak them in hot soapy water, then scrub gently with a soft brush</li><li>Rinse well and let them dry fully before fixing them back</li><li>Wipe the outside body and the oil collector cup with a cloth and mild soap</li></ul>
+<p>If your chimney has an auto clean option, it still needs the oil collector emptied regularly. Follow the maker's manual for how often to clean.</p>
+<h2>3. Cleaning the exhaust fan</h2>
+<ul><li>Switch off the fan and also switch off its switch or MCB, so nobody turns it on by mistake</li><li>Remove the front grill if it comes off easily and wash it in soapy water</li><li>Wipe the blades with a cloth dipped in soapy water and squeezed well. Do not pour water into the motor</li><li>Clear spider webs and dust from the outside mesh or shutter</li></ul>
+<h2>4. What not to do</h2>
+<ul><li>Do not use caustic soda or strong drain cleaners on aluminium filters. They can damage the metal</li><li>Do not use steel wool on painted or glass chimney surfaces</li><li>Do not spray water or cleaner into the motor or switch area</li><li>Do not run the chimney without its filters</li></ul>
+<h2>5. When to call for help</h2>
+<p>Call a cleaning team if the grease is thick and hard, the chimney is high and hard to reach, or the whole kitchen needs deep cleaning. If the motor hums but does not turn, smells of burning, or the lights and switches on the chimney stop working, call a technician or electrician to check it.</p>
+<h2>Safety note</h2>
+<p>A thick layer of grease can catch fire from a high flame. Do not let oil overheat or flames rise high under a dirty chimney. Always switch off power before cleaning, keep the gas stove off, and use a stable stool or ladder, not a chair, to reach high places.</p>
+<p>FixMate Kerala offers home deep cleaning services, including kitchen cleaning, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-02"),
 ]
