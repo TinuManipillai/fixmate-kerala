@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /products/
 
 Sitemap: https://fixmatekerala.com/sitemap.xml
