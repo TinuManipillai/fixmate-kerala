@@ -394,4 +394,23 @@ ARTICLES_DAILY = [
 <p>A thick layer of grease can catch fire from a high flame. Do not let oil overheat or flames rise high under a dirty chimney. Always switch off power before cleaning, keep the gas stove off, and use a stable stool or ladder, not a chair, to reach high places.</p>
 <p>FixMate Kerala offers home deep cleaning services, including kitchen cleaning, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-02"),
+    ("bed-bugs-mattress-sofa-signs-kerala", "Bed Bugs in Your Bed or Sofa? Signs to Look For and What to Do",
+     "How to spot bed bugs in beds, mattresses and sofas in a Kerala home, what you can do yourself, what not to do, and when to call pest control.",
+     "pest-control", "/images/pest-control-north-paravur.jpg", """
+<p>December is a busy month in Kerala homes. Relatives come to stay for Christmas and New Year, families travel, and extra mattresses and pillows come out of storage. Bed bugs often travel in bags, used furniture and bedding, so this is a time when many homes first notice them. They are small, hide well and bite at night, so it helps to know the signs early.</p>
+<div class="tip"><b>Quick tip:</b> after a trip, open your bags on a hard floor or in the bathroom, not on the bed, and check the seams before putting them away. Wash travel clothes in hot water if the fabric allows.</div>
+<h2>1. Signs of bed bugs</h2>
+<ul><li>Itchy red bites in a line or small group, often on arms, neck or legs, that appear after sleeping</li><li>Small dark spots or stains on sheets, mattress seams or the sofa</li><li>Tiny reddish brown insects, about the size of an apple seed, in seams and joints</li><li>Pale shed skins or a sweet, musty smell where many are hiding</li></ul>
+<h2>2. Where to check</h2>
+<p>Use a torch and look closely at mattress seams and corners, the joints of a wooden cot, gaps in the headboard, sofa cushions and folds, and cracks in the wall near the bed. Also check behind loose wallpaper, photo frames and switch boards near the bed, but do not open switch boards yourself.</p>
+<h2>3. What you can do yourself</h2>
+<ul><li>Wash bedsheets, pillow covers and curtains in hot water and dry them well in strong sunlight</li><li>Vacuum mattresses, sofa seams and the floor around the bed, then empty the vacuum bag outside</li><li>Move the bed slightly away from the wall and keep bedsheets from touching the floor</li><li>Reduce clutter under the bed, where bed bugs can hide</li><li>Fill cracks in wooden cots and walls near the bed</li></ul>
+<h2>4. What not to do</h2>
+<ul><li>Do not spray kerosene, petrol or other fuels on beds or furniture. It is a serious fire risk and does not solve the problem</li><li>Do not use farm pesticides or mix chemicals inside the house</li><li>Do not move an infested mattress or sofa to another room. You may spread the bugs</li></ul>
+<h2>5. When to call pest control</h2>
+<p>Bed bugs are hard to remove fully with home cleaning alone, because eggs hide deep in seams and cracks. Call pest control if bites continue after cleaning, you see bugs in more than one room, or guests are coming soon. A pest control team can inspect the bed, sofa and room and treat it in a way that is suitable for homes. Sofa and mattress cleaning after treatment also helps.</p>
+<h2>Safety note</h2>
+<p>Keep children and pets away from any treated area until it is safe, as told by the pest control team. Read the label of any product before use. If bites become swollen, infected or very itchy, see a doctor.</p>
+<p>FixMate Kerala offers pest control services in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-03"),
 ]
