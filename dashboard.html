@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 7: Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 8: editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -185,6 +185,8 @@ function card(r){
   <ul>${items}</ul>${Number(r.total)?`<div><b>Booked total: ${rs(r.total)}</b></div>`:''}
   <div class="links" style="margin-top:8px"><a href="tel:+${ph.length===10?'91'+ph:ph}">Call customer</a><a href="${wa}" target="_blank">WhatsApp customer</a></div>
   <div class="grid">
+   <div style="grid-column:span 2"><label>Title (work and location)</label><input type="text" value="${esc(r.name)}" onchange="upd(${r.id},'name',this.value)"></div>
+   <div><label>Location</label><input type="text" value="${esc(r.area)}" placeholder="Area or landmark" onchange="upd(${r.id},'area',this.value)"></div>
    <div><label>Status</label><select onchange="upd(${r.id},'status',this.value)">${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></div>
    <div><label>Total payment (Rs)</label><input type="number" value="${r.total_payment!=null?r.total_payment:''}" placeholder="${Math.round(Number(r.total)||0)}" onchange="upd(${r.id},'total_payment',this.value)"></div>
    <div><label>Paid to Sanal (Rs)</label><input type="number" value="${r.sanal_payout!=null?r.sanal_payout:''}" onchange="upd(${r.id},'sanal_payout',this.value)"></div>
