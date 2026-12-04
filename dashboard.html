@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 10: new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 11: search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -108,6 +108,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 <nav class="tabs"><button class="tab on" id="tabB" onclick="tab('b')">Bookings</button><button class="tab" id="tabT" onclick="tab('t')">Tasks<em id="todayCount" hidden></em></button><button class="tab" id="tabP" onclick="tab('p')" hidden>Partners</button></nav>
 <div class="wrap" id="bookView">
   <div class="stats" id="stats"></div>
+  <input id="q" type="search" placeholder="Search by phone number (any digits, e.g. last 4), title, location or order no" oninput="render()" style="margin-bottom:12px">
   <div class="filters" id="filters"></div>
   <div id="list"></div>
 </div>
@@ -169,7 +170,9 @@ function render(){
   const settled=act.filter(r=>r.status==='Payment settled').reduce((s,r)=>s+(profit(r)||0),0);
   $('stats').innerHTML=[['Bookings',rows.length],['New',rows.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to Sanal',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
   $('filters').innerHTML=['All','WhatsApp leads',...STATUSES].map(s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${s}</button>`).join('');
-  const list=rows.filter(r=>filter==='All'||(filter==='WhatsApp leads'?String(r.order_no||'').startsWith('WA-'):r.status===filter));
+  const qv=($('q')&&$('q').value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
+  const hit=r=>!qv||(qd.length>=2&&String(r.phone||'').replace(/\D/g,'').includes(qd))||[r.name,r.area,r.order_no].some(x=>String(x||'').toLowerCase().includes(qv));
+  const list=rows.filter(hit).filter(r=>filter==='All'||(filter==='WhatsApp leads'?String(r.order_no||'').startsWith('WA-'):r.status===filter));
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No bookings here yet</div>';
 }
 function setF(s){filter=s;render();}
