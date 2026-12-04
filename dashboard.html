@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 9: customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 10: new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -38,7 +38,7 @@ input,select,textarea{font-family:inherit;font-size:14px;padding:9px 10px;border
 .badge{font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px;background:#ffe9dc;color:#b34700;white-space:nowrap}
 .src{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;background:#eef0f7;color:var(--dark)}.src.fb{background:#e7f0ff;color:#1559c6}.src.ig{background:#fde7f3;color:#b0186f}.src.wa{background:#e3f8ea;color:#14753a}
 .phone{font-size:15px;font-weight:700;margin-top:3px}.phone a{color:var(--dark);text-decoration:none}
-.badge.s5,.badge.s6{background:#dcf5e4;color:#14753a}
+.badge.s6,.badge.s7,.badge.s8{background:#dcf5e4;color:#14753a}
 ul{margin:8px 0;padding-left:18px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 .grid label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
@@ -141,7 +141,8 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const CONFIG={url:'https://jwdybqxlqnenjvvtaiww.supabase.co',key:'sb_publishable_SUxPMzkPftNsYKkEGlbQwA_qldP4f6K'};
-const STATUSES=['New','Forwarded to Sanal','Sanal called','Visit scheduled','Visit done','Payment received by Sanal','Payment settled'];
+const STATUSES=['New','Responded to first message','Follow up message sent','Work details and location got','Work details checked with Sanal','Work scheduled','Work done','Payment received by Sanal','Payment settled'];
+const PAID_FROM=STATUSES.indexOf('Payment received by Sanal');
 const PEOPLE={'tinu_m_nair@yahoo.co.in':'Tinu','prayogamarketing@gmail.com':'Parvathy'};
 const SECTION_ORDER=['Claude','WhatsApp check','Week 1','Week 2','Week 3','Week 4','Week 5','December trip','Added tasks'];
 const sb=window.supabase.createClient(CONFIG.url,CONFIG.key);
@@ -162,7 +163,7 @@ function pay(r){return r.total_payment!=null&&r.total_payment!==''?Number(r.tota
 function profit(r){return r.sanal_payout==null||r.sanal_payout===''?null:pay(r)-Number(r.sanal_payout);}
 function render(){
   const act=rows;
-  const collected=act.filter(r=>STATUSES.indexOf(r.status)>=5).reduce((s,r)=>s+pay(r),0);
+  const collected=act.filter(r=>STATUSES.indexOf(r.status)>=PAID_FROM).reduce((s,r)=>s+pay(r),0);
   const payouts=act.filter(r=>r.sanal_payout!=null).reduce((s,r)=>s+Number(r.sanal_payout),0);
   const prof=act.reduce((s,r)=>s+(profit(r)||0),0);
   const settled=act.filter(r=>r.status==='Payment settled').reduce((s,r)=>s+(profit(r)||0),0);
