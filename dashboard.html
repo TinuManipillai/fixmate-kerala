@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 11: search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 12: top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -163,18 +163,22 @@ async function load(){const {data,error}=await sb.from('bookings').select('*').o
 function pay(r){return r.total_payment!=null&&r.total_payment!==''?Number(r.total_payment):Number(r.total)||0;}
 function profit(r){return r.sanal_payout==null||r.sanal_payout===''?null:pay(r)-Number(r.sanal_payout);}
 function render(){
-  const act=rows;
+  const qv=($('q')&&$('q').value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
+  const hit=r=>!qv||(qd.length>=2&&String(r.phone||'').replace(/\D/g,'').includes(qd))||[r.name,r.area,r.order_no].some(x=>String(x||'').toLowerCase().includes(qv));
+  const inF=(r,f)=>f==='All'||(f==='WhatsApp leads'?String(r.order_no||'').startsWith('WA-'):r.status===f);
+  const base=rows.filter(hit);
+  const list=base.filter(r=>inF(r,filter));
+  const act=list;
   const collected=act.filter(r=>STATUSES.indexOf(r.status)>=PAID_FROM).reduce((s,r)=>s+pay(r),0);
   const payouts=act.filter(r=>r.sanal_payout!=null).reduce((s,r)=>s+Number(r.sanal_payout),0);
   const prof=act.reduce((s,r)=>s+(profit(r)||0),0);
   const settled=act.filter(r=>r.status==='Payment settled').reduce((s,r)=>s+(profit(r)||0),0);
-  $('stats').innerHTML=[['Bookings',rows.length],['New',rows.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to Sanal',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
-  $('filters').innerHTML=['All','WhatsApp leads',...STATUSES].map(s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${s}</button>`).join('');
-  const qv=($('q')&&$('q').value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
-  const hit=r=>!qv||(qd.length>=2&&String(r.phone||'').replace(/\D/g,'').includes(qd))||[r.name,r.area,r.order_no].some(x=>String(x||'').toLowerCase().includes(qv));
-  const list=rows.filter(hit).filter(r=>filter==='All'||(filter==='WhatsApp leads'?String(r.order_no||'').startsWith('WA-'):r.status===filter));
+  const lbl=filter==='All'?'Bookings':filter;
+  $('stats').innerHTML=[[lbl+(qv?' (search)':''),act.length],['New',act.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to Sanal',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].map(x=>`<div class="stat"><small>${esc(x[0])}</small><b>${x[1]}</b></div>`).join('');
+  $('filters').innerHTML=['All','WhatsApp leads',...STATUSES].map(s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${s} (${base.filter(r=>inF(r,s)).length})</button>`).join('');
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No bookings here yet</div>';
 }
+
 function setF(s){filter=s;render();}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function fmtPh(p){if(p.length===10)return '+91 '+p.slice(0,5)+' '+p.slice(5);if(p.length===12&&p.startsWith('91'))return '+91 '+p.slice(2,7)+' '+p.slice(7);return p?'+'+p:'No number';}
