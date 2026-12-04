@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 8: editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 9: customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -37,6 +37,7 @@ input,select,textarea{font-family:inherit;font-size:14px;padding:9px 10px;border
 .top h3{margin:0;font-size:16px}.mute{color:var(--mute);font-size:13px}
 .badge{font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px;background:#ffe9dc;color:#b34700;white-space:nowrap}
 .src{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;background:#eef0f7;color:var(--dark)}.src.fb{background:#e7f0ff;color:#1559c6}.src.ig{background:#fde7f3;color:#b0186f}.src.wa{background:#e3f8ea;color:#14753a}
+.phone{font-size:15px;font-weight:700;margin-top:3px}.phone a{color:var(--dark);text-decoration:none}
 .badge.s5,.badge.s6{background:#dcf5e4;color:#14753a}
 ul{margin:8px 0;padding-left:18px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -172,6 +173,7 @@ function render(){
 }
 function setF(s){filter=s;render();}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmtPh(p){if(p.length===10)return '+91 '+p.slice(0,5)+' '+p.slice(5);if(p.length===12&&p.startsWith('91'))return '+91 '+p.slice(2,7)+' '+p.slice(7);return p?'+'+p:'No number';}
 function card(r){
   const idx=STATUSES.indexOf(r.status),p=profit(r);
   const items=(r.items||[]).map(i=>`<li>${esc(i.name)}${i.hours?' ('+i.hours+'h)':''} : ${rs(i.price)}</li>`).join('');
@@ -180,7 +182,7 @@ function card(r){
   const srcCls=/Facebook/.test(src)?'fb':/Instagram/.test(src)?'ig':/WhatsApp/.test(src)?'wa':'';
   const pref=[r.preferred_date,r.preferred_time].filter(Boolean).join(' ');
   const dt=new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-  return `<div class="card" id="c${r.id}"><div class="top"><div><h3>${esc(r.order_no||('#'+r.id))} &middot; ${esc(r.name)}<span class="src ${srcCls}">${esc(src)}</span></h3><div class="mute">${dt} | ${esc(r.area)} ${esc(r.pincode)}</div></div><span class="badge s${idx}">${esc(r.status)}</span></div>
+  return `<div class="card" id="c${r.id}"><div class="top"><div><h3>${esc(r.order_no||('#'+r.id))} &middot; ${esc(r.name)}<span class="src ${srcCls}">${esc(src)}</span></h3><div class="phone"><a href="tel:+${ph.length===10?'91'+ph:ph}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} ${esc(r.pincode)}</div></div><span class="badge s${idx}">${esc(r.status)}</span></div>
   <div class="mute" style="margin-top:6px">${[r.address?esc(r.address):'',pref?'Preferred: '+esc(pref):'',notes?'Notes: '+esc(notes):''].filter(Boolean).join('<br>')}</div>
   <ul>${items}</ul>${Number(r.total)?`<div><b>Booked total: ${rs(r.total)}</b></div>`:''}
   <div class="links" style="margin-top:8px"><a href="tel:+${ph.length===10?'91'+ph:ph}">Call customer</a><a href="${wa}" target="_blank">WhatsApp customer</a></div>
