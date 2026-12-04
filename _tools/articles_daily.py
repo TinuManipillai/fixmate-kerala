@@ -413,4 +413,23 @@ ARTICLES_DAILY = [
 <p>Keep children and pets away from any treated area until it is safe, as told by the pest control team. Read the label of any product before use. If bites become swollen, infected or very itchy, see a doctor.</p>
 <p>FixMate Kerala offers pest control services in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-03"),
+    ("tv-not-turning-on-no-picture-no-sound", "TV Not Turning On, No Picture or No Sound? Simple Checks Before Calling a Technician",
+     "Simple, safe checks for a TV that will not turn on, shows no picture or has no sound in a Kerala home, what not to do, and when to call a TV repair technician.",
+     "appliance-repair", "/images/appliance-repair-north-paravur.jpg", """
+<p>With Christmas, New Year and the holidays coming, the TV gets used more than usual in many Kerala homes. So it is frustrating when it suddenly will not turn on, shows a black screen, or plays pictures with no sound. Many of these problems come from a loose cable, the remote or a setting, and can be checked in a few minutes. Others need a technician.</p>
+<div class="tip"><b>Quick tip:</b> before anything else, switch the TV off at the wall socket, wait about a minute, and switch it on again. This simple restart clears many small software problems on smart TVs and set top boxes.</div>
+<h2>1. TV not turning on at all</h2>
+<ul><li>Check that the wall switch is on and other appliances work in that socket</li><li>Look at the small standby light on the TV. If it glows, the TV has power and the problem may be the remote</li><li>Try the power button on the TV itself, not just the remote</li><li>Change the remote batteries and point it straight at the TV</li><li>If you use a stabiliser or extension board, check its switch and light too</li></ul>
+<h2>2. Sound but no picture, or a black screen</h2>
+<ul><li>Press the Input or Source button and choose the correct HDMI or input for your set top box</li><li>Check that the HDMI cable is pushed in fully at both ends. Try another HDMI port</li><li>Make sure the set top box or streaming device is switched on</li><li>Shine a torch close to the dark screen. If you can faintly see the picture, the backlight may have failed and needs a technician</li></ul>
+<h2>3. Picture but no sound</h2>
+<ul><li>Check that the TV is not on mute and the volume is up, on both the TV and the set top box remote</li><li>If you use a soundbar or home theatre, check that it is on and set to the right input</li><li>In the sound settings, check whether the audio output is set to external speakers by mistake</li></ul>
+<h2>4. What not to do</h2>
+<ul><li>Do not open the back cover of the TV. Parts inside can hold an electric charge even after it is unplugged</li><li>Do not spray water or cleaner directly on the screen. Spray a little on a soft cloth instead</li><li>Do not keep using a TV that smells of burning, makes crackling sounds or shows smoke</li></ul>
+<h2>5. When to call a technician</h2>
+<p>Call a TV repair technician if the TV still does not turn on after these checks, the standby light blinks again and again, there are lines or dark patches on the screen, the picture is very dim, or the TV switches off by itself.</p>
+<h2>Safety note</h2>
+<p>If you notice a burning smell, smoke or sparks, switch off at the wall and unplug the TV only if it is safe to do so. Keep the TV unplugged during heavy lightning.</p>
+<p>FixMate Kerala offers TV, AC, fridge and washing machine repair in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-04"),
 ]
