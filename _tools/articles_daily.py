@@ -432,4 +432,23 @@ ARTICLES_DAILY = [
 <p>If you notice a burning smell, smoke or sparks, switch off at the wall and unplug the TV only if it is safe to do so. Keep the TV unplugged during heavy lightning.</p>
 <p>FixMate Kerala offers TV, AC, fridge and washing machine repair in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-04"),
+    ("terrace-roof-leak-repair-dry-season-kerala", "Terrace Leaked in the Monsoon? Why December Is the Time to Fix It",
+     "Why the dry months are the best time to find and repair terrace and roof slab leaks in a Kerala home, what to check, what not to do, and when to call a mason.",
+     "masonry-work", "/images/masonry-work-north-paravur.jpg", """
+<p>During the monsoon, many Kerala homes see water stains on the ceiling, damp patches near the top of walls, or drips from the concrete slab. But December and the dry months that follow are the best time to fix terrace leaks. The slab is dry, cracks are easier to see, and repair materials need a dry surface to stick and set properly.</p>
+<div class="tip"><b>Quick tip:</b> before the stains fade, take photos of every ceiling stain and damp patch inside the house. Later, go up to the terrace and look at the area directly above each one. Start looking there.</div>
+<h2>1. Common places where terraces leak</h2>
+<ul><li>Cracks in the terrace floor or plaster</li><li>The joint where the terrace floor meets the parapet wall</li><li>Around rain water outlets and drain pipes</li><li>Around pipes, the water tank stand and other things fixed through the slab</li><li>Low spots where water stands for hours after rain</li><li>Old waterproofing or tiles that have cracked, lifted or come loose</li></ul>
+<h2>2. What you can check yourself</h2>
+<ul><li>Sweep the terrace and remove leaves, moss and soil, so you can see the surface clearly</li><li>Clear the rain water outlets and make sure the drain pipes are not blocked</li><li>Look for cracks, broken plaster, loose tiles and green or black patches where water stays</li></ul>
+<h2>3. What a proper repair includes</h2>
+<p>A mason will clean the surface, open up and fill cracks with a suitable crack filler or repair mortar, seal the joints around the parapet and pipes, and fix the slope near drain outlets if water collects there. Where many cracks are spread across the terrace, a waterproof coating over the whole area may be better than patching. The right method depends on the condition of your terrace, so ask for an inspection first.</p>
+<h2>4. What not to do</h2>
+<ul><li>Do not just paint over cracks with ordinary paint. It will not stop water for long</li><li>Do not apply any sealant or coating on a wet or dusty surface</li><li>Do not ignore a leak just because the rain has stopped. Water inside the slab can slowly damage the concrete and the steel inside it</li></ul>
+<h2>5. When to call for help</h2>
+<p>Call a mason if the leak comes back every rain, the cracks are wide or getting longer, or the ceiling plaster is falling. If you see rust stains, exposed steel rods or concrete breaking away under the slab, get it checked soon by an experienced mason or a civil engineer, because this needs more than surface repair.</p>
+<h2>Safety note</h2>
+<p>Be careful on the terrace, especially near edges with a low or no parapet wall. Do not walk on sheet roofs or old tiled roofs, as they may not hold your weight. Do not work on the roof in the rain, in strong wind, or alone. Keep away from any electric lines near the terrace.</p>
+<p>FixMate Kerala offers masonry work, including crack and patch repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-05"),
 ]
