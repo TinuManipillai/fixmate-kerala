@@ -451,4 +451,21 @@ ARTICLES_DAILY = [
 <p>Be careful on the terrace, especially near edges with a low or no parapet wall. Do not walk on sheet roofs or old tiled roofs, as they may not hold your weight. Do not work on the roof in the rain, in strong wind, or alone. Keep away from any electric lines near the terrace.</p>
 <p>FixMate Kerala offers masonry work, including crack and patch repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-05"),
+    ("ac-leaking-water-inside-room", "AC Leaking Water Inside the Room? Common Causes and What to Do",
+     "Why a split AC drips water inside the room, simple checks you can do safely at home, what not to do, and when to call an AC technician.",
+     "appliance-repair", "/images/appliance-repair-north-paravur.jpg", """
+<p>A split AC dripping water inside the room is a common complaint in Kerala homes. The water usually comes from the indoor unit, which removes moisture from the air while it cools. Normally this water flows out through a drain pipe. When something stops that flow, it drips on the wall, the floor or the bed below.</p>
+<div class="tip"><b>Quick tip:</b> when the AC is running, go outside and look at the end of the drain pipe. If no water is coming out at all, the drain is likely blocked or bent.</div>
+<h2>1. Common reasons an AC leaks water</h2>
+<ul><li>A blocked drain pipe or drain tray full of dust, slime or insects</li><li>Very dirty air filters, which can make the cooling coil freeze and then drip when the ice melts</li><li>The indoor unit not fitted level, so water runs to the wrong side of the tray</li><li>A drain pipe that is bent, crushed, loose, or rising upward somewhere along its path</li><li>Low gas, which can also cause ice on the coil. Only a technician can check this</li></ul>
+<h2>2. What you can check yourself</h2>
+<ul><li>Switch off the AC from the remote and then at the wall switch or MCB before touching the unit</li><li>Open the front panel and take out the air filters. Wash them in plain water, let them dry fully in the shade, and fit them back</li><li>Follow the drain pipe outside and make sure it is not bent, crushed or blocked by dirt or a wasp nest at the end</li><li>Check that the pipe slopes down all the way and its end is not dipped in water</li><li>If you see ice on the coil behind the filters, keep the AC off and let it melt before using it again</li></ul>
+<h2>3. What not to do</h2>
+<ul><li>Do not poke wires or sticks deep into the indoor unit. You can damage the coil or the drain tray</li><li>Do not keep running the AC while water drips onto a switch, socket, extension board or any electrical item</li><li>Do not open the outdoor unit or handle the gas pipes yourself</li></ul>
+<h2>4. When to call a technician</h2>
+<p>Call an AC technician if the leak continues after cleaning the filters, if there is no water coming out of the drain pipe, if ice keeps forming on the coil, or if the AC is cooling less than before. A technician can flush the drain line, clean the coil and tray, check that the unit is level and check the gas pressure.</p>
+<h2>Safety note</h2>
+<p>Water and electricity do not mix. If water is dripping near the plug point or wiring, switch off the AC at the MCB, wipe the area dry and keep it off until it is checked. Use a stable ladder and have someone hold it if you need to reach a wall mounted unit.</p>
+<p>FixMate Kerala offers AC, fridge, TV and washing machine repair in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-06"),
 ]
