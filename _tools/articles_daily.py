@@ -468,4 +468,23 @@ ARTICLES_DAILY = [
 <p>Water and electricity do not mix. If water is dripping near the plug point or wiring, switch off the AC at the MCB, wipe the area dry and keep it off until it is checked. Use a stable ladder and have someone hold it if you need to reach a wall mounted unit.</p>
 <p>FixMate Kerala offers AC, fridge, TV and washing machine repair in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-06"),
+    ("lights-flickering-dimming-at-home-kerala", "Lights Flickering or Dimming at Home? Causes and When to Worry",
+     "Why lights flicker or go dim in Kerala homes, how to tell a loose bulb from a wiring or supply problem, safe checks you can do, and when to call an electrician.",
+     "electrician", "/images/electrician-north-paravur.jpg", """
+<p>Lights that flicker, blink or suddenly go dim are a common problem in Kerala homes. Sometimes the cause is as simple as a loose bulb. Other times it points to a loose connection in the wiring or a problem with the power supply, which needs attention.</p>
+<div class="tip"><b>Quick tip:</b> check if the flicker is in one light, in one room, or in the whole house. Also ask a neighbour if their lights are flickering too.</div>
+<h2>1. Only one light is flickering</h2>
+<ul><li>The bulb or tube may be loose in its holder</li><li>The LED bulb or its driver may be failing. Cheap LED bulbs often start flickering before they stop working</li><li>The switch or holder may have a loose or worn contact</li><li>An ordinary LED bulb used with a dimmer or fan regulator type switch can flicker</li></ul>
+<h2>2. Lights dim when an appliance starts</h2>
+<p>A very short dip when the water motor, mixer or iron box switches on can happen. But if the lights dim strongly or for a long time, or it gets worse over time, the wiring may be overloaded, a connection may be loose, or the motor may need checking. Heavy appliances should be on a proper circuit of their own.</p>
+<h2>3. The whole house is flickering</h2>
+<ul><li>If neighbours have the same problem, it is likely a supply issue. Inform the KSEB section office</li><li>If only your house is affected, there may be a loose connection at the meter, main switch, MCB board or the service wire</li><li>Some lights going very bright while others go dim, or fans suddenly speeding up, can mean a loose neutral connection. This can damage appliances, so switch off the main switch and call an electrician quickly</li></ul>
+<h2>4. Safe checks you can do</h2>
+<ul><li>Switch off the light, let the bulb cool, and turn it gently to make sure it is fitted firmly</li><li>Try a new bulb of a reliable make in the same holder</li><li>Note when the flicker happens, for example only at night, only when the motor runs, or only when it rains</li><li>Unplug costly items like the TV, fridge and computer if the supply keeps going up and down</li></ul>
+<h2>5. When to call an electrician</h2>
+<p>Call an electrician if the flicker continues after changing the bulb, if many lights flicker together, if a switch or socket is warm, buzzing or has a burning smell, or if the MCB trips along with the flicker. An electrician can find and tighten loose connections, replace worn switches and holders, and check if your circuits are overloaded.</p>
+<h2>Safety note</h2>
+<p>Do not open the switch board, MCB board or meter yourself. Never touch wiring with wet hands. If you see sparks, smoke or smell burning, switch off the main switch at once and keep it off until it is checked.</p>
+<p>FixMate Kerala offers electrician services, including wiring checks and switch and light repairs, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-07"),
 ]
