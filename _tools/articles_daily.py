@@ -487,4 +487,25 @@ ARTICLES_DAILY = [
 <p>Do not open the switch board, MCB board or meter yourself. Never touch wiring with wet hands. If you see sparks, smoke or smell burning, switch off the main switch at once and keep it off until it is checked.</p>
 <p>FixMate Kerala offers electrician services, including wiring checks and switch and light repairs, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-07"),
+    ("new-furniture-assembly-tips-wardrobe-bed", "Bought New Furniture for Christmas or New Year? Tips for Assembling Beds, Wardrobes and Tables",
+     "Simple tips for assembling a new bed, wardrobe, table or shoe rack at home, how to avoid common mistakes, why tall furniture should be fixed to the wall, and when to call for help.",
+     "furniture-assembly", "/images/furniture-assembly-north-paravur.jpg", """
+<p>December is a time when many Kerala homes buy new furniture, whether it is a cot for guests coming for Christmas, a wardrobe for a new room or a study table before the new school term. A lot of furniture now comes in boxes and has to be put together at home. Done right, it lasts for years. Done in a hurry, it can wobble, sag or even fall over.</p>
+<div class="tip"><b>Quick tip:</b> before you start, open the box on a clean mat or carpet, lay out all the parts and count the screws and fittings against the list in the instruction sheet.</div>
+<h2>1. Before you start</h2>
+<ul><li>Check where the furniture will go and measure the space, the door and the stair width</li><li>Assemble a large wardrobe in the room where it will stand. It may not pass through the door once it is built</li><li>Keep the boxes and packing until everything is assembled, in case a part is missing or damaged</li><li>Report missing or broken parts to the shop before you start, not after</li></ul>
+<h2>2. Tools that help</h2>
+<ul><li>The right size screwdriver, plus the Allen key that comes in the box</li><li>A rubber mallet, not an ordinary hammer, for tapping wooden dowels into place</li><li>A spirit level to check that tables and wardrobes stand straight</li><li>A second person for heavy panels, beds and wardrobes</li></ul>
+<h2>3. Common mistakes to avoid</h2>
+<ul><li>Over tightening screws in particle board or MDF. The hole gets damaged and the screw will not hold again</li><li>Using a power drill on full speed to drive screws. Hand tighten or use a low setting</li><li>Skipping the back panel of a wardrobe or shelf. It keeps the frame square and strong</li><li>Fixing doors and drawers before the body is fully tight and level</li><li>Leaving furniture directly on a damp floor or against a damp wall, which can make particle board swell</li></ul>
+<h2>4. Fix tall furniture to the wall</h2>
+<p>Tall wardrobes, bookshelves and TV units can tip forward if a child climbs on them or if several drawers are pulled out at once. Many of them come with a wall bracket or strap in the box. Use it. The wall must be drilled at the right height and the bracket fixed with suitable plugs and screws, keeping away from hidden wiring and pipes.</p>
+<h2>5. After assembly</h2>
+<ul><li>Check that doors close evenly and drawers slide smoothly. Small adjustments are usually made at the hinges</li><li>Recheck the screws after a week or two, as they can loosen once the furniture is in use</li><li>Do not overload shelves beyond what they are meant to carry</li></ul>
+<h2>Safety note</h2>
+<p>Keep children away while you are working, and keep small screws and fittings out of their reach. Lift heavy panels with two people and bend your knees, not your back. Do not drill into a wall unless you are sure there is no wiring or pipe behind it.</p>
+<h2>When to call for help</h2>
+<p>Call for help if the furniture is large or heavy, if the instructions are unclear, if a screw hole is damaged, or if a tall unit needs to be fixed to the wall. A carpenter or handyman can assemble it properly and fix it safely.</p>
+<p>FixMate Kerala offers furniture assembly, including beds, wardrobes, tables and wall fixing, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-08"),
 ]
