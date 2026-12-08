@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -170,7 +170,7 @@ function loadAll(){load();loadTasks();if(me==='Tinu')loadPartners();}
 function tab(t){if(t==='p'&&me!=='Tinu')t='b';$('bookView').hidden=t!=='b';$('taskView').hidden=t!=='t';$('partView').hidden=t!=='p';$('techView').hidden=t!=='r';$('tabB').classList.toggle('on',t==='b');$('tabT').classList.toggle('on',t==='t');$('tabP').classList.toggle('on',t==='p');$('tabR').classList.toggle('on',t==='r');window.scrollTo(0,0);}
 
 /* ---------- Bookings (unchanged from rev 1) ---------- */
-async function load(){const {data,error}=await sb.from('bookings').select('*').order('created_at',{ascending:false});if(error){alert(error.message);return;}techs=data.filter(r=>String(r.order_no||'').startsWith('TECH-'));rows=data.filter(r=>!String(r.order_no||'').startsWith('TECH-'));render();renderTech();}
+async function load(){const {data,error}=await sb.from('bookings').select('*').order('created_at',{ascending:false});if(error){alert(error.message);return;}techs=data.filter(r=>String(r.order_no||'').startsWith('TECH-'));rows=data.filter(r=>!String(r.order_no||'').startsWith('TECH-'));render();renderTech();if(partners.length)renderPartners();}
 function pay(r){return r.total_payment!=null&&r.total_payment!==''?Number(r.total_payment):Number(r.total)||0;}
 function profit(r){return r.sanal_payout==null||r.sanal_payout===''?null:pay(r)-Number(r.sanal_payout);}
 function render(){
@@ -217,6 +217,9 @@ function card(r){
 }
 
 /* ---------- Technicians (registrations from /join) ---------- */
+const last10=x=>String(x||'').replace(/\D/g,'').slice(-10);
+const partnerOf=r=>{const k=last10(r.phone);return k.length===10?partners.find(p=>last10(p.phone)===k):null;};
+const regOf=p=>{const k=last10(p.phone);return k.length===10?techs.find(r=>last10(r.phone)===k):null;};
 const TSTAT=['New','Called','Interested','Verified','Added as partner','Not suitable'];
 function renderTech(){
   const qv=($('tq')&&$('tq').value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
@@ -230,7 +233,7 @@ function techCard(r){
   const ph=String(r.phone||'').replace(/\D/g,''),full=ph.length===10?'91'+ph:ph;
   const info=String(r.details||'').replace(/^Source: [^.]+\.\s*/,'');
   const dt=new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-  return `<div class="card"><div class="top"><div><h3>${esc(r.name)}<span class="src wa">Technician</span></h3><div class="phone"><a href="tel:+${full}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} | ${esc(r.order_no)}</div></div><span class="badge">${esc(r.status)}</span></div>
+  return `<div class="card"><div class="top"><div><h3>${esc(r.name)}<span class="src wa">Technician</span>${partnerOf(r)?'<span class="src" style="background:#e6f4ea;color:#1e7e34">Already in Partners: '+esc(partnerOf(r).company)+'</span>':''}</h3><div class="phone"><a href="tel:+${full}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} | ${esc(r.order_no)}</div></div><span class="badge">${esc(r.status)}</span></div>
   <div class="svcs" style="margin-top:8px">${(r.items||[]).map(i=>`<span class="chip">${esc(i.name)}</span>`).join('')}</div>
   <div class="mute" style="margin-top:8px">${esc(info)}</div>
   <div class="links" style="margin-top:8px"><a href="tel:+${full}">Call</a><a href="https://wa.me/${full}" target="_blank">WhatsApp</a></div>
@@ -372,7 +375,7 @@ function earn(p){return p.deep_rate!=null&&p.commission_pct!=null?Number(p.deep_
 async function loadPartners(){
   const {data,error}=await sb.from('partners').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
   if(error){$('pList').innerHTML='<div class="empty">Could not load partners: '+esc(error.message)+'</div>';return;}
-  partners=data||[];renderPartners();if(rows.length)render();
+  partners=data||[];renderPartners();if(techs.length)renderTech();if(rows.length)render();
 }
 function setPS(k){pSvc=k;renderPartners();}
 
@@ -422,7 +425,7 @@ function pField(p,f,label,type){return `<div><label>${label}</label><input type=
 function pCard(p){
   const ph=String(p.phone||'').replace(/\D/g,''),full=ph.length===10?'91'+ph:ph,e=earn(p);
   const upd=p.updated_at?new Date(p.updated_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
-  return `<details class="card pcard" ${OPEN.has(p.id)?'open':''} ontoggle="tglCard(${p.id},this.open)"><summary><div class="top"><div><h3>${esc(p.company)}${p.contact?' &middot; '+esc(p.contact):''}</h3><div class="mute">${esc(p.phone)}${upd?' | Updated '+upd:''}</div></div><span class="badge ${p.informed?'s6':''}">${p.informed?'FixMate informed':'Not informed'}</span></div><div class="mute" style="margin-top:4px">${esc((p.services||[]).map(svcName).join(', '))} | ${esc(areaText(p))}</div></summary>
+  return `<details class="card pcard" ${OPEN.has(p.id)?'open':''} ontoggle="tglCard(${p.id},this.open)"><summary><div class="top"><div><h3>${esc(p.company)}${p.contact?' &middot; '+esc(p.contact):''}</h3><div class="mute">${esc(p.phone)}${upd?' | Updated '+upd:''}</div></div><span><span class="badge ${p.informed?'s6':''}">${p.informed?'FixMate informed':'Not informed'}</span>${regOf(p)?' <span class="badge s6">Registered on website</span>':''}</span></div><div class="mute" style="margin-top:4px">${esc((p.services||[]).map(svcName).join(', '))} | ${esc(areaText(p))}</div>${regOf(p)?'<div class="mute" style="margin-top:4px">Website form: '+esc(String(regOf(p).details||'').replace(/^Source: [^.]+\.\s*/,''))+'</div>':''}</summary>
   ${full?`<div class="links" style="margin-top:8px"><a href="tel:+${full}">Call</a><a href="https://wa.me/${full}" target="_blank">WhatsApp</a></div>`:''}
   <div class="grid">
    ${pField(p,'company','Company','text')}${pField(p,'contact','Contact','text')}${pField(p,'phone','Phone','text')}
