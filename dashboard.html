@@ -219,7 +219,7 @@ function render(){
   const lbl=filter==='All'?'Bookings':filter;
   $('stats').innerHTML=[[lbl+(qv?' (search)':''),act.length],['New',act.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to technician',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].map(x=>`<div class="stat"><small>${esc(x[0])}</small><b>${x[1]}</b></div>`).join('');
   const chip=s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${SLBL(s)} (${base.filter(r=>inF(r,s)).length})</button>`;
-  $('filters').innerHTML='<div class="fgrp">'+['All','WhatsApp leads'].map(chip).join('')+`<button class="chip ${filter==='Technician not assigned'?'on':''}" style="border-color:#b3261e;color:#b3261e" onclick="setF('Technician not assigned')">Technician not assigned (${base.filter(r=>inF(r,'Technician not assigned')).length})</button>`+'</div>'+SGROUPS.map(g=>`<div class="fgrp"><span class="flbl ${g[3]}">${g[0]}</span>`+STATUSES.slice(g[1],g[2]).map(chip).join('')+'</div>').join('');
+  $('filters').innerHTML='<div class="fgrp">'+['All','WhatsApp leads'].map(chip).join('')+`<button class="chip ${filter==='Technician not assigned'?'on':''}" style="border-color:#b3261e;${filter==='Technician not assigned'?'background:#b3261e;color:#fff':'color:#b3261e'}" onclick="setF('Technician not assigned')">Technician not assigned (${base.filter(r=>inF(r,'Technician not assigned')).length})</button>`+'</div>'+SGROUPS.map(g=>`<div class="fgrp"><span class="flbl ${g[3]}">${g[0]}</span>`+STATUSES.slice(g[1],g[2]).map(chip).join('')+'</div>').join('');
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No bookings here yet</div>';
 }
 
