@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -136,6 +136,9 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 </div>
 <div class="wrap" id="partView" hidden>
   <p class="note">Private to you. Partner teams for FixMate, sorted by priority (1st, 2nd...) then rate. Forward to partner on a booking sends the job to the 1st partner for that service. Edit any card below and it saves on its own.</p>
+  <h3 style="margin:6px 0 4px">Technician coverage</h3>
+  <p class="note" style="margin-top:0">Contacted (total found) by service and place. Updates by itself from the list below. Sanal not counted.</p>
+  <div class="scroll" style="margin-bottom:18px"><table class="cmp cov" id="pCov"></table></div>
   <div class="filters" id="pFilters"></div>
   <div class="scroll"><table class="cmp"><thead><tr><th>Company</th><th>Priority</th><th>Services</th><th>Rating</th><th>Reviews</th><th>Deep clean (Rs/sq ft)</th><th>Sofa (Rs/seat)</th><th>Mattress (Rs)</th><th>Water tank (Rs/litre)</th><th>Commission (%)</th><th>FixMate earns (Rs/sq ft)</th><th>Team</th><th>FixMate informed</th></tr></thead><tbody id="pTable"></tbody></table></div>
   <div class="addbox"><b>Add a company</b>
@@ -359,7 +362,27 @@ async function loadPartners(){
   partners=data||[];renderPartners();if(rows.length)render();
 }
 function setPS(k){pSvc=k;renderPartners();}
+
+/* ---------- Technician coverage (rev 14) ---------- */
+const COV_ROWS=[['Electrical and plumbing',['electrical','plumbing']],['AC and appliances',['appliance']],['CCTV',['cctv']],['Painting',['painting']],['Carpentry and interiors',['carpentry','furniture','gypsum']],['Tile work',['tile']],['Masonry',['masonry']],['Welding and fabrication',['welding']],['Deep cleaning',['cleaning','sofa']],['Well and water tank',['interlock']],['Septic tank',['septic']],['Solar',['solar']],['Car wash',['carwash']],['Pest control',['pest']],['Coconut climbing',['coconut']],['Mosquito net',['mosquito']],['Land cleaning',['land']],['Handyman and maintenance',['handyman']]];
+const COV_PLACES=[['Cherai, Munambam, Pallipuram',/cherai|munambam|pallipuram|pallippuram/i],['Kuzhupilly',/kuzhupilly|kuzhuppilly|edavanakkad/i],['Vadakkekara',/vadakkekara|pattanam/i],['Moothakunnam',/moothakunnam/i],['Chendamangalam',/chendamangalam/i],['Chittattukara',/chittattukara/i],['Kedamangalam',/kedamangalam/i],['Manjali',/manjali|manjaly/i],['Alangad',/alangad|veliyathunadu|panayikulam/i],['Aluva',/aluva|edathala|thottakkattukara|choondy|chowara|vazhakkulam/i],['Varapuzha',/varapuzha|koonammavu|manjummel/i],['Kottuvally',/kottuvally/i],['Ezhikkara',/ezhikkara/i],['Paravur',/paravur|paravoor|mannam|karimpadam|pallithazham|vedimara|kaitharam|kizhakepram/i]];
+const COV_ORDER=['Paravur','Kedamangalam','Manjali','Alangad','Aluva','Varapuzha','Kottuvally','Ezhikkara','Vadakkekara','Moothakunnam','Chendamangalam','Chittattukara','Cherai, Munambam, Pallipuram','Kuzhupilly','Area not known'];
+function covPlace(p){const m=String(p.latest||'').match(/Area:\s*([^.]*)/);const t=(m?m[1]:'')+' '+(p.contact||'')+' '+(m?'':String(p.latest||''));for(const [n,re] of COV_PLACES)if(re.test(t))return n;return 'Area not known';}
+function covRow(p){const s=(p.services||[])[0];const r=COV_ROWS.find(([,ks])=>ks.includes(s));return r?r[0]:'Handyman and maintenance';}
+function renderCoverage(){
+  const el=$('pCov');if(!el)return;
+  const list=partners.filter(p=>String(p.company||'').trim().toLowerCase()!=='sanal');
+  const g={};list.forEach(p=>{const k=covRow(p)+'|'+covPlace(p);(g[k]=g[k]||{c:0,t:0});g[k].t++;if(p.informed)g[k].c++;});
+  const cell=(c,t)=>t?`${c} (${t})`:'-';
+  const rows=COV_ROWS.map(r=>r[0]).filter(r=>list.some(p=>covRow(p)===r));
+  const sum=(f)=>{let c=0,t=0;list.filter(f).forEach(p=>{t++;if(p.informed)c++;});return [c,t];};
+  let h='<thead><tr><th>Service</th>'+COV_ORDER.map(c=>`<th>${esc(c)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
+  h+=rows.map(r=>'<tr><td><b>'+esc(r)+'</b></td>'+COV_ORDER.map(c=>{const x=g[r+'|'+c];return `<td class="n">${x?cell(x.c,x.t):'-'}</td>`;}).join('')+`<td class="n"><b>${cell(...sum(p=>covRow(p)===r))}</b></td></tr>`).join('');
+  h+='<tr><td><b>Total</b></td>'+COV_ORDER.map(c=>`<td class="n"><b>${cell(...sum(p=>covPlace(p)===c))}</b></td>`).join('')+`<td class="n"><b>${cell(...sum(()=>true))}</b></td></tr></tbody>`;
+  el.innerHTML=h;
+}
 function renderPartners(){
+  renderCoverage();
   const used=[...new Set(partners.flatMap(p=>p.services||[]))].sort((a,b)=>Object.keys(SERVICES).indexOf(a)-Object.keys(SERVICES).indexOf(b));
   const opts=[['all','All services'],...Object.keys(SERVICES).map(k=>[k,svcName(k)+(used.includes(k)?' ('+partners.filter(p=>(p.services||[]).includes(k)).length+')':' (none yet)')])];
   $('pFilters').innerHTML=`<label class="svc-pick"><span>Service</span><select onchange="setPS(this.value)">${opts.map(([k,l])=>`<option value="${k}" ${k===pSvc?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
