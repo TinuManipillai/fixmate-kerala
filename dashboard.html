@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -83,6 +83,9 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 .cmp tr.best td{background:#f0fbf3}
 .yes{color:var(--ok);font-weight:700}.no{color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:0 0 14px}
+.psec{margin:10px 0;border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 12px;background:#fff}
+.psec>summary{font-weight:700;font-size:16px;cursor:pointer;padding:4px 0;list-style:none}.psec>summary::-webkit-details-marker{display:none}
+.psec>summary::before{content:"\25B8  ";color:#1e7e34}.psec[open]>summary::before{content:"\25BE  "}
 .pcard h3{margin:0;font-size:16px}
 .plink{color:inherit;text-decoration:underline;text-decoration-color:#1e7e34;text-underline-offset:3px;cursor:pointer}
 .pcard>summary{list-style:none;cursor:pointer}.pcard>summary::-webkit-details-marker{display:none}.pcard>summary .top::after{content:"Show details";font-size:12px;color:var(--mute,#888);margin-left:10px;align-self:center}.pcard[open]>summary .top::after{content:"Hide details"}
@@ -138,17 +141,20 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 </div>
 <div class="wrap" id="partView" hidden>
   <p class="note">Private to you. Partner teams for FixMate, sorted by priority (1st, 2nd...) then rate. Forward to partner on a booking sends the job to the 1st partner for that service. Edit any card below and it saves on its own.</p>
-  <h3 style="margin:6px 0 4px">Technician coverage</h3>
+  <details class="psec" id="secCov" open ontoggle="secT(this)"><summary>Technician coverage</summary>
   <p class="note" style="margin-top:0">Contacted (total found) by service and place. Updates by itself from the list below. Sanal not counted.</p>
-  <div class="scroll" style="margin-bottom:18px"><table class="cmp cov" id="pCov"></table></div>
-  <input id="pq" type="search" placeholder="Search partner by name, phone (any digits), place, service or notes" oninput="renderPartners()" style="margin-bottom:10px">
+  <div class="scroll" style="margin-bottom:8px"><table class="cmp cov" id="pCov"></table></div></details>
+  <input id="pq" type="search" placeholder="Search partner by name, phone (any digits), place, service or notes" oninput="renderPartners()" style="margin:10px 0">
   <div class="filters" id="pFilters"></div>
-  <div class="scroll"><table class="cmp"><thead id="pHead"><tr><th>Company</th><th>Priority</th><th>Services</th><th>Rating</th><th>Reviews</th><th>Deep clean (Rs/sq ft)</th><th>Sofa (Rs/seat)</th><th>Mattress (Rs)</th><th>Water tank (Rs/litre)</th><th>Commission (%)</th><th>FixMate earns (Rs/sq ft)</th><th>Team</th><th>FixMate informed</th></tr></thead><tbody id="pTable"></tbody></table></div>
-  <div class="addbox"><b>Add a company</b>
+  <details class="psec" id="secTbl" open ontoggle="secT(this)"><summary>Partner table</summary>
+  <div class="scroll"><table class="cmp"><thead id="pHead"><tr><th>Company</th><th>Priority</th><th>Services</th><th>Rating</th><th>Reviews</th><th>Deep clean (Rs/sq ft)</th><th>Sofa (Rs/seat)</th><th>Mattress (Rs)</th><th>Water tank (Rs/litre)</th><th>Commission (%)</th><th>FixMate earns (Rs/sq ft)</th><th>Team</th><th>FixMate informed</th></tr></thead><tbody id="pTable"></tbody></table></div></details>
+  <details class="psec" id="secAdd" ontoggle="secT(this)"><summary>Add a company</summary>
+  <div class="addbox">
     <div class="addrow"><input id="pName" type="text" placeholder="Company name" maxlength="120"><input id="pPhone" type="text" placeholder="Phone"><input id="pRate" type="number" step="0.1" placeholder="Rs per sq ft"><button class="btn" onclick="addPartner()">Add</button></div>
     <div class="err" id="pErr"></div>
-  </div>
-  <div id="pList"></div>
+  </div></details>
+  <details class="psec" id="secCards" open ontoggle="secT(this)"><summary>Partner cards</summary>
+  <div id="pList"></div></details>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -222,7 +228,7 @@ const last10=x=>String(x||'').replace(/\D/g,'').slice(-10);
 const partnerOf=r=>{const k=last10(r.phone);return k.length===10?partners.find(p=>last10(p.phone)===k):null;};
 const regOf=p=>{const k=last10(p.phone);return k.length===10?techs.find(r=>last10(r.phone)===k):null;};
 const JOIN_SVC={'Electrical work':'electrical','Plumbing':'plumbing','Home deep cleaning':'cleaning','Carpentry':'carpentry','Tile work':'tile','Painting':'painting','Welding and fabrication':'welding','Aluminium fabrication':'aluminium','Gypsum false ceiling':'gypsum','Masonry':'masonry','Water tank and well cleaning':'interlock','AC, fridge, TV and washing machine repair':'appliance','Handyman':'handyman','CCTV installation':'cctv','Furniture assembly':'furniture','Mosquito net fitting':'mosquito','Sofa and carpet cleaning':'sofa','Pest control':'pest','Septic tank cleaning':'septic','Car wash and detailing':'carwash','Solar panel work':'solar','Coconut tree climbing':'coconut','Plot clearing':'land'};
-async function addPartner(id){
+async function regToPartner(id){
   const r=techs.find(x=>x.id===id);if(!r)return;
   if(partnerOf(r)){alert('Already in Partners: '+partnerOf(r).company);return;}
   const d=String(r.details||''),g=k=>{const x=d.match(new RegExp(k+': ([^.]+)'));return x?x[1].trim():'';};
@@ -250,7 +256,7 @@ function techCard(r){
   return `<div class="card"><div class="top"><div><h3>${esc(r.name)}<span class="src wa">Technician</span>${partnerOf(r)?'<span class="src" style="background:#e6f4ea;color:#1e7e34">Already in Partners: '+pLink(partnerOf(r))+'</span>':''}</h3><div class="phone"><a href="tel:+${full}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} | ${esc(r.order_no)}</div></div><span class="badge">${esc(r.status)}</span></div>
   <div class="svcs" style="margin-top:8px">${(r.items||[]).map(i=>`<span class="chip">${esc(i.name)}</span>`).join('')}</div>
   <div class="mute" style="margin-top:8px">${esc(info)}</div>
-  <div class="links" style="margin-top:8px"><a href="tel:+${full}">Call</a><a href="https://wa.me/${full}" target="_blank">WhatsApp</a>${partnerOf(r)?'':`<a href="#" onclick="addPartner(${r.id});return false" style="background:#1e7e34;color:#fff">Add as partner</a>`}</div>
+  <div class="links" style="margin-top:8px"><a href="tel:+${full}">Call</a><a href="https://wa.me/${full}" target="_blank">WhatsApp</a>${partnerOf(r)?'':`<a href="#" onclick="regToPartner(${r.id});return false" style="background:#1e7e34;color:#fff">Add as partner</a>`}</div>
   <div class="grid"><div><label>Status</label><select onchange="updT(${r.id},'status',this.value)">${TSTAT.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></div>
   <div style="grid-column:span 2"><label>Internal notes</label><textarea rows="2" onchange="updT(${r.id},'notes',this.value)">${esc(r.notes)}</textarea></div></div>
   <div style="margin-top:10px;text-align:right"><button class="del ${tArmed===r.id?'arm':''}" onclick="delTech(${r.id})">${tArmed===r.id?'Tap again to delete':'Delete'}</button></div></div>`;
@@ -365,7 +371,10 @@ async function delTask(id){
 }
 /* ---------- Partners (Tinu only; protected by Supabase row level security) ---------- */
 let partners=[],pSvc='all';
-function goP(id){const p=partners.find(x=>x.id===id);if(!p)return;tab('p');pSvc='all';if($('pq'))$('pq').value='';OPEN.add(id);renderPartners();setTimeout(()=>{const el=document.getElementById('pc'+id);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});el.style.outline='3px solid #1e7e34';setTimeout(()=>el.style.outline='',2500);}},60);}
+function secT(d){try{localStorage.setItem('fm_'+d.id,d.open?'1':'0');}catch(e){}}
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.psec').forEach(d=>{try{const v=localStorage.getItem('fm_'+d.id);if(v!==null)d.open=v==='1';}catch(e){}});});
+
+function goP(id){const p=partners.find(x=>x.id===id);if(!p)return;tab('p');pSvc='all';if($('secCards'))$('secCards').open=true;if($('pq'))$('pq').value='';OPEN.add(id);renderPartners();setTimeout(()=>{const el=document.getElementById('pc'+id);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});el.style.outline='3px solid #1e7e34';setTimeout(()=>el.style.outline='',2500);}},60);}
 const pLink=(p,txt)=>me==='Tinu'&&p?`<a href="#" class="plink" onclick="goP(${p.id});return false">${esc(txt==null?p.company:txt)}</a>`:esc(txt==null?(p&&p.company):txt);
 const pByName=n=>partners.find(p=>String(p.company||'').trim().toLowerCase()===String(n||'').trim().toLowerCase());
 
