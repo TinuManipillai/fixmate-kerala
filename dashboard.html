@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 27: quote builder on each booking (pick works from the list, own lines, qty and price, total, save, send on WhatsApp); rev 26: clearer booking statuses grouped Enquiry, Sanal, Payment, Closed (added Sanal called, Site visited, Quote given, Not interested), colour per group; rev 25: booking cards collapsible, Add a new booking form on Bookings tab; rev 24: Call needed section and badge for partners not on WhatsApp, with Called, mark informed button; rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 28: Assign technician box on every booking (any service, partner by priority, job sent without customer details) plus Send technician update to client; quote button renamed Send quote to client; rev 27: quote builder on each booking (pick works from the list, own lines, qty and price, total, save, send on WhatsApp); rev 26: clearer booking statuses grouped Enquiry, Sanal, Payment, Closed (added Sanal called, Site visited, Quote given, Not interested), colour per group; rev 25: booking cards collapsible, Add a new booking form on Bookings tab; rev 24: Call needed section and badge for partners not on WhatsApp, with Called, mark informed button; rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -233,7 +233,7 @@ function qBox(r){
   <table class="qt"><tr><th>Work</th><th>Qty</th><th>Price (Rs)</th><th>Total</th><th></th></tr>${it.map((i,k)=>`<tr><td><input type="text" value="${esc(i.name)}" onchange="qSet(${r.id},${k},'name',this.value)"></td><td><input type="number" min="1" step="1" value="${i.qty}" style="width:64px" onchange="qSet(${r.id},${k},'qty',this.value)"></td><td><input type="number" min="0" value="${i.unit}" style="width:90px" onchange="qSet(${r.id},${k},'unit',this.value)"></td><td>${rs(i.qty*i.unit)}</td><td><button class="del" onclick="qDel(${r.id},${k})">x</button></td></tr>`).join('')}
   <tr><td colspan="3" style="text-align:right"><b>Quote total</b></td><td><b>${rs(tot)}</b></td><td></td></tr></table>
   <div class="addrow"><select id="qs${r.id}"><option value="">Add a work from the list</option>${opts}</select><button class="btn" onclick="qAdd(${r.id})">Add</button><button class="btn" onclick="qAddC(${r.id})">Add own line</button></div>
-  <div class="addrow"><button class="btn" onclick="qSave(${r.id})">Save quote</button><a class="btn" href="#" onclick="qSend(${r.id});return false">Send quote on WhatsApp</a>${QD[r.id]?`<button class="del" onclick="delete QD[${r.id}];qRe(${r.id})">Undo changes</button>`:''}</div></div>`;
+  <div class="addrow"><button class="btn" onclick="qSave(${r.id})">Save quote</button><a class="btn" href="#" onclick="qSend(${r.id});return false">Send quote to client</a>${QD[r.id]?`<button class="del" onclick="delete QD[${r.id}];qRe(${r.id})">Undo changes</button>`:''}</div></div>`;
 }
 function qRe(id){const r=rows.find(x=>x.id===id);const el=$('qb'+id);if(r&&el)el.outerHTML=qBox(r);}
 function qSet(id,k,f,v){const it=qEdit(id);it[k][f]=f==='name'?v:Math.max(0,Number(v)||0);if(f==='qty'&&!it[k].qty)it[k].qty=1;qRe(id);}
@@ -339,25 +339,37 @@ async function delTech(id){
 
 /* ---------- Forward to partner (Tinu only) ---------- */
 function fwdBox(r){
-  const svcs=[...new Set((r.items||[]).map(i=>i.catId).filter(Boolean))];
-  if(!svcs.length)return '';
-  const done=r.partner_name?`<div class="fwd-done">Forwarded to ${pLink(pByName(r.partner_name),r.partner_name)} (${esc(svcName(r.partner_service))}) on ${new Date(r.partner_forwarded_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</div>`:'';
-  const rowsH=svcs.map(s=>{const c=partnersFor(s);
-    if(!c.length)return `<div class="fwd-row"><span class="mute">${esc(svcName(s))}: no partner added for this service yet</span></div>`;
-    return `<div class="fwd-row"><b>${esc(svcName(s))}</b><select id="fw${r.id}_${s}">${c.map(p=>`<option value="${p.id}">${ord(svcPrio(p,s))} : ${esc(p.company)}</option>`).join('')}</select><button class="btn" onclick="fwd(${r.id},'${s}')">Forward to partner</button></div>`;}).join('');
-  return `<div class="fwd"><b>Forward to partner</b> <span class="mute">(sends job details only, no customer name, phone or address)</span>${rowsH}${done}</div>`;
+  const svcs=[...new Set((r.items||[]).map(i=>i.catId).filter(k=>k&&SERVICES[k]))];
+  const cur=ASG[r.id]||svcs[0]||'electrical';
+  const c=partnersFor(cur).filter(p=>String(p.company||'').trim().toLowerCase()!=='sanal');
+  const svcOpts=Object.keys(SERVICES).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(svcName(k))}${svcs.includes(k)?' (this job)':''}</option>`).join('');
+  const done=r.partner_name?`<div class="fwd-done">Assigned to ${pLink(pByName(r.partner_name),r.partner_name)} (${esc(svcName(r.partner_service))}) on ${new Date(r.partner_forwarded_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}
+   <div class="addrow" style="margin-top:6px"><button class="btn" onclick="tellClient(${r.id})">Send technician update to client</button></div></div>`:'';
+  return `<div class="fwd"><b>Assign technician</b> <span class="mute">(partner gets job details only, no customer name, phone or address)</span>
+  <div class="fwd-row"><select onchange="ASG[${r.id}]=this.value;render()">${svcOpts}</select>
+  ${c.length?`<select id="fw${r.id}">${c.map(p=>`<option value="${p.id}">${ord(svcPrio(p,cur))} : ${esc(p.company)}${p.contact&&p.contact!==p.company?' ('+esc(p.contact)+')':''}</option>`).join('')}</select><button class="btn" onclick="fwd(${r.id},'${cur}')">Assign and send job to partner</button>`:'<span class="mute">No partner for this service yet</span>'}</div>${done}</div>`;
 }
+const ASG={};
+function jobLines(r,withPrice){return qItems(r).filter(i=>String(i.name).trim()).map(i=>'- '+i.name+(i.qty>1?' x '+i.qty:'')+(withPrice?' : Rs '+(i.qty*i.unit):''));}
 async function fwd(id,svc){
-  const r=rows.find(x=>x.id===id),sel=$('fw'+id+'_'+svc),p=partners.find(x=>x.id===Number(sel&&sel.value));
+  const r=rows.find(x=>x.id===id),sel=$('fw'+id),p=partners.find(x=>x.id===Number(sel&&sel.value));
   if(!r||!p)return;
   const ph=String(p.phone||'').replace(/\D/g,'');if(!ph){alert('Add a phone number for '+p.company+' in the Partners tab first.');return;}
-  const work=(r.items||[]).filter(i=>i.catId===svc&&!i.isConsult).map(i=>'- '+i.name+(i.hours?' ('+i.hours+'h)':i.note?' ('+i.note+')':'')).join('\n');
-  const text=['New job from FixMate Kerala','','Job no: '+(r.order_no||('#'+r.id)),'Service: '+svcName(svc),'Work:',work,'Area: '+[r.area,r.pincode].filter(Boolean).join(' '),'Preferred: '+[r.preferred_date,r.preferred_time].filter(Boolean).join(' ')].concat(r.details?['Notes: '+r.details]:[]).concat(['','Please confirm if you can take this job. Customer contact details will be shared once confirmed.']).join('\n');
+  const work=jobLines(r,false);
+  const text=['New job from FixMate Kerala','','Job no: '+(r.order_no||('#'+r.id)),'Service: '+svcName(svc),'Work:'].concat(work.length?work:['- '+r.name]).concat(['Area: '+([r.area,r.pincode].filter(Boolean).join(' ')||'to be shared'),'Preferred: '+([r.preferred_date,r.preferred_time].filter(Boolean).join(' ')||'to be fixed'),'','Please confirm if you can take this job and your available time.','FixMate Kerala']).join('\n');
   window.open('https://wa.me/'+(ph.length===10?'91'+ph:ph)+'?text='+encodeURIComponent(text),'_blank');
   const patch={partner_name:p.company,partner_service:svc,partner_forwarded_at:new Date().toISOString()};
   const {error}=await sb.from('bookings').update(patch).eq('id',id);
-  if(error){alert('WhatsApp opened, but could not save the forward: '+error.message);return;}
-  Object.assign(r,patch);render();
+  if(error){alert('WhatsApp opened, but could not save the assignment: '+error.message);return;}
+  Object.assign(r,patch);BOPEN.add(id);render();
+}
+function tellClient(id){
+  const r=rows.find(x=>x.id===id),p=pByName(r.partner_name);if(!r)return;
+  const nm=(p&&p.contact&&!/north paravur|aluva|paravur|mannam/i.test(p.contact)?p.contact:r.partner_name)||'our technician';
+  const work=jobLines(r,false);
+  const text=['Hello, this is FixMate Kerala.','','We have assigned technician '+nm+' for your work'+(r.order_no?' (Job '+r.order_no+')':'')+':'].concat(work.length?work:['- '+r.name]).concat(['','Once the technician confirms the time, we will update you.','','നിങ്ങളുടെ ജോലിക്ക് ടെക്നീഷ്യൻ '+nm+' നെ ഏൽപ്പിച്ചിട്ടുണ്ട്. ടെക്നീഷ്യൻ സമയം ഉറപ്പിച്ചാൽ ഞങ്ങൾ അറിയിക്കാം.','FixMate Kerala']).join('\n');
+  const ph=String(r.phone||'').replace(/\D/g,'');
+  window.open('https://wa.me/'+(ph.length===10?'91'+ph:ph)+'?text='+encodeURIComponent(text),'_blank');
 }
 async function delBooking(id){
   if(bArmed!==id){bArmed=id;render();setTimeout(()=>{if(bArmed===id){bArmed=null;render();}},4000);return;}
