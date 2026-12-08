@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 24: Call needed section and badge for partners not on WhatsApp, with Called, mark informed button; rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 25: booking cards collapsible, Add a new booking form on Bookings tab; rev 24: Call needed section and badge for partners not on WhatsApp, with Called, mark informed button; rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -86,6 +86,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 .psec{margin:10px 0;border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 12px;background:#fff}
 .psec>summary{font-weight:700;font-size:16px;cursor:pointer;padding:4px 0;list-style:none}.psec>summary::-webkit-details-marker{display:none}
 .psec>summary::before{content:"\25B8  ";color:#1e7e34}.psec[open]>summary::before{content:"\25BE  "}
+.bcard>summary{list-style:none;cursor:pointer}.bcard>summary::-webkit-details-marker{display:none}.bcard>summary .top::after{content:"Show details";font-size:12px;color:var(--mute,#888);margin-left:10px;align-self:center}.bcard[open]>summary .top::after{content:"Hide details"}
 .pcard h3{margin:0;font-size:16px}
 .plink{color:inherit;text-decoration:underline;text-decoration-color:#1e7e34;text-underline-offset:3px;cursor:pointer}
 .pcard>summary{list-style:none;cursor:pointer}.pcard>summary::-webkit-details-marker{display:none}.pcard>summary .top::after{content:"Show details";font-size:12px;color:var(--mute,#888);margin-left:10px;align-self:center}.pcard[open]>summary .top::after{content:"Hide details"}
@@ -114,6 +115,18 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 <div class="wrap" id="bookView">
   <div class="stats" id="stats"></div>
   <input id="q" type="search" placeholder="Search by phone number (any digits, e.g. last 4), title, location or order no" oninput="render()" style="margin-bottom:12px">
+  <details class="psec" id="nbBox"><summary>Add a new booking</summary>
+  <div class="grid">
+   <div style="grid-column:span 2"><label>Title (work and location)</label><input id="nbTitle" type="text" placeholder="e.g. Kitchen cabinet door repair, Cheriyapilly"></div>
+   <div><label>Phone</label><input id="nbPhone" type="text" placeholder="10 digits or with country code"></div>
+   <div><label>Location</label><input id="nbArea" type="text" placeholder="Area or landmark"></div>
+   <div><label>Work</label><input id="nbSvc" type="text" placeholder="Service or work"></div>
+   <div><label>Lead source</label><select id="nbSrc"><option>WhatsApp direct</option><option>Facebook ad</option><option>Instagram ad</option><option>Phone call</option><option>Justdial</option><option>Referral</option><option>Website</option></select></div>
+   <div><label>Status</label><select id="nbStatus"></select></div>
+   <div><label>Preferred date</label><input id="nbDate" type="text" placeholder="optional"></div>
+   <div style="grid-column:1/-1"><label>Address</label><input id="nbAddr" type="text" placeholder="optional"></div>
+   <div style="grid-column:1/-1"><label>Notes</label><textarea id="nbNotes" rows="2"></textarea></div>
+  </div><div style="margin-top:10px;text-align:right"><span class="err" id="nbErr"></span> <button class="btn" onclick="newBooking()">Add booking</button></div></details>
   <div class="filters" id="filters"></div>
   <div id="list"></div>
 </div>
@@ -183,6 +196,7 @@ async function load(){const {data,error}=await sb.from('bookings').select('*').o
 function pay(r){return r.total_payment!=null&&r.total_payment!==''?Number(r.total_payment):Number(r.total)||0;}
 function profit(r){return r.sanal_payout==null||r.sanal_payout===''?null:pay(r)-Number(r.sanal_payout);}
 function render(){
+  if($('nbStatus')&&!$('nbStatus').options.length)$('nbStatus').innerHTML=STATUSES.map(x=>`<option>${x}</option>`).join('');
   const qv=($('q')&&$('q').value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
   const hit=r=>!qv||(qd.length>=2&&String(r.phone||'').replace(/\D/g,'').includes(qd))||[r.name,r.area,r.order_no].some(x=>String(x||'').toLowerCase().includes(qv));
   const inF=(r,f)=>f==='All'||(f==='WhatsApp leads'?String(r.order_no||'').startsWith('WA-'):r.status===f);
@@ -199,6 +213,18 @@ function render(){
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No bookings here yet</div>';
 }
 
+const BOPEN=new Set();function tglB(id,o){o?BOPEN.add(id):BOPEN.delete(id);}
+async function newBooking(){
+  const v=id=>($(id).value||'').trim();const name=v('nbTitle'),phone=v('nbPhone').replace(/\D/g,''),area=v('nbArea');
+  if(!name||!phone){$('nbErr').textContent='Title and phone are needed';return;}
+  const d=new Date(),ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const pre='WA-'+ymd+'-',n=rows.filter(r=>String(r.order_no||'').startsWith(pre)).length+1;
+  const svc=v('nbSvc');
+  const rec={order_no:pre+String(n).padStart(2,'0'),name,phone:phone.length===10?'91'+phone:phone,area,pincode:'',address:v('nbAddr'),preferred_date:v('nbDate'),preferred_time:'',details:'Source: '+v('nbSrc')+'. '+v('nbNotes'),items:svc?[{name:svc,catId:'',price:0}]:[],total:0,status:v('nbStatus')};
+  const {data,error}=await sb.from('bookings').insert(rec).select();
+  if(error){$('nbErr').textContent=error.message;return;}
+  rows.unshift(data[0]);BOPEN.add(data[0].id);['nbTitle','nbPhone','nbArea','nbAddr','nbDate','nbNotes','nbSvc'].forEach(i=>$(i).value='');$('nbErr').textContent='';$('nbBox').open=false;render();
+}
 function setF(s){filter=s;render();}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function fmtPh(p){if(p.length===10)return '+91 '+p.slice(0,5)+' '+p.slice(5);if(p.length===12&&p.startsWith('91'))return '+91 '+p.slice(2,7)+' '+p.slice(7);return p?'+'+p:'No number';}
@@ -210,7 +236,7 @@ function card(r){
   const srcCls=/Facebook/.test(src)?'fb':/Instagram/.test(src)?'ig':/WhatsApp/.test(src)?'wa':'';
   const pref=[r.preferred_date,r.preferred_time].filter(Boolean).join(' ');
   const dt=new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-  return `<div class="card" id="c${r.id}"><div class="top"><div><h3>${esc(r.order_no||('#'+r.id))} &middot; ${esc(r.name)}<span class="src ${srcCls}">${esc(src)}</span></h3><div class="phone"><a href="tel:+${ph.length===10?'91'+ph:ph}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} ${esc(r.pincode)}</div></div><span class="badge s${idx}">${esc(r.status)}</span></div>
+  return `<details class="card bcard" id="c${r.id}" ${BOPEN.has(r.id)?'open':''} ontoggle="tglB(${r.id},this.open)"><summary><div class="top"><div><h3>${esc(r.order_no||('#'+r.id))} &middot; ${esc(r.name)}<span class="src ${srcCls}">${esc(src)}</span></h3><div class="phone"><a href="tel:+${ph.length===10?'91'+ph:ph}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} ${esc(r.pincode)}</div></div><span class="badge s${idx}">${esc(r.status)}</span></div></summary>
   <div class="mute" style="margin-top:6px">${[r.address?esc(r.address):'',pref?'Preferred: '+esc(pref):'',notes?'Notes: '+esc(notes):''].filter(Boolean).join('<br>')}</div>
   <ul>${items}</ul>${Number(r.total)?`<div><b>Booked total: ${rs(r.total)}</b></div>`:''}
   <div class="links" style="margin-top:8px"><a href="tel:+${ph.length===10?'91'+ph:ph}">Call customer</a><a href="${wa}" target="_blank">WhatsApp customer</a></div>
@@ -222,7 +248,7 @@ function card(r){
    <div><label>Paid to Sanal (Rs)</label><input type="number" value="${r.sanal_payout!=null?r.sanal_payout:''}" onchange="upd(${r.id},'sanal_payout',this.value)"></div>
    <div><label>Our profit</label><div class="profit">${p==null?'-':rs(p)}</div></div>
    <div style="grid-column:1/-1"><label>Internal notes</label><textarea rows="2" onchange="upd(${r.id},'notes',this.value)">${esc(r.notes)}</textarea></div>
-  </div>${me==='Tinu'?fwdBox(r):''}<div style="margin-top:10px;text-align:right"><button class="del ${bArmed===r.id?'arm':''}" onclick="delBooking(${r.id})">${bArmed===r.id?'Tap again to delete this order':'Delete order'}</button></div><span class="saved" id="sv${r.id}"></span></div>`;
+  </div>${me==='Tinu'?fwdBox(r):''}<div style="margin-top:10px;text-align:right"><button class="del ${bArmed===r.id?'arm':''}" onclick="delBooking(${r.id})">${bArmed===r.id?'Tap again to delete this order':'Delete order'}</button></div><span class="saved" id="sv${r.id}"></span></details>`;
 }
 
 /* ---------- Technicians (registrations from /join) ---------- */
