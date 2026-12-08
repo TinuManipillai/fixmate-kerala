@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FixMate dashboard rev 25: booking cards collapsible, Add a new booking form on Bookings tab; rev 24: Call needed section and badge for partners not on WhatsApp, with Called, mark informed button; rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
+<!-- FixMate dashboard rev 26: clearer booking statuses grouped Enquiry, Sanal, Payment, Closed (added Sanal called, Site visited, Quote given, Not interested), colour per group; rev 25: booking cards collapsible, Add a new booking form on Bookings tab; rev 24: Call needed section and badge for partners not on WhatsApp, with Called, mark informed button; rev 23: Partners tab sections collapsible (coverage, table, add a company, partner cards; open or closed is remembered), fixed Add as partner button clash; rev 22: partner names are links that open that partner card (tables, registrations, forwarded line); rev 21: Add as partner button on each website registration (copies name, phone, services, area and form details into Partners); rev 20: website registrations matched to partners by phone (badge on both cards, form details on the partner card); rev 19: partner card shows rate boxes only for ticked services (deep clean, sofa, mattress, water tank only when that service is ticked); rev 18: search box on Partners tab (name, contact, phone digits, area, service, notes); rev 17: Aluminium fabrication service; rev 16: partner cards collapsible, rate per service (svc_rate), service area field, filtered table shows only the selected service rate and service area; rev 15: priority per service (svc_priority) on each partner, used by Forward to partner and the Partners filter; rev 14: live technician coverage table (contacted (total) by service and place) at the top of the Partners tab; rev 13: Technicians tab for registrations from fixmatekerala.com/join; rev 12 top numbers follow the selected filter and search, count on each filter button; rev 11 search box (any part of the phone number, title, location or order no); rev 10 new lead statuses (New, Responded to first message, Follow up message sent, Work details and location got, Work details checked with Sanal, Work scheduled, Work done, Payment received by Sanal, Payment settled); rev 9 customer phone number shown on each card; rev 8 editable Title and Location on each card; rev 7 Lead source chip on each card (Facebook ad, Instagram ad, WhatsApp direct, Website); rev 6 Delete order button on each booking card, WhatsApp lead filter (rev 5 service dropdown on Partners tab filters the comparison table (rev 4 partner services, priority and Forward to partner; rev 3 private Partners tab, rev 2 shared Tasks tab, rev 1 bookings only) -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>FixMate Dashboard</title>
@@ -39,6 +39,9 @@ input,select,textarea{font-family:inherit;font-size:14px;padding:9px 10px;border
 .src{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;background:#eef0f7;color:var(--dark)}.src.fb{background:#e7f0ff;color:#1559c6}.src.ig{background:#fde7f3;color:#b0186f}.src.wa{background:#e3f8ea;color:#14753a}
 .phone{font-size:15px;font-weight:700;margin-top:3px}.phone a{color:var(--dark);text-decoration:none}
 .badge.s6,.badge.s7,.badge.s8{background:#dcf5e4;color:#14753a}
+.badge.ge{background:#ffe9dc;color:#b34700}.badge.gs{background:#e3eeff;color:#1559c6}.badge.gp{background:#dcf5e4;color:#14753a}.badge.gc{background:#eceff1;color:#5f6b73}
+#filters{display:block}
+.fgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.flbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:6px}.flbl.ge{background:#ffe9dc;color:#b34700}.flbl.gs{background:#e3eeff;color:#1559c6}.flbl.gp{background:#dcf5e4;color:#14753a}.flbl.gc{background:#eceff1;color:#5f6b73}
 ul{margin:8px 0;padding-left:18px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 .grid label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
@@ -175,7 +178,11 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const CONFIG={url:'https://jwdybqxlqnenjvvtaiww.supabase.co',key:'sb_publishable_SUxPMzkPftNsYKkEGlbQwA_qldP4f6K'};
-const STATUSES=['New','Responded to first message','Follow up message sent','Work details and location got','Work details checked with Sanal','Work scheduled','Work done','Payment received by Sanal','Payment settled'];
+const STATUSES=['New','Replied, waiting for details','Work and location got','Sanal called','Site visited','Quote given','Work scheduled','Work done','Payment received by Sanal','Payment settled','Not interested'];
+const SGROUPS=[['Enquiry',0,3,'ge'],['Sanal',3,8,'gs'],['Payment',8,10,'gp'],['Closed',10,11,'gc']];
+const sGrp=st=>{const i=STATUSES.indexOf(st);return SGROUPS.find(g=>i>=g[1]&&i<g[2])||SGROUPS[0];};
+const SLBL=st=>st==='New'?'New enquiry':st;
+const sOpts=cur=>SGROUPS.map(g=>`<optgroup label="${g[0]}">`+STATUSES.slice(g[1],g[2]).map(x=>`<option value="${x}" ${x===cur?'selected':''}>${SLBL(x)}</option>`).join('')+'</optgroup>').join('');
 const PAID_FROM=STATUSES.indexOf('Payment received by Sanal');
 const PEOPLE={'tinu_m_nair@yahoo.co.in':'Tinu','prayogamarketing@gmail.com':'Parvathy'};
 const SECTION_ORDER=['Claude','WhatsApp check','Week 1','Week 2','Week 3','Week 4','Week 5','December trip','Added tasks'];
@@ -196,20 +203,21 @@ async function load(){const {data,error}=await sb.from('bookings').select('*').o
 function pay(r){return r.total_payment!=null&&r.total_payment!==''?Number(r.total_payment):Number(r.total)||0;}
 function profit(r){return r.sanal_payout==null||r.sanal_payout===''?null:pay(r)-Number(r.sanal_payout);}
 function render(){
-  if($('nbStatus')&&!$('nbStatus').options.length)$('nbStatus').innerHTML=STATUSES.map(x=>`<option>${x}</option>`).join('');
+  if($('nbStatus')&&!$('nbStatus').options.length)$('nbStatus').innerHTML=sOpts('New');
   const qv=($('q')&&$('q').value||'').trim().toLowerCase(),qd=qv.replace(/\D/g,'');
   const hit=r=>!qv||(qd.length>=2&&String(r.phone||'').replace(/\D/g,'').includes(qd))||[r.name,r.area,r.order_no].some(x=>String(x||'').toLowerCase().includes(qv));
   const inF=(r,f)=>f==='All'||(f==='WhatsApp leads'?String(r.order_no||'').startsWith('WA-'):r.status===f);
   const base=rows.filter(hit);
   const list=base.filter(r=>inF(r,filter));
   const act=list;
-  const collected=act.filter(r=>STATUSES.indexOf(r.status)>=PAID_FROM).reduce((s,r)=>s+pay(r),0);
+  const collected=act.filter(r=>sGrp(r.status)[0]==='Payment').reduce((s,r)=>s+pay(r),0);
   const payouts=act.filter(r=>r.sanal_payout!=null).reduce((s,r)=>s+Number(r.sanal_payout),0);
   const prof=act.reduce((s,r)=>s+(profit(r)||0),0);
   const settled=act.filter(r=>r.status==='Payment settled').reduce((s,r)=>s+(profit(r)||0),0);
   const lbl=filter==='All'?'Bookings':filter;
   $('stats').innerHTML=[[lbl+(qv?' (search)':''),act.length],['New',act.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to Sanal',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].map(x=>`<div class="stat"><small>${esc(x[0])}</small><b>${x[1]}</b></div>`).join('');
-  $('filters').innerHTML=['All','WhatsApp leads',...STATUSES].map(s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${s} (${base.filter(r=>inF(r,s)).length})</button>`).join('');
+  const chip=s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${SLBL(s)} (${base.filter(r=>inF(r,s)).length})</button>`;
+  $('filters').innerHTML='<div class="fgrp">'+['All','WhatsApp leads'].map(chip).join('')+'</div>'+SGROUPS.map(g=>`<div class="fgrp"><span class="flbl ${g[3]}">${g[0]}</span>`+STATUSES.slice(g[1],g[2]).map(chip).join('')+'</div>').join('');
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No bookings here yet</div>';
 }
 
@@ -236,14 +244,14 @@ function card(r){
   const srcCls=/Facebook/.test(src)?'fb':/Instagram/.test(src)?'ig':/WhatsApp/.test(src)?'wa':'';
   const pref=[r.preferred_date,r.preferred_time].filter(Boolean).join(' ');
   const dt=new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
-  return `<details class="card bcard" id="c${r.id}" ${BOPEN.has(r.id)?'open':''} ontoggle="tglB(${r.id},this.open)"><summary><div class="top"><div><h3>${esc(r.order_no||('#'+r.id))} &middot; ${esc(r.name)}<span class="src ${srcCls}">${esc(src)}</span></h3><div class="phone"><a href="tel:+${ph.length===10?'91'+ph:ph}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} ${esc(r.pincode)}</div></div><span class="badge s${idx}">${esc(r.status)}</span></div></summary>
+  return `<details class="card bcard" id="c${r.id}" ${BOPEN.has(r.id)?'open':''} ontoggle="tglB(${r.id},this.open)"><summary><div class="top"><div><h3>${esc(r.order_no||('#'+r.id))} &middot; ${esc(r.name)}<span class="src ${srcCls}">${esc(src)}</span></h3><div class="phone"><a href="tel:+${ph.length===10?'91'+ph:ph}">${esc(fmtPh(ph))}</a></div><div class="mute">${dt} | ${esc(r.area)} ${esc(r.pincode)}</div></div><span class="badge ${sGrp(r.status)[3]}">${esc(SLBL(r.status))}</span></div></summary>
   <div class="mute" style="margin-top:6px">${[r.address?esc(r.address):'',pref?'Preferred: '+esc(pref):'',notes?'Notes: '+esc(notes):''].filter(Boolean).join('<br>')}</div>
   <ul>${items}</ul>${Number(r.total)?`<div><b>Booked total: ${rs(r.total)}</b></div>`:''}
   <div class="links" style="margin-top:8px"><a href="tel:+${ph.length===10?'91'+ph:ph}">Call customer</a><a href="${wa}" target="_blank">WhatsApp customer</a></div>
   <div class="grid">
    <div style="grid-column:span 2"><label>Title (work and location)</label><input type="text" value="${esc(r.name)}" onchange="upd(${r.id},'name',this.value)"></div>
    <div><label>Location</label><input type="text" value="${esc(r.area)}" placeholder="Area or landmark" onchange="upd(${r.id},'area',this.value)"></div>
-   <div><label>Status</label><select onchange="upd(${r.id},'status',this.value)">${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></div>
+   <div><label>Status</label><select onchange="upd(${r.id},'status',this.value)">${sOpts(r.status)}</select></div>
    <div><label>Total payment (Rs)</label><input type="number" value="${r.total_payment!=null?r.total_payment:''}" placeholder="${Math.round(Number(r.total)||0)}" onchange="upd(${r.id},'total_payment',this.value)"></div>
    <div><label>Paid to Sanal (Rs)</label><input type="number" value="${r.sanal_payout!=null?r.sanal_payout:''}" onchange="upd(${r.id},'sanal_payout',this.value)"></div>
    <div><label>Our profit</label><div class="profit">${p==null?'-':rs(p)}</div></div>
