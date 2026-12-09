@@ -508,4 +508,25 @@ ARTICLES_DAILY = [
 <p>Call for help if the furniture is large or heavy, if the instructions are unclear, if a screw hole is damaged, or if a tall unit needs to be fixed to the wall. A carpenter or handyman can assemble it properly and fix it safely.</p>
 <p>FixMate Kerala offers furniture assembly, including beds, wardrobes, tables and wall fixing, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-08"),
+    ("overhead-water-tank-overflowing-motor-dry-run", "Overhead Water Tank Overflowing or Motor Running Dry? Float Valves and Water Level Controllers",
+     "Why the overhead water tank overflows or the motor runs with no water in Kerala homes, simple checks for float valves and automatic water level controllers, and when to call a plumber or electrician.",
+     "plumber", "/images/plumber-north-paravur.jpg", """
+<p>In many Kerala homes someone switches the water motor on and has to remember to switch it off. If they forget, the overhead tank overflows. As the dry season starts in December, the well or sump level also drops, and a motor running with little or no water can get damaged. A working float valve or an automatic water level controller can stop both problems.</p>
+<div class="tip"><b>Quick tip:</b> if water is pouring from the tank overflow pipe while the motor is off, the problem is usually the float valve or a stuck controller. If it overflows only while the motor runs, nothing is switching the motor off in time.</div>
+<h2>1. Signs something is wrong</h2>
+<ul><li>Water flowing out of the overflow pipe or over the tank lid</li><li>Wet patches or moss on the wall below the tank</li><li>The motor runs much longer than usual, or runs with a different, louder sound</li></ul>
+<h2>2. Float valve problems</h2>
+<p>Some tanks have a ball float valve that closes the inlet when the water reaches a set level. Common problems are:</p>
+<ul><li>The float ball is cracked and filled with water, so it no longer rises</li><li>The float arm is bent or rubbing against the tank wall</li><li>The rubber washer inside the valve is worn, so water keeps leaking past</li></ul>
+<h2>3. Automatic water level controller problems</h2>
+<p>A controller uses sensors or a float switch in the tank to start and stop the motor. It can stop working properly when:</p>
+<ul><li>The sensor probes are covered with scale, moss or rust</li><li>The sensor wire is cut, loose or chewed by rats on the terrace</li><li>A float switch is tangled or stuck to the tank wall</li><li>There is no dry run protection, or the sump or well sensor has not been fitted</li></ul>
+<h2>4. Simple checks you can do</h2>
+<ul><li>Switch off the motor before opening the tank lid</li><li>Look inside with a torch and see if the float ball moves freely</li><li>Check that the overflow pipe is not blocked and drains away from the wall</li><li>Keep the tank lid closed so leaves, insects and birds stay out</li></ul>
+<h2>5. When to call for help</h2>
+<p>Call a plumber if the float valve leaks, the ball is damaged or the overflow pipe needs repair. Call an electrician if the controller, its wiring or the motor starter is not working, or if you want a controller with dry run protection fitted.</p>
+<h2>Safety note</h2>
+<p>Do not climb onto a tank or a wet, mossy terrace alone. Do not open the motor starter or controller box, and never touch electrical parts with wet hands. Switch off the motor at the main switch before working near the tank.</p>
+<p>FixMate Kerala offers plumbing services, including float valve and overflow repairs, along with electrician and water tank cleaning services, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-09"),
 ]
