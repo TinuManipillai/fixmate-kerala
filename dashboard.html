@@ -359,8 +359,8 @@ async function regToPartner(id){
   const mx=Math.max(0,...partners.map(p=>p.sort_order||0));
   const latest='Area: '+(r.area||'')+'. Registered on website '+new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'. '+d.replace(/^Source: [^.]+\.\s*/,'');
   const wa=(d.match(/Work area: ([^.]*)/)||[])[1]||'';let sa=[];
-  if(/All of Kerala/i.test(wa)||/Ernakulam/i.test(wa))sa=['All areas'];
-  else{const map={'North Paravur':'Paravur','Cherai':'Cherai, Munambam, Pallipuram','Munambam':'Cherai, Munambam, Pallipuram','Pallipuram':'Cherai, Munambam, Pallipuram'};wa.replace(/^Areas: /,'').split(/[,;]/).map(x=>x.trim()).forEach(x=>{const t=map[x]||x;if(SA_PLACES.includes(t)&&!sa.includes(t))sa.push(t);});}
+  if(/All of Kerala/i.test(wa)||/^Districts:.*Ernakulam/i.test(wa))sa=['All areas'];
+  else{const map={'North Paravur':'Paravur','Cherai':'Cherai, Munambam, Pallipuram','Munambam':'Cherai, Munambam, Pallipuram','Pallipuram':'Cherai, Munambam, Pallipuram'};wa.replace(/^Areas: /,'').split(/[,;()]/).map(x=>x.trim()).forEach(x=>{const t=map[x]||x;if(SA_PLACES.includes(t)&&!sa.includes(t))sa.push(t);});}
   const {error}=await sb.from('partners').insert({company:r.name,contact:r.name,phone:r.phone,services:svcs,team_size:team,informed:true,latest,location:r.area||null,service_area:sa.join('; ')||null,sort_order:mx+1});
   if(error){alert(error.message);return;}
   await updT(id,'status','Added as partner');await loadPartners();
