@@ -425,7 +425,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
         {name:'Gate and grill repair', hours:2, img:'iron-gate', bullets:['Hinge, lock, and frame repair']},
         {name:'New grill fabrication', hours:4, img:'window-grill', bullets:['Window or gate grill, per unit']}
       ]},
-    { id:'aluminium', name:'Aluminium fabrication', icon:'layers', color:'#5f7180', img:'aluminium-fabrication', photo:'/images/cat-welding.jpg', tasks:[{name:'Aluminium window or door repair', quote:true, bullets:['Sliding, track, lock and handle repair','Price agreed on the ₹49 consultation visit']}, {name:'New aluminium window or door', quote:true, bullets:['Measured and fabricated to size','Price agreed on the ₹49 consultation visit']}, {name:'Aluminium partition or cupboard', quote:true, bullets:['Office or kitchen partitions and shutters','Price agreed on the ₹49 consultation visit']}, {name:'Mosquito mesh aluminium frame', quote:true, bullets:['Fixed or sliding mesh frames','Price agreed on the ₹49 consultation visit']}] },
+    { id:'aluminium', name:'Aluminium fabrication', fromText:'₹580 per sq ft', icon:'layers', color:'#5f7180', img:'aluminium-fabrication', photo:'/images/cat-welding.jpg', tasks:[{name:'Aluminium window or door repair', quote:true, bullets:['Sliding, track, lock and handle repair','Repair price agreed on the ₹49 consultation visit']}, {name:'New aluminium window or door', quote:true, bullets:['Measured and fabricated to size','₹580 per sq ft, size measured on the ₹49 consultation visit']}, {name:'Aluminium partition or cupboard', quote:true, bullets:['Office or kitchen partitions and shutters','₹580 per sq ft, size measured on the ₹49 consultation visit']}, {name:'Mosquito mesh aluminium frame', quote:true, bullets:['Fixed or sliding mesh frames','₹580 per sq ft, size measured on the ₹49 consultation visit']}] },
     { id:'gypsum', name:'Gypsum work', icon:'layers', color:'#6d7a5e', img:'false-ceiling', photo:'/images/cat-gypsum.jpg',
       tasks:[
         {name:'False ceiling repair', hours:2, img:'gypsum-ceiling', bullets:['Crack and panel fixing']},
@@ -557,7 +557,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
       </div>
       <div class="cat-body">
         <h3>${cat.name}</h3>
-        <div class="from">${cat.soon ? 'Coming soon' : 'From ₹' + Math.min(...cat.tasks.map(priceOf))}</div>
+        <div class="from">${cat.soon ? 'Coming soon' : (cat.fromText || (cat.tasks.map(priceOf).some(x=>x>0) ? 'From ₹' + Math.min(...cat.tasks.map(priceOf).filter(x=>x>0)) : 'Price on ₹49 visit'))}</div>
       </div>
     `;
     card.querySelector('.cat-photo img').addEventListener('error', function(){ handleImgError(this); });
