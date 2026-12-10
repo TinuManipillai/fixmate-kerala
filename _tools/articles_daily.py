@@ -529,4 +529,24 @@ ARTICLES_DAILY = [
 <p>Do not climb onto a tank or a wet, mossy terrace alone. Do not open the motor starter or controller box, and never touch electrical parts with wet hands. Switch off the motor at the main switch before working near the tank.</p>
 <p>FixMate Kerala offers plumbing services, including float valve and overflow repairs, along with electrician and water tank cleaning services, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-09"),
+    ("electric-shock-from-tap-fridge-earthing-rccb-kerala", "Getting a Small Shock from a Tap, Fridge or Washing Machine? Earthing and RCCB Checks for Kerala Homes",
+     "Why you may feel a tingle or small shock from taps, the fridge, washing machine or metal grills at home, what to do straight away, how earthing and an RCCB protect your family, and when to call an electrician.",
+     "electrician", "/images/electrician-north-paravur.jpg", """
+<p>Many people in Kerala have felt a small tingle when touching a steel tap, the fridge door, the washing machine body or a metal window grill, and then simply ignored it. A tingle is not normal. It means electricity is leaking to a place it should not reach, and the next shock can be stronger. It should always be checked.</p>
+<div class="tip"><b>Quick tip:</b> note exactly what gave the shock and when, for example only when the water motor runs, only when the fridge is on, or only after rain. This helps the electrician find the fault much faster.</div>
+<h2>1. Common reasons for a shock</h2>
+<ul><li>No earthing, or a broken or loose earth wire to the appliance or socket</li><li>A two pin plug used for an appliance that needs a three pin earthed socket</li><li>Damaged insulation inside the appliance, such as a worn heater, motor or wire</li><li>A leaking water motor or submersible pump making the water pipes live</li><li>Water entering a switch, socket or light fitting on an outside wall</li></ul>
+<h2>2. What to do straight away</h2>
+<ul><li>Stop using the appliance and do not touch it again to test it</li><li>Switch off the main switch with dry hands while wearing footwear</li><li>Keep children away from the tap, grill or appliance until it is checked</li><li>Do not rely on a tester screwdriver to say it is safe. It can miss a fault</li></ul>
+<h2>3. Why earthing matters</h2>
+<p>Earthing gives leaking current a safe path into the ground instead of through your body. Over time the earth wire can rust or get cut, and connections can come loose. In the dry months from December, the soil around the earth pit can dry out, and the earthing may not work as well as during the rains. An electrician can test it with the right meter and tell you if it needs repair.</p>
+<h2>4. What an RCCB does</h2>
+<p>An RCCB, also called an ELCB, is fitted in the main board. It switches off the power within a moment when it senses current leaking to earth, such as through a person. It does not replace good earthing, but the two together give much better protection. If your house has only MCBs and no RCCB, ask an electrician whether one should be added.</p>
+<ul><li>Most RCCBs have a test button. Press it regularly, for example once a month. The power should go off at once</li><li>If it does not trip when tested, get it checked</li><li>If it keeps tripping, do not bypass it. It is warning you about a fault</li></ul>
+<h2>5. When to call an electrician</h2>
+<p>Call an electrician whenever anyone feels a shock or tingle, if the RCCB trips often or does not trip on test, if your house has old wiring or no earthing, or after flooding or a storm. The electrician can test the earthing and wiring, find the leaking appliance or circuit, and repair or add the right protection.</p>
+<h2>Safety note</h2>
+<p>If someone is stuck to a live appliance or wire, do not touch them with bare hands. Switch off the main switch first, then help them and get medical help. Never open the main board, meter or appliance yourself.</p>
+<p>FixMate Kerala offers electrician services, including earthing checks, RCCB fitting and fault finding, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-10"),
 ]
