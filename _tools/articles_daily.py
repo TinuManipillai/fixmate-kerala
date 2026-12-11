@@ -549,4 +549,23 @@ ARTICLES_DAILY = [
 <p>If someone is stuck to a live appliance or wire, do not touch them with bare hands. Switch off the main switch first, then help them and get medical help. Never open the main board, meter or appliance yourself.</p>
 <p>FixMate Kerala offers electrician services, including earthing checks, RCCB fitting and fault finding, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-10"),
+    ("leaving-home-for-christmas-holidays-checklist-kerala", "Going Away for Christmas or New Year? A Home Checklist Before You Lock Up",
+     "A simple checklist for Kerala homes before you travel for the Christmas and New Year holidays: locks and grills, electricity, water, gas, the fridge, CCTV and what to ask a neighbour.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>December is when many families in Kerala travel to visit relatives, go on a trip or attend church festivals and weddings. A house left empty for a few days or weeks needs a little preparation. A few small checks before you leave can prevent leaks, electrical problems and break ins while you are away.</p>
+<div class="tip"><b>Quick tip:</b> do these checks two or three days before you travel, not on the morning you leave. That gives you time to fix a broken lock, a leaking tap or a camera that is not recording.</div>
+<h2>1. Doors, locks and grills</h2>
+<ul><li>Check that every door lock, latch and bolt closes fully and smoothly</li><li>Look at window grills, the back door grill and the gate for loose or rusted parts</li><li>Make sure the terrace door and work area door lock properly, not just the front door</li><li>Keep spare keys with a trusted relative or neighbour, not under the mat or a flower pot</li></ul>
+<h2>2. Electricity</h2>
+<ul><li>Unplug the TV, computer, washing machine, mixie and phone chargers</li><li>Switch off the geyser, the water motor and the iron box at the switch</li><li>If you switch off MCBs, leave on the circuits you need, such as the fridge, CCTV or a security light</li><li>A light on a timer switch can make the house look lived in at night</li></ul>
+<h2>3. Water</h2>
+<ul><li>Fix dripping taps and a running toilet flush before you go</li><li>If you are going for a long time, close the main valve from the overhead tank after you finish using water</li><li>Make sure the motor will not start on its own while nobody is home</li></ul>
+<h2>4. Gas and kitchen</h2>
+<ul><li>Turn off the gas regulator and the cylinder valve</li><li>Throw away food waste and take out the dustbin so it does not attract rats and cockroaches</li><li>For a short trip, leave the fridge on with less food inside. For a long trip, empty it, clean it, switch it off and leave the door slightly open so it does not smell</li></ul>
+<h2>5. CCTV and neighbours</h2>
+<ul><li>Check that the cameras are recording and that you can see them on the phone app</li><li>Tell one trusted neighbour that you are away and share your phone number</li><li>Ask them to collect newspapers and parcels so they do not pile up at the gate</li><li>Avoid posting your travel plans publicly on social media until you are back</li></ul>
+<h2>Safety note</h2>
+<p>Do not leave any appliance running or charging while the house is empty. If you notice a burning smell, sparking switch or loose wire while checking, do not try to repair it yourself. Switch off that circuit and call an electrician before you leave.</p>
+<p>FixMate Kerala offers handyman, carpenter, plumber, electrician and CCTV services, including lock repairs, leak fixes and camera checks, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-11"),
 ]
