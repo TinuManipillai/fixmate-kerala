@@ -568,4 +568,24 @@ ARTICLES_DAILY = [
 <p>Do not leave any appliance running or charging while the house is empty. If you notice a burning smell, sparking switch or loose wire while checking, do not try to repair it yourself. Switch off that circuit and call an electrician before you leave.</p>
 <p>FixMate Kerala offers handyman, carpenter, plumber, electrician and CCTV services, including lock repairs, leak fixes and camera checks, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-11"),
+    ("septic-tank-full-signs-cleaning-kerala", "Toilet Flushing Slowly or Bad Smell Near the Septic Tank? Signs It Needs Cleaning",
+     "Common signs that your septic tank is full in a Kerala home, why the dry months are a good time to get it cleaned, what you can do yourself, and the safety rules everyone at home should know.",
+     "septic-tank-cleaning", "/images/plumber-north-paravur.jpg", """
+<p>Most houses in Kerala use a septic tank with a soak pit, and nobody thinks about it until a toilet stops flushing or a bad smell spreads around the yard. The tank slowly fills with sludge over the years and needs to be emptied from time to time. Knowing the early signs helps you avoid an overflow, especially when guests are staying over during Christmas and New Year.</p>
+<div class="tip"><b>Quick tip:</b> find out exactly where your septic tank lid is and keep it uncovered and easy to reach. If it is under tiles, plants or a car porch, cleaning takes longer and can cause damage.</div>
+<h2>1. Signs the tank may be full</h2>
+<ul><li>All the toilets in the house flush slowly, not just one</li><li>Gurgling sounds from drains or the toilet after flushing</li><li>A bad smell near the tank, the soak pit or the bathroom floor trap</li><li>Wet, soggy ground or dirty water coming up near the tank</li><li>Dirty water coming back up through the bathroom floor trap</li></ul>
+<p>If only one toilet is slow, it is more likely a blockage in that pipe.</p>
+<h2>2. Why the dry months are a good time</h2>
+<p>During the monsoon, the ground water level rises in many parts of Ernakulam district and the soak pit cannot drain well. From December to May the ground is drier, the vehicle can reach the house more easily, and any repair to the lid or pipes can dry properly.</p>
+<h2>3. How often should it be cleaned</h2>
+<p>There is no single rule. It depends on the size of the tank, the number of people at home and how it is used. Many homes need cleaning every few years. If you do not remember when it was last done, get it checked.</p>
+<h2>4. Simple habits that help</h2>
+<ul><li>Do not flush sanitary pads, wet wipes, cotton, diapers or plastic</li><li>Do not pour cooking oil or large amounts of acid, bleach or strong cleaners into toilets and drains</li><li>Fix running toilet flushes and leaking taps so extra water does not fill the tank</li><li>Keep rain water from the roof and yard away from the tank and soak pit</li></ul>
+<h2>5. What to ask before cleaning</h2>
+<ul><li>Ask how and where the waste will be disposed of. It should not be dumped in canals, paddy fields or empty plots</li><li>Ask them to check the lid, the inlet pipe and the soak pit for cracks or damage</li><li>Make sure the lid is closed and sealed properly after the work</li></ul>
+<h2>Safety note</h2>
+<p>Never let anyone, including workers, go inside a septic tank or lean into the opening. The gases inside can make a person faint within moments, and people have died this way. Do not use a lighter, matchstick or cigarette near an open tank. Keep children and pets away and keep the lid closed and strong.</p>
+<p>FixMate Kerala offers septic tank cleaning and plumbing services, including checking slow toilets and blocked pipes, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-12"),
 ]
