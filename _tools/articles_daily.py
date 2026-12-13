@@ -588,4 +588,24 @@ ARTICLES_DAILY = [
 <p>Never let anyone, including workers, go inside a septic tank or lean into the opening. The gases inside can make a person faint within moments, and people have died this way. Do not use a lighter, matchstick or cigarette near an open tank. Keep children and pets away and keep the lid closed and strong.</p>
 <p>FixMate Kerala offers septic tank cleaning and plumbing services, including checking slow toilets and blocked pipes, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-12"),
+    ("inverter-battery-care-backup-kerala", "Inverter Backup Getting Shorter? Simple Battery Care and Safety Tips for Kerala Homes",
+     "Why your home inverter gives less backup over time, how to check and top up the battery water safely, which appliances to keep off the inverter, and when to call an electrician.",
+     "electrician", "/images/electrician-north-paravur.jpg", """
+<p>Power cuts are common in many parts of Kerala, and most homes depend on an inverter to keep fans, lights and the WiFi router running. After a few years, many people notice that the backup is getting shorter or the inverter starts beeping soon after the power goes. Often the problem is the battery, and a little regular care can help it last longer.</p>
+<div class="tip"><b>Quick tip:</b> mark a date on your calendar every month to look at the battery. A two minute check can catch low water, loose wires or corrosion early.</div>
+<h2>1. Know which type of battery you have</h2>
+<ul><li><b>Tubular or flat plate batteries</b> have caps on top and need distilled water topped up from time to time. Many have a small float indicator that shows the water level</li><li><b>Sealed maintenance free batteries</b> have no caps to open and should never be opened or filled</li></ul>
+<p>Check the label on the battery or the user manual if you are not sure.</p>
+<h2>2. Topping up water the right way</h2>
+<ul><li>Switch off the inverter and unplug it before you open the caps</li><li>Use only battery distilled water. Never use tap water, well water, RO water or acid</li><li>Fill only up to the maximum mark. Overfilling can make acid spill out during charging</li><li>Close all the caps tightly and wipe any spill with a dry cloth</li></ul>
+<h2>3. Signs the battery or setup needs attention</h2>
+<ul><li>Backup time is much shorter than before</li><li>White or green powder on the battery terminals</li><li>The battery case is swollen, cracked or leaking</li><li>A strong smell like rotten eggs near the battery</li><li>The inverter beeps often or shows an overload or battery low warning</li></ul>
+<h2>4. Keep the load light</h2>
+<p>An inverter can only run what it is designed for. Use it for fans, lights, the router, a TV and small chargers. Do not run an iron box, geyser, water motor, induction cooker or AC on a normal home inverter unless an electrician has set it up for that. Overloading drains the battery fast and can damage the inverter.</p>
+<h2>5. Where to keep the inverter and battery</h2>
+<ul><li>A dry place with good air flow, not inside a closed cupboard</li><li>Away from direct sunlight, the kitchen stove and water</li><li>On a stand or tray, not directly on a wet floor</li><li>Out of reach of children and pets</li></ul>
+<h2>Safety note</h2>
+<p>Battery acid can burn skin and eyes, and a charging battery gives off a gas that can catch fire. Never use a lighter, candle or matchstick near the battery, and do not place metal tools across the terminals. If the battery is swollen, leaking or very hot, switch off the inverter and do not touch it. Call a technician or electrician to check it.</p>
+<p>FixMate Kerala offers electrician services, including checking inverter wiring, connections and load, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-13"),
 ]
