@@ -608,4 +608,23 @@ ARTICLES_DAILY = [
 <p>Battery acid can burn skin and eyes, and a charging battery gives off a gas that can catch fire. Never use a lighter, candle or matchstick near the battery, and do not place metal tools across the terminals. If the battery is swollen, leaking or very hot, switch off the inverter and do not touch it. Call a technician or electrician to check it.</p>
 <p>FixMate Kerala offers electrician services, including checking inverter wiring, connections and load, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-13"),
+    ("carpet-rug-cleaning-dust-stains-kerala", "Carpet and Rug Cleaning at Home: Dust, Stains and Smell in Kerala Homes",
+     "How to clean carpets and rugs at home in Kerala, remove dust and fresh stains safely, dry them properly in the sunny months, and know when a deep clean is needed.",
+     "sofa-cleaning", "/images/sofa-cleaning-north-paravur.jpg", """
+<p>Carpets and rugs make a room feel warm, but in Kerala they hold a lot of dust, sand from the yard, food crumbs and moisture from the monsoon. By December many rugs look dull and smell musty. The dry, sunny weather from now till summer is a good time to clean them, because they dry faster and are less likely to get mould. It also helps to have them fresh before guests come for Christmas and New Year.</p>
+<div class="tip"><b>Quick tip:</b> keep a doormat at every outside door and ask people to leave footwear outside. Much of the dust and sand in a carpet comes in on feet and slippers.</div>
+<h2>1. Regular care</h2>
+<ul><li>Vacuum the carpet once or twice a week, going slowly in both directions</li><li>Turn small rugs over now and then and vacuum the back too</li><li>Take small rugs outside and shake or beat them gently to remove dust</li><li>Rotate rugs every few months so one side does not fade or wear out faster</li></ul>
+<h2>2. Dealing with fresh spills and stains</h2>
+<ul><li>Act quickly. A fresh spill is much easier to remove than an old stain</li><li>Blot with a clean white cloth or tissue. Do not rub, as rubbing spreads the stain and damages the fibres</li><li>Work from the outer edge of the stain towards the centre</li><li>Use plain cold water first. If needed, use a little mild liquid soap mixed in water, then blot again with clean water</li><li>Always test any cleaner on a hidden corner first to check that the colour does not run</li></ul>
+<h2>3. Getting rid of musty smell</h2>
+<p>A musty smell usually means the carpet stayed damp during the rains. Dry it well in good air flow. Sprinkling baking soda, leaving it for a few hours and then vacuuming can help with mild smell. If the smell stays or you see black or green spots, there may be mould inside, and the carpet needs proper cleaning and drying.</p>
+<h2>4. Drying properly</h2>
+<ul><li>Never roll up or lay down a carpet that is still damp</li><li>Dry rugs in shade with good breeze, or in mild morning sun for a short time. Strong sun for many hours can fade colours</li><li>Turn the rug so both sides dry fully, especially thick rugs and those with rubber or jute backing</li></ul>
+<h2>5. When to get a deep clean</h2>
+<ul><li>Large wall to wall carpets or heavy rugs that are hard to lift</li><li>Old stains, pet urine smell or mould spots</li><li>Wool, silk or handmade rugs, which can shrink or lose colour if washed wrongly</li><li>Anyone at home who sneezes or coughs more near the carpet</li></ul>
+<h2>Safety note</h2>
+<p>Never mix bleach with other cleaners, ammonia or acid, as this can release harmful fumes. Keep windows open when using any cleaning product, and keep cleaners away from children and pets. A loose rug on a smooth tiled floor can cause falls, especially for elderly people, so use an anti slip mat under it or fix the edges.</p>
+<p>FixMate Kerala offers sofa and carpet cleaning in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-14"),
 ]
