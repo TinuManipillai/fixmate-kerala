@@ -96,6 +96,7 @@ def tail(wa):
     return f"""{foot}
 <a class="wa-float" href="{wa}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{WA_SVG}</a>
 <nav class="mbar" aria-label="Call or WhatsApp FixMate Kerala"><a class="mcall" href="tel:{TEL}">{PHONE_SVG}Call</a><a class="mwa" href="{wa}" target="_blank" rel="noopener">{WA_SVG}WhatsApp</a></nav>
+<script src="/wa-ads.js" defer></script>
 </body>
 </html>
 """
