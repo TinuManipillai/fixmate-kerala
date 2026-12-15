@@ -627,4 +627,23 @@ ARTICLES_DAILY = [
 <p>Never mix bleach with other cleaners, ammonia or acid, as this can release harmful fumes. Keep windows open when using any cleaning product, and keep cleaners away from children and pets. A loose rug on a smooth tiled floor can cause falls, especially for elderly people, so use an anti slip mat under it or fix the edges.</p>
 <p>FixMate Kerala offers sofa and carpet cleaning in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-14"),
+    ("door-lock-stiff-key-stuck-kerala", "Door Lock Stiff or Key Getting Stuck: Simple Checks and Fixes for Kerala Homes",
+     "Why door locks get stiff and keys get stuck in Kerala homes, safe simple checks you can do, what lubricant to use and when to call a carpenter to repair or replace the lock.",
+     "carpenter", "/images/carpenter-north-paravur.jpg", """
+<p>A door lock that turns hard, or a key that gets stuck halfway, is a common problem in Kerala homes. Months of monsoon humidity bring rust and dirt inside the lock, and wooden doors swell and move slightly, so the latch no longer lines up with the hole in the frame. Many families notice it in December when they lock up the house for Christmas trips or open rooms that were closed for a long time. Fixing it early is much easier than dealing with a broken key or a lock that will not open.</p>
+<div class="tip"><b>Quick tip:</b> never force a stuck key with pliers or a lot of strength. A key that snaps inside the lock turns a small problem into a bigger repair.</div>
+<h2>1. Check whether it is the lock or the door</h2>
+<ul><li>Open the door and turn the key. If it turns smoothly when the door is open, the lock is fine and the door is out of line</li><li>If it is still stiff with the door open, the problem is inside the lock or the key</li><li>Look for scratch marks around the hole in the frame where the latch hits</li></ul>
+<h2>2. If the door is out of line</h2>
+<ul><li>Gently push or lift the door while turning the key and see if it becomes easy</li><li>Tighten loose hinge screws with a screwdriver</li><li>Doors that swell in the rains often settle in the dry months, but a door that keeps rubbing may need planing or the strike plate moved slightly</li></ul>
+<h2>3. If the lock or key is the problem</h2>
+<ul><li>Check the key for bends, worn teeth or dirt. Clean it with a dry cloth or an old toothbrush</li><li>Try the spare key. If the spare works well, the old key is worn and a new copy should be made from the spare, not from the worn key</li><li>Blow out dust from the keyhole</li><li>Use a little graphite powder or a dry lock spray made for locks. Put a small amount in, then turn the key a few times</li></ul>
+<h2>4. What not to use</h2>
+<ul><li>Avoid coconut oil, cooking oil or thick grease. They collect dust and make the lock worse over time</li><li>Do not push wires, pins or matchsticks into the keyhole</li></ul>
+<h2>5. When to call a carpenter</h2>
+<ul><li>The key is broken or stuck inside the lock</li><li>The lock is rusted, loose in the door or turns without moving the latch</li><li>The door sags, drags on the floor or does not close fully</li><li>You want a new lock, a latch or an extra bolt before leaving the house for a trip</li></ul>
+<h2>Safety note</h2>
+<p>If someone, especially a small child or an elderly person, is locked inside a room and cannot open the door, stay calm and keep talking to them. If there is any risk to their health or safety, call emergency services on 112 instead of waiting. Do not break glass or the door in a way that could injure the person inside.</p>
+<p>FixMate Kerala offers carpenter services, including door and lock repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-15"),
 ]
