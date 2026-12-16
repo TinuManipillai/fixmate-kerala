@@ -646,4 +646,23 @@ ARTICLES_DAILY = [
 <p>If someone, especially a small child or an elderly person, is locked inside a room and cannot open the door, stay calm and keep talking to them. If there is any risk to their health or safety, call emergency services on 112 instead of waiting. Do not break glass or the door in a way that could injure the person inside.</p>
 <p>FixMate Kerala offers carpenter services, including door and lock repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-15"),
+    ("wooden-doors-windows-polish-varnish-dry-season-kerala", "Wooden Doors and Windows Looking Dull or Grey After the Monsoon? Polishing and Varnish in the Dry Season",
+     "Why wooden doors, windows and furniture in Kerala homes turn dull, grey or patchy after the rains, simple care you can do, why the dry months suit polishing, and when to call a painter.",
+     "painter", "/images/painter-north-paravur.jpg", """
+<p>After months of monsoon rain and humidity, many Kerala homes have wooden doors, windows and furniture that look dull, patchy or grey. The polish on the outer face of the main door often wears first because it gets sun and rain. Some wood shows white marks, small cracks or black spots of mould. December and the months after it are usually dry, which makes this a good time to clean, repair and repolish wood before the next monsoon.</p>
+<div class="tip"><b>Quick tip:</b> wood must be fully dry before any new polish or varnish goes on. Polish applied over damp wood can turn cloudy, peel or trap mould underneath.</div>
+<h2>1. Check what the wood needs</h2>
+<ul><li>Dull but smooth surface: usually only needs cleaning and a light coat</li><li>White patches, peeling or rough polish: the old coat has failed and needs sanding before repolishing</li><li>Black spots: often mould, which must be cleaned and dried first</li><li>Soft wood, holes or powder near the bottom of the frame: possible rot or termites, which should be checked before any polishing</li></ul>
+<h2>2. Simple care you can do</h2>
+<ul><li>Wipe dust with a soft dry cloth</li><li>Clean dirty areas with a cloth that is only slightly damp, then dry at once</li><li>Wipe mould spots, let the area dry well in good air and check that the spots do not return</li><li>Tighten loose hinge screws and handles</li><li>Keep wet umbrellas, clothes and buckets away from wooden doors and furniture</li></ul>
+<h2>3. What not to do</h2>
+<ul><li>Do not pour water or use strong detergent on polished wood</li><li>Do not rub coconut oil or cooking oil on doors. It attracts dust and makes later polishing harder</li><li>Do not apply new polish over dirt, mould or peeling coats</li></ul>
+<h2>4. Polish, varnish or paint</h2>
+<ul><li>Wood polish keeps the natural grain visible and suits indoor doors and furniture</li><li>Outer doors and windows that face sun and rain need a coat made for outdoor use, so ask the painter which finish suits each place</li><li>Enamel paint covers old, patchy wood fully but hides the grain</li></ul>
+<h2>5. When to call a painter</h2>
+<ul><li>The main door or windows are peeling, cracked or grey on the outside</li><li>You want several doors, windows or furniture pieces polished before a function or the new year</li><li>Old polish needs sanding off and the surface needs filling and levelling</li></ul>
+<h2>Safety note</h2>
+<p>Polish, thinner and varnish give off strong fumes and can catch fire easily. Keep windows open, keep children and pets away while work is going on and the surface is drying, and keep these products away from the gas stove, lamps, mosquito coils and anyone smoking. Store leftover tins closed and out of reach of children. If you suspect termites, get that treated first, because polishing does not fix a damaged frame.</p>
+<p>FixMate Kerala offers painter services, including polishing for wooden doors, windows and furniture, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-16"),
 ]
