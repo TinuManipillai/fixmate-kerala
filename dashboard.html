@@ -209,14 +209,14 @@ async function techRejected(id){const r=rows.find(x=>x.id===id);if(!r)return;con
 const SLBL=st=>st==='New'?'New enquiry':st;
 const sOpts=cur=>SGROUPS.map(g=>`<optgroup label="${g[0]}">`+STATUSES.slice(g[1],g[2]).map(x=>`<option value="${x}" ${x===cur?'selected':''}>${SLBL(x)}</option>`).join('')+'</optgroup>').join('');
 const PAID_FROM=STATUSES.indexOf('Payment received by technician');
-const PEOPLE={'tinu_m_nair@yahoo.co.in':'Tinu','prayogamarketing@gmail.com':'Parvathy'};
+const PEOPLE={'tinu_m_nair@yahoo.co.in':'Tinu'};
 const SECTION_ORDER=['Claude','WhatsApp check','Week 1','Week 2','Week 3','Week 4','Week 5','December trip','Added tasks'];
 const sb=window.supabase.createClient(CONFIG.url,CONFIG.key);
 let techs=[],tFil='All',tArmed=null,rows=[],filter='All',tasks=[],tFilter='all',me='',armed=null,bArmed=null;
 const $=id=>document.getElementById(id);
 const rs=n=>'Rs '+Math.round(Number(n)||0).toLocaleString('en-IN');
 async function init(){const {data}=await sb.auth.getSession();show(!!data.session);if(data.session){setMe(data.session);loadAll();}}
-function setMe(sess){const em=(sess&&sess.user&&sess.user.email||'').toLowerCase();me=PEOPLE[em]||em;$('who').textContent='Logged in as '+me;$('tabP').hidden=me!=='Tinu';$('tabC').hidden=me!=='Tinu';}
+function setMe(sess){const em=(sess&&sess.user&&sess.user.email||'').toLowerCase();if(em&&!PEOPLE[em]){sb.auth.signOut();alert('This login no longer has access to the FixMate dashboard.');location.reload();return;}me=PEOPLE[em]||em;$('who').textContent='Logged in as '+me;$('tabP').hidden=me!=='Tinu';$('tabC').hidden=me!=='Tinu';}
 function show(a){$('loginView').style.display=a?'none':'block';$('appView').style.display=a?'block':'none';}
 async function login(){$('lerr').textContent='';const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return;}show(true);setMe(data.session);loadAll();}
 async function logout(){await sb.auth.signOut();tasks=[];rows=[];techs=[];partners=[];$('pList').innerHTML='';$('pTable').innerHTML='';tab('b');show(false);}
@@ -551,7 +551,7 @@ async function upd(id,f,v){
 const pad=n=>String(n).padStart(2,'0');
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function fmtDate(s){if(!s)return '';const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}
-function owners(){return me==='Tinu'?['Tinu','Parvathy','Claude']:['Tinu','Parvathy'];}
+function owners(){return ['Tinu','Claude'];}
 async function loadTasks(){
   const {data,error}=await sb.from('tasks').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
   if(error){$('tList').innerHTML='<div class="empty">Could not load tasks: '+esc(error.message)+'</div>';return;}
