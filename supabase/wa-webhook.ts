@@ -83,7 +83,13 @@ async function handle(from: string, name: string, msg: any) {
   }
   if (step === "area") { s.area = replyTitle || body; await askService(from); return save("service"); }
   if (step === "service") {
-    s.service = replyTitle || body;
+    const w = replyTitle || body;
+    s.service = s.service ? s.service + ", " + w : w;
+    await buttons(from, "Selected: " + s.service + "\nDo you need any other work?\nവേറെ ജോലി കൂടി വേണോ?", [["m1", "Add another work"], ["m2", "No, continue"]]);
+    return save("more");
+  }
+  if (step === "more") {
+    if (reply === "m1") { await askService(from); return save("service"); }
     await text(from, "Please describe the work in a few words and send photos if possible.\nജോലിയെ കുറിച്ച് ചുരുക്കി എഴുതുക, പറ്റുമെങ്കിൽ ഫോട്ടോ അയക്കുക.");
     return save("details");
   }
@@ -97,6 +103,10 @@ async function handle(from: string, name: string, msg: any) {
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
+  if (req.method === "GET" && url.searchParams.get("link_waba")) {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${url.searchParams.get("link_waba")}/subscribed_apps`, { method: "POST", headers: { Authorization: `Bearer ${TOKEN}` } });
+    return new Response(await r.text(), { status: 200, headers: { "Access-Control-Allow-Origin": "*" } });
+  }
   if (req.method === "GET") {
     if (url.searchParams.get("hub.mode") === "subscribe" && url.searchParams.get("hub.verify_token") === VERIFY)
       return new Response(url.searchParams.get("hub.challenge") ?? "", { status: 200 });
