@@ -118,7 +118,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 </div>
 <div id="appView" style="display:none">
 <header><div class="brand">FixMate <span>Dashboard</span><span class="who" id="who"></span></div><div class="head-r"><button class="btn ghost" onclick="loadAll()">Refresh</button> <button class="btn ghost" onclick="logout()">Log out</button></div></header>
-<nav class="tabs"><button class="tab on" id="tabB" onclick="tab('b')">Bookings</button><button class="tab" id="tabT" onclick="tab('t')">Tasks<em id="todayCount" hidden></em></button><button class="tab" id="tabR" onclick="tab('r')">Technicians<em id="techCount" hidden></em></button><button class="tab" id="tabP" onclick="tab('p')" hidden>Partners</button></nav>
+<nav class="tabs"><button class="tab on" id="tabB" onclick="tab('b')">Bookings</button><button class="tab" id="tabT" onclick="tab('t')">Tasks<em id="todayCount" hidden></em></button><button class="tab" id="tabR" onclick="tab('r')">Technicians<em id="techCount" hidden></em></button><button class="tab" id="tabP" onclick="tab('p')" hidden>Partners</button><button class="tab" id="tabC" onclick="tab('c')" hidden>Costs</button></nav>
 <div class="wrap" id="bookView">
   <div class="stats" id="stats"></div>
   <input id="q" type="search" placeholder="Search by phone number (any digits, e.g. last 4), title, location or order no" oninput="render()" style="margin-bottom:12px">
@@ -158,6 +158,16 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
   <input id="tq" type="search" placeholder="Search by phone (any digits), name, place or work" oninput="renderTech()" style="margin-bottom:12px">
   <div class="filters" id="rFilters"></div>
   <div id="rList"></div>
+</div>
+<div class="wrap" id="costView" hidden>
+  <p class="note">Private to you. Add every business cost here (ads, travel, materials). Bookings shows the total costs and the net profit.</p>
+  <div class="stats" id="cStats"></div>
+  <div class="stat" style="margin:12px 0"><b style="font-size:1em">Add a cost</b>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px">
+  <input type="date" id="cDate"><select id="cCat"><option>Meta ads</option><option>Google ads</option><option>Website and tools</option><option>Travel</option><option>Materials</option><option>Reference payment</option><option>Other</option></select>
+  <input type="number" id="cAmt" placeholder="Amount Rs" min="0"><input id="cNote" placeholder="Note (optional)">
+  <button class="btn" onclick="addCost()">Add cost</button></div></div>
+  <div id="cList"></div>
 </div>
 <div class="wrap" id="partView" hidden>
   <p class="note">Private to you. Partner teams for FixMate, sorted by priority (1st, 2nd...) then rate. Forward to partner on a booking sends the job to the 1st partner for that service. Edit any card below and it saves on its own.</p>
@@ -205,12 +215,22 @@ let techs=[],tFil='All',tArmed=null,rows=[],filter='All',tasks=[],tFilter='all',
 const $=id=>document.getElementById(id);
 const rs=n=>'Rs '+Math.round(Number(n)||0).toLocaleString('en-IN');
 async function init(){const {data}=await sb.auth.getSession();show(!!data.session);if(data.session){setMe(data.session);loadAll();}}
-function setMe(sess){const em=(sess&&sess.user&&sess.user.email||'').toLowerCase();me=PEOPLE[em]||em;$('who').textContent='Logged in as '+me;$('tabP').hidden=me!=='Tinu';}
+function setMe(sess){const em=(sess&&sess.user&&sess.user.email||'').toLowerCase();me=PEOPLE[em]||em;$('who').textContent='Logged in as '+me;$('tabP').hidden=me!=='Tinu';$('tabC').hidden=me!=='Tinu';}
 function show(a){$('loginView').style.display=a?'none':'block';$('appView').style.display=a?'block':'none';}
 async function login(){$('lerr').textContent='';const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return;}show(true);setMe(data.session);loadAll();}
 async function logout(){await sb.auth.signOut();tasks=[];rows=[];techs=[];partners=[];$('pList').innerHTML='';$('pTable').innerHTML='';tab('b');show(false);}
-function loadAll(){load();loadTasks();if(me==='Tinu')loadPartners();}
-function tab(t){if(t==='p'&&me!=='Tinu')t='b';$('bookView').hidden=t!=='b';$('taskView').hidden=t!=='t';$('partView').hidden=t!=='p';$('techView').hidden=t!=='r';$('tabB').classList.toggle('on',t==='b');$('tabT').classList.toggle('on',t==='t');$('tabP').classList.toggle('on',t==='p');$('tabR').classList.toggle('on',t==='r');window.scrollTo(0,0);}
+function loadAll(){load();loadTasks();if(me==='Tinu'){loadPartners();loadCosts();}}
+function tab(t){if((t==='p'||t==='c')&&me!=='Tinu')t='b';$('costView').hidden=t!=='c';$('tabC').classList.toggle('on',t==='c');$('bookView').hidden=t!=='b';$('taskView').hidden=t!=='t';$('partView').hidden=t!=='p';$('techView').hidden=t!=='r';$('tabB').classList.toggle('on',t==='b');$('tabT').classList.toggle('on',t==='t');$('tabP').classList.toggle('on',t==='p');$('tabR').classList.toggle('on',t==='r');window.scrollTo(0,0);}
+
+/* ---------- Costs (rev 70) ---------- */
+let costs=[],cArmed=null;
+const costTot=()=>costs.reduce((a,c)=>a+(Number(c.amount)||0),0);
+async function loadCosts(){const {data,error}=await sb.from('costs').select('*').order('cost_date',{ascending:false});if(error){console.log(error.message);return;}costs=data||[];renderCosts();render();}
+function renderCosts(){if(!$('cList'))return;if($('cDate')&&!$('cDate').value)$('cDate').value=new Date().toISOString().slice(0,10);const by={};costs.forEach(c=>by[c.category]=(by[c.category]||0)+Number(c.amount||0));
+$('cStats').innerHTML=[['Total costs',rs(costTot())]].concat(Object.entries(by)).map(x=>`<div class="stat"><small>${esc(x[0])}</small><b>${typeof x[1]==='number'?rs(x[1]):x[1]}</b></div>`).join('');
+$('cList').innerHTML=costs.length?costs.map(c=>`<div class="stat" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div><b style="font-size:1em">${esc(c.category)} : ${rs(Number(c.amount))}</b><br><small>${esc(c.cost_date||'')}${c.note?' , '+esc(c.note):''}</small></div><button class="del ${cArmed===c.id?'arm':''}" onclick="delCost(${c.id})">${cArmed===c.id?'Tap again to delete':'Delete'}</button></div>`).join(''):'<div class="empty">No costs added yet</div>';}
+async function addCost(){const amt=Number($('cAmt').value);if(!amt){alert('Enter the amount');return;}const row={cost_date:$('cDate').value||null,category:$('cCat').value,amount:amt,note:$('cNote').value.trim()||null};const {error}=await sb.from('costs').insert(row);if(error){alert(error.message);return;}$('cAmt').value='';$('cNote').value='';loadCosts();}
+async function delCost(id){if(cArmed!==id){cArmed=id;renderCosts();return;}cArmed=null;const {error}=await sb.from('costs').delete().eq('id',id);if(error){alert(error.message);return;}loadCosts();}
 
 /* ---------- Bookings (unchanged from rev 1) ---------- */
 async function load(){const {data,error}=await sb.from('bookings').select('*').order('created_at',{ascending:false});if(error){alert(error.message);return;}techs=data.filter(r=>String(r.order_no||'').startsWith('TECH-'));rows=data.filter(r=>!String(r.order_no||'').startsWith('TECH-'));render();renderTech();if(partners.length)renderPartners();}
@@ -230,7 +250,7 @@ function render(){
   const prof=paidAct.reduce((s,r)=>s+(profit(r)||0),0);
   const settled=act.filter(r=>r.status==='Payment settled').reduce((s,r)=>s+(profit(r)||0),0);
   const lbl=filter==='All'?'Bookings':filter;
-  $('stats').innerHTML=[[lbl+(qv?' (search)':''),act.length],['New',act.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to technician',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].map(x=>`<div class="stat"><small>${esc(x[0])}</small><b>${x[1]}</b></div>`).join('');
+  $('stats').innerHTML=[[lbl+(qv?' (search)':''),act.length],['New',act.filter(r=>r.status==='New').length],['Payment received',rs(collected)],['Paid to technician',rs(payouts)],['Our profit',rs(prof)],['Profit settled',rs(settled)]].concat(me==='Tinu'&&filter==='All'&&!qv?[['Total costs',rs(costTot())],['Net profit (profit minus costs)',rs(prof-costTot())]]:[]).map(x=>`<div class="stat"><small>${esc(x[0])}</small><b>${x[1]}</b></div>`).join('');
   const chip=s=>`<button class="chip ${s===filter?'on':''}" onclick="setF('${s}')">${SLBL(s)} (${base.filter(r=>inF(r,s)).length})</button>`;
   $('filters').innerHTML='<div class="fgrp">'+['All','WhatsApp leads'].map(chip).join('')+`<button class="chip ${filter==='Follow up due'?'on':''}" style="border-color:#8a6100;${filter==='Follow up due'?'background:#8a6100;color:#fff':'color:#8a6100'}" onclick="setF('Follow up due')">Follow up due (${base.filter(fuDue).length})</button>`+`<button class="chip ${filter==='Technician not assigned'?'on':''}" style="border-color:#b3261e;${filter==='Technician not assigned'?'background:#b3261e;color:#fff':'color:#b3261e'}" onclick="setF('Technician not assigned')">Technician not assigned (${base.filter(r=>inF(r,'Technician not assigned')).length})</button>`+'</div>'+SGROUPS.map(g=>`<div class="fgrp"><span class="flbl ${g[3]}">${g[0]}</span>`+STATUSES.slice(g[1],g[2]).map(chip).join('')+'</div>').join('');
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No bookings here yet</div>';
