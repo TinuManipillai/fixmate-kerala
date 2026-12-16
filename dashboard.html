@@ -118,7 +118,7 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
 </div>
 <div id="appView" style="display:none">
 <header><div class="brand">FixMate <span>Dashboard</span><span class="who" id="who"></span></div><div class="head-r"><button class="btn ghost" onclick="loadAll()">Refresh</button> <button class="btn ghost" onclick="logout()">Log out</button></div></header>
-<nav class="tabs"><button class="tab on" id="tabB" onclick="tab('b')">Bookings</button><button class="tab" id="tabT" onclick="tab('t')">Tasks<em id="todayCount" hidden></em></button><button class="tab" id="tabR" onclick="tab('r')">Technicians<em id="techCount" hidden></em></button><button class="tab" id="tabP" onclick="tab('p')" hidden>Partners</button><button class="tab" id="tabC" onclick="tab('c')" hidden>Costs</button></nav>
+<nav class="tabs"><button class="tab on" id="tabB" onclick="tab('b')">Bookings</button><button class="tab" id="tabT" onclick="tab('t')">Tasks<em id="todayCount" hidden></em></button><button class="tab" id="tabR" onclick="tab('r')">Technicians<em id="techCount" hidden></em></button><button class="tab" id="tabP" onclick="tab('p')" hidden>Partners</button><button class="tab" id="tabC" onclick="tab('c')" hidden>Costs</button><button class="tab" id="tabK" onclick="tab('k')" hidden>Rates</button></nav>
 <div class="wrap" id="bookView">
   <div class="stats" id="stats"></div>
   <input id="q" type="search" placeholder="Search by phone number (any digits, e.g. last 4), title, location or order no" oninput="render()" style="margin-bottom:12px">
@@ -158,6 +158,17 @@ table.cmp{border-collapse:collapse;width:100%;font-size:13px;min-width:760px}
   <input id="tq" type="search" placeholder="Search by phone (any digits), name, place or work" oninput="renderTech()" style="margin-bottom:12px">
   <div class="filters" id="rFilters"></div>
   <div id="rList"></div>
+</div>
+<div class="wrap" id="rateView" hidden>
+  <p class="note">Private to you. Rates from each technician, by service and location. Type a place to see who can go there and at what rate. "Customer pays" includes the FixMate share.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px"><select id="kSvc" onchange="renderRates()"></select><input id="kLoc" type="search" placeholder="Find by place, e.g. Aluva" oninput="renderRates()"><select id="kTech" onchange="renderRates()"></select></div>
+  <div id="kList" style="overflow-x:auto"></div>
+  <div class="stat" style="margin:14px 0"><b style="font-size:1em">Add a rate</b>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px">
+  <select id="kaTech"></select><select id="kaSvc"></select><input id="kaLoc" placeholder="Location (empty = All areas)"><input id="kaWork" placeholder="Work (optional), e.g. Fan repair">
+  <input type="number" id="kaMin" placeholder="Rate Rs (from)" step="any"><input type="number" id="kaMax" placeholder="Rate Rs (to, if range)" step="any"><input id="kaUnit" placeholder="Unit, e.g. per job, per sq ft">
+  <select id="kaBasis"><option value="customer">Rate is what customer pays</option><option value="technician">Rate is what technician charges</option></select><input id="kaNote" placeholder="Note (optional)">
+  <button class="btn" onclick="addRate()">Add rate</button></div></div>
 </div>
 <div class="wrap" id="costView" hidden>
   <p class="note">Private to you. Add every business cost here (ads, travel, materials). Bookings shows the total costs and the net profit.</p>
@@ -216,12 +227,30 @@ let techs=[],tFil='All',tArmed=null,rows=[],filter='All',tasks=[],tFilter='all',
 const $=id=>document.getElementById(id);
 const rs=n=>'Rs '+Math.round(Number(n)||0).toLocaleString('en-IN');
 async function init(){const {data}=await sb.auth.getSession();show(!!data.session);if(data.session){setMe(data.session);loadAll();}}
-function setMe(sess){const em=(sess&&sess.user&&sess.user.email||'').toLowerCase();if(em&&!PEOPLE[em]){sb.auth.signOut();alert('This login no longer has access to the FixMate dashboard.');location.reload();return;}me=PEOPLE[em]||em;$('who').textContent='Logged in as '+me;$('tabP').hidden=me!=='Tinu';$('tabC').hidden=me!=='Tinu';}
+function setMe(sess){const em=(sess&&sess.user&&sess.user.email||'').toLowerCase();if(em&&!PEOPLE[em]){sb.auth.signOut();alert('This login no longer has access to the FixMate dashboard.');location.reload();return;}me=PEOPLE[em]||em;$('who').textContent='Logged in as '+me;$('tabP').hidden=me!=='Tinu';$('tabC').hidden=me!=='Tinu';$('tabK').hidden=me!=='Tinu';}
 function show(a){$('loginView').style.display=a?'none':'block';$('appView').style.display=a?'block':'none';}
 async function login(){$('lerr').textContent='';const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return;}show(true);setMe(data.session);loadAll();}
 async function logout(){await sb.auth.signOut();tasks=[];rows=[];techs=[];partners=[];$('pList').innerHTML='';$('pTable').innerHTML='';tab('b');show(false);}
-function loadAll(){load();loadTasks();if(me==='Tinu'){loadPartners();loadCosts();}}
-function tab(t){if((t==='p'||t==='c')&&me!=='Tinu')t='b';$('costView').hidden=t!=='c';$('tabC').classList.toggle('on',t==='c');$('bookView').hidden=t!=='b';$('taskView').hidden=t!=='t';$('partView').hidden=t!=='p';$('techView').hidden=t!=='r';$('tabB').classList.toggle('on',t==='b');$('tabT').classList.toggle('on',t==='t');$('tabP').classList.toggle('on',t==='p');$('tabR').classList.toggle('on',t==='r');window.scrollTo(0,0);}
+function loadAll(){load();loadTasks();if(me==='Tinu'){loadPartners();loadCosts();loadRates();}}
+function tab(t){if((t==='p'||t==='c'||t==='k')&&me!=='Tinu')t='b';$('costView').hidden=t!=='c';$('tabC').classList.toggle('on',t==='c');$('rateView').hidden=t!=='k';$('tabK').classList.toggle('on',t==='k');if(t==='k')renderRates();$('bookView').hidden=t!=='b';$('taskView').hidden=t!=='t';$('partView').hidden=t!=='p';$('techView').hidden=t!=='r';$('tabB').classList.toggle('on',t==='b');$('tabT').classList.toggle('on',t==='t');$('tabP').classList.toggle('on',t==='p');$('tabR').classList.toggle('on',t==='r');window.scrollTo(0,0);}
+
+/* ---------- Rates (rev 75) ---------- */
+let rates=[],kArmed=null;
+async function loadRates(){const {data,error}=await sb.from('rates').select('*').order('service').order('rate_min');if(error){console.log(error.message);return;}rates=data||[];renderRates();}
+function kOpts(id,list,first,keep){const el=$(id);if(!el)return;const v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+list.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');if(keep&&v)el.value=v;}
+function renderRates(){if(!$('kList'))return;const svcs=Object.entries(SERVICES);const used=[...new Set(rates.map(r=>r.service))];
+kOpts('kSvc',svcs.filter(x=>used.includes(x[0])),'All services',1);kOpts('kTech',[...new Set(rates.map(r=>r.partner_id))].map(id=>{const p=partners.find(x=>x.id===id);return [id,p?p.company:'#'+id];}),'All technicians',1);
+kOpts('kaSvc',svcs,'',1);kOpts('kaTech',partners.slice().sort((a,b)=>String(a.company).localeCompare(String(b.company))).map(p=>[p.id,p.company]),'',1);
+const fs=$('kSvc').value,ft=$('kTech').value,fl=($('kLoc').value||'').trim().toLowerCase();
+const list=rates.filter(r=>(!fs||r.service===fs)&&(!ft||String(r.partner_id)===ft)&&(!fl||!r.location||/^all/i.test(r.location)||String(r.location).toLowerCase().includes(fl)));
+const fmt=(a,b)=>b!=null&&Number(b)!==Number(a)?rs(a)+' to '+rs(b):rs(a);
+const th='style="text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap"',td='style="padding:8px;border-bottom:1px solid var(--line);vertical-align:top"';
+$('kList').innerHTML=list.length?`<table style="width:100%;border-collapse:collapse;background:#fff;font-size:14px"><tr><th ${th}>Service</th><th ${th}>Location</th><th ${th}>Technician</th><th ${th}>Customer pays</th><th ${th}>FixMate</th><th ${th}>Technician gets</th><th ${th}>Note</th><th ${th}></th></tr>`+list.map(r=>{const p=partners.find(x=>x.id===r.partner_id),pc=fmPct(p),k=r.basis==='technician'?100/(100-pc):1,c1=Number(r.rate_min)*k,c2=r.rate_max!=null?Number(r.rate_max)*k:null,u=r.unit?' '+esc(r.unit):'';
+return `<tr><td ${td}><b>${esc(svcName(r.service))}</b>${r.work?'<br><small>'+esc(r.work)+'</small>':''}</td><td ${td}>${esc(r.location||'All areas')}</td><td ${td}>${p?pLink(p):'#'+r.partner_id}</td><td ${td}><b>${fmt(c1,c2)}</b>${u}</td><td ${td}>${pc}%<br><small>${fmt(c1*pc/100,c2!=null?c2*pc/100:null)}</small></td><td ${td}>${fmt(c1*(100-pc)/100,c2!=null?c2*(100-pc)/100:null)}${u}</td><td ${td}><small>${esc(r.note||'')}${r.basis==='technician'?' (technician quoted '+fmt(r.rate_min,r.rate_max)+')':''}</small></td><td ${td}><button class="del ${kArmed===r.id?'arm':''}" onclick="delRate(${r.id})">${kArmed===r.id?'Tap again':'Delete'}</button></td></tr>`;}).join('')+'</table>':'<div class="empty">No rates found'+(fl?' for this place':'')+'</div>';}
+async function addRate(){const mn=Number($('kaMin').value);if(!$('kaTech').value||!$('kaSvc').value||!mn){alert('Choose technician and service, and enter the rate');return;}const mx=$('kaMax').value?Number($('kaMax').value):null;
+const row={partner_id:Number($('kaTech').value),service:$('kaSvc').value,location:$('kaLoc').value.trim()||'All areas',work:$('kaWork').value.trim()||null,rate_min:mn,rate_max:mx,unit:$('kaUnit').value.trim()||null,basis:$('kaBasis').value,note:$('kaNote').value.trim()||null};
+const {error}=await sb.from('rates').insert(row);if(error){alert(error.message);return;}['kaLoc','kaWork','kaMin','kaMax','kaNote'].forEach(i=>$(i).value='');loadRates();}
+async function delRate(id){if(kArmed!==id){kArmed=id;renderRates();return;}kArmed=null;const {error}=await sb.from('rates').delete().eq('id',id);if(error){alert(error.message);return;}loadRates();}
 
 /* ---------- Costs (rev 70) ---------- */
 let costs=[],cArmed=null;
@@ -647,7 +676,7 @@ function earn(p){return p.deep_rate!=null&&p.commission_pct!=null?Number(p.deep_
 async function loadPartners(){
   const {data,error}=await sb.from('partners').select('*').order('sort_order',{ascending:true}).order('id',{ascending:true});
   if(error){$('pList').innerHTML='<div class="empty">Could not load partners: '+esc(error.message)+'</div>';return;}
-  partners=data||[];renderPartners();if(techs.length)renderTech();if(rows.length)render();
+  partners=data||[];renderPartners();if(techs.length)renderTech();if(rows.length)render();renderRates();
 }
 let pSt='all',pSrc='all';
 const SOURCES=['Technician ad (Meta)','Customer ad (Meta)','Website join form','Google Maps search','Referred by Sanal','Referred by another technician','Own contact (Tinu)','Direct WhatsApp','Urban Company or other platform','Old contact list','Unknown'];
