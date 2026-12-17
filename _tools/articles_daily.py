@@ -665,4 +665,23 @@ ARTICLES_DAILY = [
 <p>Polish, thinner and varnish give off strong fumes and can catch fire easily. Keep windows open, keep children and pets away while work is going on and the surface is drying, and keep these products away from the gas stove, lamps, mosquito coils and anyone smoking. Store leftover tins closed and out of reach of children. If you suspect termites, get that treated first, because polishing does not fix a damaged frame.</p>
 <p>FixMate Kerala offers painter services, including polishing for wooden doors, windows and furniture, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-16"),
+    ("hidden-water-leak-wall-floor-signs-kerala", "Damp Patch That Will Not Dry Even in December? Signs of a Hidden Water Leak in Walls and Floors",
+     "How to tell if a damp wall, wet floor or rising water use in a Kerala home is caused by a hidden pipe leak, simple checks you can do, and when to call a plumber.",
+     "plumber", "/images/plumber-north-paravur.jpg", """
+<p>During the monsoon, a damp wall is easy to blame on the rain. In December the weather is usually dry, so a patch that stays wet, grows or keeps coming back is often a sign of water leaking from a pipe inside the wall or under the floor. Finding it early saves water and stops damage to plaster, paint, tiles and wooden fittings.</p>
+<div class="tip"><b>Quick tip:</b> close all taps and make sure no one uses water. If the water level in the overhead tank still drops, or the water meter still moves, water is escaping somewhere.</div>
+<h2>1. Signs of a hidden leak</h2>
+<ul><li>A damp or dark patch on a wall near a bathroom, kitchen or tap line that does not dry in dry weather</li><li>Paint bubbling, peeling or turning powdery in one area</li><li>Floor tiles that feel cold and damp, have wet grout lines or start to sound hollow</li><li>A musty smell or mould in one corner or inside a cupboard</li><li>The motor needing to run more often than before to fill the tank</li><li>Sound of running water when all taps are closed</li></ul>
+<h2>2. Simple checks you can do</h2>
+<ul><li>Close all taps and the toilet flush supply, note the tank level, and check again after an hour without using water</li><li>Check whether a toilet flush keeps running into the bowl, since this is a common cause of water loss</li><li>Look at the walls on both sides of a bathroom and below any floor above</li><li>Mark the edge of the damp patch with a pencil and see if it grows over a few days</li></ul>
+<h2>3. Leak or something else?</h2>
+<ul><li>A patch only at the bottom of the wall in all rooms may be dampness rising from the ground, not a pipe</li><li>A patch below the terrace that appears only after rain is usually a roof issue</li><li>A patch that stays wet in dry weather and sits near a pipe line is more likely a plumbing leak</li></ul>
+<h2>4. What not to do</h2>
+<ul><li>Do not just repaint or putty over the damp patch. The leak continues behind it and the paint fails again</li><li>Do not break tiles or plaster at random to search for the pipe</li><li>Do not ignore a slow leak. It can weaken plaster and damage wooden frames and cupboards over time</li></ul>
+<h2>5. When to call a plumber</h2>
+<ul><li>The tank level drops with all taps closed</li><li>A damp patch keeps growing or returns after repair</li><li>Water appears on the floor or ceiling below a bathroom</li><li>You plan to repaint or retile and want to be sure the pipes are sound first</li></ul>
+<h2>Safety note</h2>
+<p>If the damp area is near a switch, socket, DB box or wiring, switch off that circuit at the MCB, do not touch wet switches and get an electrician to check it. Do not drill into a wall where pipes or wires may run.</p>
+<p>FixMate Kerala offers plumber services, including leak checks and pipe repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-17"),
 ]
