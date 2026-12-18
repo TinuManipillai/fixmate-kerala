@@ -684,4 +684,23 @@ ARTICLES_DAILY = [
 <p>If the damp area is near a switch, socket, DB box or wiring, switch off that circuit at the MCB, do not touch wet switches and get an electrician to check it. Do not drill into a wall where pipes or wires may run.</p>
 <p>FixMate Kerala offers plumber services, including leak checks and pipe repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-17"),
+    ("sliding-window-door-hard-to-slide-tracks-rollers-kerala", "Sliding Window or Door Hard to Slide? Cleaning Tracks and Checking Rollers in the Dry Season",
+     "Why aluminium and UPVC sliding windows and doors in Kerala homes get stiff, noisy or hard to lock, safe cleaning steps for the tracks, and when to call a handyman.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>Aluminium and UPVC sliding windows and doors are common in Kerala homes now. When the dry season starts, dust and fine sand blow in and settle in the bottom track. Mixed with leftover dirt from the monsoon, this makes the shutter stiff, noisy or hard to lock. Most of the time a careful cleaning fixes it. Sometimes a roller or lock part has worn out and needs replacing.</p>
+<div class="tip"><b>Quick tip:</b> do not put cooking oil or thick grease on the track. It catches dust and makes the problem worse within a few weeks. Keep the track clean and dry instead.</div>
+<h2>1. Common causes</h2>
+<ul><li>Dust, sand, leaves and dead insects packed in the bottom track</li><li>Blocked drain holes in the track, so water and mud stay inside</li><li>Worn or broken rollers under the shutter</li><li>A shutter that has dropped or moved out of line</li><li>A loose or bent lock or handle</li></ul>
+<h2>2. How to clean the track safely</h2>
+<ul><li>Open the shutter fully to one side</li><li>Remove loose dirt with a vacuum cleaner or a soft brush</li><li>Wipe the track with a damp cloth and a little mild soap, then wipe it dry</li><li>Use an old toothbrush or a thin stick to clear the small drain holes</li><li>Slide the shutter to the other side and clean that half too</li></ul>
+<h2>3. Small checks after cleaning</h2>
+<ul><li>Slide the shutter slowly and listen for scraping or grinding</li><li>Check if the shutter touches the frame at the top or bottom</li><li>Check that the lock closes easily without pushing hard</li><li>Look at the rubber or brush seals, and note any that are torn or missing</li></ul>
+<h2>4. What not to do</h2>
+<ul><li>Do not force a stuck shutter with a lot of strength, as the glass or the lock can break</li><li>Do not lift a large glass shutter out of the frame alone</li><li>Do not use a knife or screwdriver to scrape hard inside the track, as it damages the surface</li></ul>
+<h2>5. When to call a handyman</h2>
+<ul><li>The shutter still sticks or grinds after cleaning</li><li>The shutter has dropped, is crooked or jumps off the track</li><li>The lock or handle does not close properly</li><li>Rollers, seals or mosquito mesh shutters need replacing</li></ul>
+<h2>Safety note</h2>
+<p>Sliding glass shutters are heavy and can fall if they come off the track. Get help from another person when moving one, and keep children away during the work. On upper floors, do not lean out of the window to clean the outside track.</p>
+<p>FixMate Kerala offers handyman services, including sliding window and door repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-18"),
 ]
