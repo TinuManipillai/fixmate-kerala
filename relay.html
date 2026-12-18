@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>FixMate voice relay</title></head>
+<body style="font-family:sans-serif;padding:20px">
+<h3>FixMate voice note relay</h3><p id="s">Waiting for voice notes. Keep this tab open.</p>
+<script>
+const FN="https://jwdybqxlqnenjvvtaiww.supabase.co/functions/v1/wa-webhook?task=transcribe&key=";
+let n=0;
+window.addEventListener("message",async e=>{
+  if(e.origin!=="https://web.whatsapp.com")return;
+  const d=e.data||{}; if(d.t!=="fm-voice")return;
+  let res;
+  try{
+    const r=await fetch(FN+encodeURIComponent(d.key),{method:"POST",body:new Blob([d.buf],{type:d.mime||"audio/ogg"}),headers:{"Content-Type":"audio/ogg"}});
+    res={status:r.status,body:await r.text()};
+  }catch(err){res={status:0,body:String(err)}}
+  n++; document.getElementById("s").textContent="Converted "+n+" voice note(s).";
+  e.source.postMessage({t:"fm-voice-res",id:d.id,res},e.origin);
+});
+if(window.opener)window.opener.postMessage({t:"fm-relay-ready"},"https://web.whatsapp.com");
+</script></body></html>
