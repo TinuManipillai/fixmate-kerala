@@ -10,7 +10,7 @@ window.addEventListener("message",async e=>{
   const d=e.data||{}; if(d.t!=="fm-voice")return;
   let res;
   try{
-    const r=await fetch(FN+encodeURIComponent(d.key),{method:"POST",body:new Blob([d.buf],{type:d.mime||"audio/ogg"}),headers:{"Content-Type":"audio/ogg"}});
+    const r=await fetch(FN+encodeURIComponent(d.key),{method:"POST",body:new Blob([d.buf],{type:d.mime||"audio/ogg"}),headers:{"Content-Type":d.mime||"audio/ogg"}});
     res={status:r.status,body:await r.text()};
   }catch(err){res={status:0,body:String(err)}}
   n++; document.getElementById("s").textContent="Converted "+n+" voice note(s).";
