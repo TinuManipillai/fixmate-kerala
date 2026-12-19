@@ -703,4 +703,23 @@ ARTICLES_DAILY = [
 <p>Sliding glass shutters are heavy and can fall if they come off the track. Get help from another person when moving one, and keep children away during the work. On upper floors, do not lean out of the window to clean the outside track.</p>
 <p>FixMate Kerala offers handyman services, including sliding window and door repair, in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-18"),
+    ("fridge-leaking-water-ice-buildup-freezer", "Fridge Leaking Water on the Floor or Too Much Ice in the Freezer? Causes and Simple Checks",
+     "Why a fridge in a Kerala home leaks water on the floor or builds up thick ice in the freezer, simple checks you can do safely, and when to call a fridge technician.",
+     "appliance-repair", "/images/appliance-repair-north-paravur.jpg", """
+<p>During Christmas and New Year, the fridge works harder than usual. It is packed with cakes, meat, fish and leftovers, and the door opens again and again for guests. This is when many families notice a small pool of water under the fridge, water collecting inside under the vegetable tray, or a thick layer of ice in the freezer. Many of these have simple causes.</p>
+<div class="tip"><b>Quick tip:</b> after closing the fridge door, check that it is fully shut. A door that stays slightly open because of an overfilled shelf or a bottle in the door rack lets warm, moist air in, which turns into water and ice.</div>
+<h2>1. Common causes of water leaking</h2>
+<ul><li>A blocked defrost drain hole at the back of the fridge section, so water collects inside and overflows</li><li>The drip tray under the fridge is cracked, out of place or overflowing</li><li>A torn, loose or dirty door gasket (the rubber seal around the door)</li><li>The fridge is not standing level, so water does not flow towards the drain</li><li>Hot food kept inside before cooling, which creates a lot of moisture</li></ul>
+<h2>2. Common causes of ice buildup in the freezer</h2>
+<ul><li>The freezer door is opened often or not closed properly</li><li>A weak door gasket that lets outside air in</li><li>In single door and direct cool fridges, ice builds up over time and needs regular defrosting</li><li>In frost free fridges, thick ice usually points to a fault in the defrost system, which needs a technician</li></ul>
+<h2>3. Simple checks you can do</h2>
+<ul><li>Close the door on a thin sheet of paper. If it slides out easily, the gasket may not be sealing at that spot</li><li>Wipe the gasket with a soft cloth and mild soapy water to remove dirt and food stains</li><li>Look for the small drain hole at the back wall of the fridge section and gently clear it with warm water and a soft pipe cleaner or cotton bud</li></ul>
+<h2>4. Defrosting a single door fridge</h2>
+<ul><li>Switch off and unplug the fridge, and move food to a cool box or a neighbour's fridge</li><li>Keep the door open and place towels and a tray to catch the water</li><li>Let the ice melt on its own. A bowl of warm water inside can speed it up</li><li>Wipe everything dry before plugging the fridge back in</li></ul>
+<h2>5. When to call a fridge technician</h2>
+<ul><li>A frost free fridge has thick ice on the back wall or the fridge section is warm</li><li>Water keeps leaking even after cleaning the drain hole</li><li>The door gasket is torn and needs replacing</li></ul>
+<h2>Safety note</h2>
+<p>Always unplug the fridge before cleaning or defrosting it, and keep water away from the plug and socket. Never chip ice with a knife, screwdriver or any sharp tool, because it can puncture the gas pipe inside the freezer and cause a costly repair. Wipe up water on the floor quickly so no one slips.</p>
+<p>FixMate Kerala offers fridge and appliance repair in North Paravur and nearby places, with the price agreed before work starts.</p>
+""", "2026-12-19"),
 ]
