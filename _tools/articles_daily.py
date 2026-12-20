@@ -722,4 +722,24 @@ ARTICLES_DAILY = [
 <p>Always unplug the fridge before cleaning or defrosting it, and keep water away from the plug and socket. Never chip ice with a knife, screwdriver or any sharp tool, because it can puncture the gas pipe inside the freezer and cause a costly repair. Wipe up water on the floor quickly so no one slips.</p>
 <p>FixMate Kerala offers fridge and appliance repair in North Paravur and nearby places, with the price agreed before work starts.</p>
 """, "2026-12-19"),
+    ("coconut-tree-crown-cleaning-dry-fronds-safety-kerala", "Coconut Trees Near Your House: Why Plucking and Crown Cleaning Matter in the Dry Season",
+     "Dry fronds and falling coconuts can damage roofs, vehicles and wires, and hurt people. Signs your coconut tree needs plucking and crown cleaning, and safety tips for Kerala homes.",
+     "coconut-tree-climber", "/images/fixmate-kerala-og.jpg", """
+<p>Most Kerala homes have a few coconut trees in the compound, often right next to the house, the car porch or the well. From December onwards the weather turns dry and windy, and dry fronds and ripe coconuts come down more easily. A falling coconut or a heavy dry frond can break roof tiles, dent a car, snap a cable or seriously hurt someone standing below. Regular plucking and crown cleaning keep this risk low.</p>
+<div class="tip"><b>Quick tip:</b> before the climber arrives, move vehicles, clothes lines, potted plants and anything fragile from under the tree, and keep children and pets indoors until the work is finished.</div>
+<h2>1. What crown cleaning means</h2>
+<p>Crown cleaning is cleaning the top of the coconut tree. The climber removes:</p>
+<ul><li>Dry and hanging fronds</li><li>Old flower sheaths and empty bunch stalks</li><li>Dried nuts that will not ripen</li><li>Dust, nests and rubbish collected between the frond bases</li></ul>
+<p>It is usually done along with plucking the coconuts.</p>
+<h2>2. Signs your tree needs attention</h2>
+<ul><li>Many brown fronds hanging down from the crown</li><li>Ripe coconuts falling on their own</li><li>Bunches hanging over the roof, car porch, gate, path or well</li><li>Fronds touching the roof, water tank or electric lines</li></ul>
+<h2>3. Watch for pest signs</h2>
+<p>A climber at the top can spot problems you cannot see from the ground. Tell an agriculture officer at your Krishi Bhavan if you notice:</p>
+<ul><li>V shaped cuts on newly opened fronds</li><li>Holes in the trunk or brown liquid oozing out</li><li>The central young leaf drooping or drying</li></ul>
+<h2>4. Around the house</h2>
+<ul><li>Keep the well covered with a net or lid so leaves and nuts do not fall in</li><li>Clear fallen fronds from roof gutters and terrace drains</li><li>Do not park vehicles under heavily loaded trees on windy days</li><li>Stack dry fronds away from the house and avoid burning them near buildings, since dry leaves catch fire fast in this season</li></ul>
+<h2>Safety note</h2>
+<p>Do not climb a coconut tree yourself unless you are trained and have proper climbing equipment. A fall from that height can be fatal. If fronds are touching or close to electric lines, do not try to cut them yourself and do not let anyone climb that tree. Inform KSEB first so the line can be made safe. Keep everyone well away from the tree while work is going on.</p>
+<p>FixMate Kerala offers coconut tree climbing, plucking and crown cleaning in North Paravur and nearby places.</p>
+""", "2026-12-20"),
 ]
