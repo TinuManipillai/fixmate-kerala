@@ -1,7 +1,7 @@
 /* FixMate Kerala WhatsApp Web auto-reply bot v2 (no AI).
    Customer: menu -> sub-menu -> location -> name and landmark -> thank you, booking saved to dashboard, best technician asked.
    Technician: join link once. Half-way customers: one reminder after 3 hours. Night: morning note.
-   Voice notes from customers: converted to text and sent to Tinu. Technician replies Okay to the rules: marked Confirmed in Partners. Uses quick replies 1..22, 15a, loc, ekm, ekmotherarea, District, Jointechnician. */
+   Voice notes from customers: converted to text and sent to Tinu. Technician replies Okay to the rules: marked Confirmed in Partners. Lists: Work added (booking saved, number sent to customer), Action needed (team must reply). Uses quick replies 1..22, 15a, loc, ekm, ekmotherarea, District, Jointechnician. */
 (function(){
 if(window.fmBot&&window.fmBot.on){alert('FixMate bot is already running.');return;}
 var R=window.require; if(!R){alert('Open web.whatsapp.com first and wait until chats load.');return;}
@@ -13,10 +13,13 @@ var AREAS=[null,'Aluva','Varapuzha, Kottuvally, Ezhikkara','Cherai, Vypin','Kala
 var DISTS=[null,'Thiruvananthapuram','Kollam','Pathanamthitta','Alappuzha','Kottayam','Idukki','Thrissur','Palakkad','Malappuram','Kozhikode','Wayanad','Kannur','Kasaragod','Outside Kerala'];
 var ASKNAME="Thank you. Please send your name and exact place or landmark. If possible, also send a photo of the work.\n\nനന്ദി. നിങ്ങളുടെ പേരും കൃത്യമായ സ്ഥലം അല്ലെങ്കിൽ ലാൻഡ്മാർക്കും അയക്കുക. പറ്റുമെങ്കിൽ ജോലിയുടെ ഒരു ഫോട്ടോയും അയക്കുക.";
 var DONE="Thank you. We will check with our technician and get back to you shortly.\n\nനന്ദി. ഞങ്ങൾ ടെക്നീഷ്യനുമായി സംസാരിച്ച് ഉടൻ അറിയിക്കാം.";
+function doneMsg(no){return no?"Thank you. Your work details are added. Your booking number is "+no+". We will check with our technician and get back to you shortly.\n\nനന്ദി. നിങ്ങളുടെ ജോലി വിവരങ്ങൾ ചേർത്തു. ബുക്കിംഗ് നമ്പർ "+no+". ഞങ്ങൾ ടെക്നീഷ്യനുമായി സംസാരിച്ച് ഉടൻ അറിയിക്കാം.":DONE;}
 var NIGHT="\n\nIt is late now, so our team will reply in the morning.\nഇപ്പോൾ രാത്രി ആയതിനാൽ രാവിലെ മറുപടി നൽകാം.";
 var NUDGE="Hi, this is FixMate Kerala. Your request is not complete yet. Please reply to the last question above, or send hi to start again.\n\nനമസ്കാരം, നിങ്ങളുടെ ആവശ്യം പൂർത്തിയായിട്ടില്ല. മുകളിലെ ചോദ്യത്തിന് മറുപടി അയക്കുക, അല്ലെങ്കിൽ hi അയച്ച് വീണ്ടും തുടങ്ങാം.\n\nFixMate Kerala";
 var FALLBACK={loc:"Please share your location:\n1) Ernakulam district\n2) Other district\nReply with 1 or 2.\n\nനിങ്ങളുടെ സ്ഥലം അറിയിക്കുക:\n1) എറണാകുളം ജില്ല\n2) മറ്റ് ജില്ല\n1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകുക.",jointechnician:"https://fixmatekerala.com/join\nഈ ലിങ്കിൽ രജിസ്റ്റർ ചെയ്താൽ മാത്രമേ ഞങ്ങൾക്ക് നിങ്ങൾക്ക് വർക്ക് തരാൻ പറ്റുകയുള്ളൂ. ദയവായി രജിസ്റ്റർ ചെയ്യുക."};
-var LBL={newq:'4',details:'5',booking:'6',tech:'12',techon:'13'};
+var LBL={newq:'4',details:'5',booking:'6',tech:'12',techon:'13',added:'22',action:'23',cust:'20'};
+function lid(name,def){try{var l=C.Label.getModelsArray().find(function(x){return String(x.name).toLowerCase()===name;});return l?String(l.id):def;}catch(e){return def;}}
+LBL.added=lid('work added','22');LBL.cust=lid('customer','20');LBL.tech=lid('technician','12');LBL.action=lid('action needed','23');
 var START=Date.now()/1000,KEY='fmbot_state',sending={},partners=null,relay=null,pend={};
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
@@ -46,7 +49,7 @@ function placeOf(s){return s.place||(s.area?AREAS[s.area]:'')||(s.np?'North Para
 async function onIn(m){
  var chat=C.Chat.get(m.id.remote);if(!chat||chat.isGroup||chat.id.server==='broadcast'||chat.id.server==='newsletter')return;
  var k=chat.id._serialized,s=st[k],t=String(m.type==='chat'?(m.body||''):'').trim(),ph=phoneOf(chat);
- if(m.type==='ptt'||m.type==='audio'){if(!isTechChat(chat)&&!isPartnerPhone(ph))voiceToTinu(chat,m);}
+ if(m.type==='ptt'||m.type==='audio'){if(!isTechChat(chat)&&!isPartnerPhone(ph)){voiceToTinu(chat,m);lab(chat,[LBL.action]);}}
  if(m.type==='chat'&&partners)checkRulesOk(ph,t);
  if(!s){
   if(m.type!=='chat')return;
@@ -54,9 +57,10 @@ async function onIn(m){
   if(TECH.test(t)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
   if(recentOut(chat,1))return;
   if(!START_RE.test(t)&&recentOut(chat,7))return;
-  st[k]={s:'menu',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq]);await send(chat,MENU);log('menu sent '+k);return;
+  st[k]={s:'menu',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,MENU);log('menu sent '+k);return;
  }
- if(['done','human','tech'].indexOf(s.s)>=0)return;
+ if(s.s==='done'){if(!s.after){s.after=1;save();}lab(chat,[LBL.action]);return;} /* customer wrote again after booking: team to reply */
+ if(['human','tech'].indexOf(s.s)>=0)return;
  s.last=Date.now();s.nudged=0;
  if(s.s==='name'&&m.type==='image'){s.photo=1;save();return;}
  if(m.type!=='chat')return;
@@ -93,10 +97,12 @@ async function onIn(m){
 }
 async function finish(chat,s){
  s.s='done';save();lab(chat,[LBL.booking],[LBL.newq,LBL.details]);
- var h=istHour(),night=(h>=21||h<7);
- await send(chat,DONE+(night?NIGHT:'')+'\n\nFixMate Kerala');
- log('done '+chat.id._serialized);
- try{await saveBooking(chat,s);}catch(e){log('booking error '+e);}
+ var h=istHour(),night=(h>=21||h<7),no=null;
+ try{no=await saveBooking(chat,s);}catch(e){log('booking error '+e);}
+ if(no)lab(chat,[LBL.added]);else lab(chat,[LBL.action]);
+ await send(chat,doneMsg(no)+(night?NIGHT:'')+'\n\nFixMate Kerala');
+ log('done '+chat.id._serialized+(no?' '+no:''));
+ if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTechnician(tp.bid,tp.rec,SVC[s.svc],s,tp.wn,tp.pl,chat);}catch(e){log('tech error '+e);}}
 }
 async function saveBooking(chat,s){
  var ph=phoneOf(chat),wn=workName(s),pl=placeOf(s),sv=SVC[s.svc]||null;
@@ -105,17 +111,18 @@ async function saveBooking(chat,s){
  var det='Source: WhatsApp bot. Service: '+(sv?sv[1]:'not chosen')+(s.code?' (code '+s.code+')':'')+'. Work: '+wn+(s.work&&s.work!==wn?' ('+s.work+')':'')+'. Place: '+(pl||'not given')+(s.dist?' district':'')+'. Customer said: '+(s.info||'-')+(s.photo?'. Photo sent.':'.');
  var rec={order_no:'WA-'+ymd+'-B'+String(Math.floor(Math.random()*900)+100),name:title,phone:ph,area:pl,pincode:'',address:pl,preferred_date:'',preferred_time:'',details:det,items:sv?[{name:sv[1],catId:sv[0],price:0}]:[],total:0,status:'Work and location got'};
  var r=await db('insert','bookings',{data:rec});
- if(r&&r.error){log('dashboard save failed: '+r.error);return;}
+ if(!r||r.error){log('dashboard save failed: '+(r&&r.error));return null;}
  var bid=r&&r.data&&r.data[0]&&r.data[0].id;s.booking=rec.order_no;save();log('booking saved '+rec.order_no);
- if(!sv||s.dist)return; /* outside Ernakulam or unknown work: leave technician choice to the team */
- await askTechnician(bid,rec,sv,s,wn,pl);
+ if(!sv||s.dist){lab(chat,[LBL.action]);return rec.order_no;} /* outside Ernakulam or unknown work: team picks the technician */
+ s.techPending={bid:bid,rec:rec,wn:wn,pl:pl};save();
+ return rec.order_no;
 }
 function areaMatch(p,s){var sa=String(p.service_area||'')+' ; '+String(p.location||'');if(/all areas|all of ernakulam/i.test(sa))return true;var pl=s.area?AREAS[s.area]:(s.np?'Paravur':(s.place||''));if(!pl)return false;return pl.split(/,\s*/).some(function(x){x=x.trim();return x&&sa.toLowerCase().indexOf(x.toLowerCase())>=0;});}
 function prio(p,svc){var m=p.svc_priority||{};var v=m[svc];if(v==null||v==='')v=p.priority;var n=parseInt(v,10);return isNaN(n)?99:n;}
-async function askTechnician(bid,rec,sv,s,wn,pl){
+async function askTechnician(bid,rec,sv,s,wn,pl,cchat){
  if(!partners)await loadPartners();if(!partners)return;
  var list=partners.filter(function(p){return p.confirmed&&(p.services||[]).indexOf(sv[0])>=0&&p.phone&&areaMatch(p,s);}).sort(function(a,b){return prio(a,sv[0])-prio(b,sv[0])||(a.sort_order||0)-(b.sort_order||0);});
- if(!list.length){log('no matching technician for '+sv[0]);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned',notes:'Bot: no confirmed technician found for '+sv[1]+' in '+(pl||'this area')+'.'}});return;}
+ if(!list.length){log('no matching technician for '+sv[0]);if(cchat)lab(cchat,[LBL.action]);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned',notes:'Bot: no confirmed technician found for '+sv[1]+' in '+(pl||'this area')+'.'}});return;}
  var p=list[0],nm=(p.contact&&!/^\(|ref /i.test(p.contact)?p.contact:p.company)||'';
  var msg=(nm?nm+', ':'')+'FixMate ൽ ഒരു പുതിയ ജോലി ഉണ്ട്:\n\nജോലി : '+wn+' ('+sv[2]+')\nസ്ഥലം : '+(pl||'-')+'\n\nഈ ജോലി എടുക്കാമോ? എപ്പോൾ പോകാൻ പറ്റും, ഏകദേശ റേറ്റ് എത്ര എന്നും അറിയിക്കണം. ഓക്കേ ആണെങ്കിൽ കസ്റ്റമറുടെ വിവരം അയച്ചു തരാം.\n\nFixMate Kerala';
  var c=await chatFor(p.phone);if(!c){log('could not open technician chat');return;}

@@ -26,7 +26,7 @@ window.addEventListener("message",async e=>{
     nv++;upd();e.source.postMessage({t:"fm-voice-res",id:d.id,res},e.origin);return;
   }
   if(d.t==="fm-src"){
-    try{const h=await (await fetch('/wabot.html?'+Date.now())).text();const m=h.match(/href="javascript:([^"]*)"/);res={src:m?decodeURIComponent(m[1].replace(/&amp;/g,'&')):''};}catch(err){res={error:String(err)}}
+    try{const t=await (await fetch('/wabot-src.txt?'+Date.now())).text();res={src:t};}catch(err){res={error:String(err)}}
     e.source.postMessage({t:"fm-src-res",id:d.id,res},e.origin);return;
   }
   if(d.t==="fm-db"){
