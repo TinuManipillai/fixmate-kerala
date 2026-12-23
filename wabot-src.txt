@@ -47,6 +47,7 @@ var OKRE=/^\s*(ok+a*y*|okey|okk+|okay+|ഓക്കേ|ഓക്കെ|ശരി
 async function checkRulesOk(ph,t){var p=partnerByPhone(ph);if(!p||!p.rules_sent||p.confirmed||!OKRE.test(t))return;var r=await db('update','partners',{match:{id:p.id},data:{confirmed:true,updated_at:new Date().toISOString()}});if(!r.error){p.confirmed=true;log('confirmed rules: '+p.company);}}
 function isPartnerPhone(ph){var d=String(ph).slice(-10);return (partners||[]).some(function(p){return String(p.phone||'').replace(/\D/g,'').slice(-10)===d;});}
 var TECH=/technician|ടെക്നീഷ്യൻ|register|രജിസ്റ്റർ|\bjoin\b|\bjob\b|work (undo|undenkil|venam|tharumo|kittumo)|പണി (ഉണ്ടോ|തരുമോ|കിട്ടുമോ)|ജോലി (ഉണ്ടോ|തരുമോ|കിട്ടുമോ)|vacancy|ഒഴിവ്/i;
+var TECHAD=/technician|ടെക്നീഷ്യൻ|\bjoin\b|രജിസ്റ്റർ|partner|പാർട്ണർ|ഒഴിവ്|work with us|ജോലി ചെയ്യാൻ താല്പര്യ/i;
 var START_RE=/interested in your service|more info on this|need a home service|^(hi+|hai+|hello+|helo|hey|good (morning|evening|afternoon))\b/i;
 function isTechChat(chat){var l=(chat.labels||[]).map(String);return l.indexOf(LBL.tech)>=0||l.indexOf(LBL.techon)>=0;}
 function recentOut(chat,days){var t0=Date.now()/1000-days*86400;return chat.msgs.getModelsArray().some(function(m){return m.id.fromMe&&m.t>t0&&m.type!=='notification_template'&&m.type!=='e2e_notification'&&!/automated_greeting/.test(m.type);});}
@@ -58,13 +59,14 @@ async function onIn(m){
  if(m.type==='ptt'||m.type==='audio'){if(!isTechChat(chat)&&!isPartnerPhone(ph)){voiceToTinu(chat,m);lab(chat,[LBL.action]);}}
  if(m.type==='chat'&&partners)checkRulesOk(ph,t);
  if(m.type==='chat'&&RATEQ.test(t)&&DCQ.test(t)&&!isTechChat(chat)&&!isPartnerPhone(ph)&&(!s||['human','tech'].indexOf(s.s)<0)){await send(chat,tr(s&&s.lang,DCRATE));log('deep clean rate sent '+k);if(!s){st[k]={s:'lang',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,LANG);}return;}
+ var ad=m.ctwaContext?String((m.ctwaContext.title||'')+' '+(m.ctwaContext.description||'')):'';
  if(!s){
   if(m.type!=='chat')return;
   if(isTechChat(chat)||isPartnerPhone(ph))return;
-  if(TECH.test(t)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
+  if(TECH.test(t)||TECHAD.test(ad)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
   if(recentOut(chat,1))return;
   if(!START_RE.test(t)&&recentOut(chat,7))return;
-  st[k]={s:'lang',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,LANG);log('language asked '+k);return;
+  st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:m.ctwaContext?String(m.ctwaContext.title||'').slice(0,80):''};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,LANG);log('language asked '+k+(st[k].ad?' (ad: '+st[k].ad+')':''));return;
  }
  if(s.s==='done'){if(!s.after){s.after=1;save();}lab(chat,[LBL.action]);return;} /* customer wrote again after booking: team to reply */
  if(['human','tech'].indexOf(s.s)>=0)return;
@@ -116,7 +118,7 @@ async function saveBooking(chat,s){
  var ph=phoneOf(chat),wn=workName(s),pl=placeOf(s),sv=SVC[s.svc]||null;
  var d=new Date(Date.now()+5.5*3600e3),ymd=String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
  var title=((pl?pl.split(',')[0]+' ':'')+(wn||'enquiry')).replace(/\s+/g,' ').trim();title=title.charAt(0).toUpperCase()+title.slice(1);
- var det='Source: WhatsApp bot. Service: '+(sv?sv[1]:'not chosen')+(s.code?' (code '+s.code+')':'')+'. Work: '+wn+(s.work&&s.work!==wn?' ('+s.work+')':'')+'. Place: '+(pl||'not given')+(s.dist?' district':'')+'. Customer said: '+(s.info||'-')+(s.photo?'. Photo sent.':'.');
+ var det='Source: WhatsApp bot'+(s.ad?', ad: '+s.ad:'')+'. Service: '+(sv?sv[1]:'not chosen')+(s.code?' (code '+s.code+')':'')+'. Work: '+wn+(s.work&&s.work!==wn?' ('+s.work+')':'')+'. Place: '+(pl||'not given')+(s.dist?' district':'')+'. Customer said: '+(s.info||'-')+(s.photo?'. Photo sent.':'.');
  var rec={order_no:'WA-'+ymd+'-B'+String(Math.floor(Math.random()*900)+100),name:title,phone:ph,area:pl,pincode:'',address:pl,preferred_date:'',preferred_time:'',details:det,items:sv?[{name:sv[1],catId:sv[0],price:0}]:[],total:0,status:'Work and location got'};
  var r=await db('insert','bookings',{data:rec});
  if(!r||r.error){log('dashboard save failed: '+(r&&r.error));return null;}
