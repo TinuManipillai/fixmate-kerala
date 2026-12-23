@@ -18,6 +18,8 @@ var NIGHT="\n\nIt is late now, so our team will reply in the morning.\nഇപ്
 var NUDGE="Hi, this is FixMate Kerala. Your request is not complete yet. Please reply to the last question above, or send hi to start again.\n\nനമസ്കാരം, നിങ്ങളുടെ ആവശ്യം പൂർത്തിയായിട്ടില്ല. മുകളിലെ ചോദ്യത്തിന് മറുപടി അയക്കുക, അല്ലെങ്കിൽ hi അയച്ച് വീണ്ടും തുടങ്ങാം.\n\nFixMate Kerala";
 var FALLBACK={loc:"Please share your location:\n1) Ernakulam district\n2) Other district\nReply with 1 or 2.\n\nനിങ്ങളുടെ സ്ഥലം അറിയിക്കുക:\n1) എറണാകുളം ജില്ല\n2) മറ്റ് ജില്ല\n1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകുക.",jointechnician:"https://fixmatekerala.com/join\nഈ ലിങ്കിൽ രജിസ്റ്റർ ചെയ്താൽ മാത്രമേ ഞങ്ങൾക്ക് നിങ്ങൾക്ക് വർക്ക് തരാൻ പറ്റുകയുള്ളൂ. ദയവായി രജിസ്റ്റർ ചെയ്യുക."};
 var LANG="Please choose your language.\nഭാഷ തിരഞ്ഞെടുക്കുക.\n\n1) English\n2) മലയാളം\n\nReply with 1 or 2 / 1 അല്ലെങ്കിൽ 2 അയക്കുക.";
+var DCRATE="Home deep cleaning rate: Rs 5.5 per sq ft. Homes up to 650 sq ft are a fixed Rs 3,500 (minimum). Full house including kitchen and bathrooms. The final price is confirmed after checking the house size.\n\nവീട് ഡീപ് ക്ലീനിംഗ് നിരക്ക്: ഒരു സ്ക്വയർ ഫീറ്റിന് 5.5 രൂപ. 650 സ്ക്വയർ ഫീറ്റ് വരെയുള്ള വീടിന് 3,500 രൂപ (മിനിമം). അടുക്കളയും ബാത്ത്റൂമും ഉൾപ്പെടെ മുഴുവൻ വീട്. വീടിന്റെ വലിപ്പം നോക്കിയ ശേഷം അന്തിമ വില ഉറപ്പിക്കും.";
+var RATEQ=/(rate|price|charge|cost|how much|ethra|ethrayaa|എത്ര|റേറ്റ്|നിരക്ക്|ചാർജ്)/i,DCQ=/(deep|clean|cleaning|ക്ലീൻ|ക്ലീനിംഗ്|വൃത്തിയാക്ക)/i;
 var MLC=/[\u0D00-\u0D7F]/;
 function tr(lang,text){if(!lang||!text)return text;var NUM=/^\s*\d{1,2}[A-Za-z]?\)/,LL=String(text).split('\n'),mlL=LL.some(function(l){return NUM.test(l)&&l.indexOf(' / ')<0&&MLC.test(l);}),enL=LL.some(function(l){return NUM.test(l)&&l.indexOf(' / ')<0&&!MLC.test(l)&&/[A-Za-z]{3,}/.test(l);}),both=mlL&&enL;var out=LL.map(function(l){var m=l.match(/^(\s*\d{1,2}[A-Za-z]?\)\s*)?(.*?)\s+\/\s+(.*)$/);if(m&&(MLC.test(m[3])||MLC.test(m[2]))){var en=MLC.test(m[2])?m[3]:m[2],ml=MLC.test(m[2])?m[2]:m[3];return (m[1]||'')+(lang==='ml'?ml:en);}if(/^\s*$/.test(l))return l;if(NUM.test(l)){if(!both)return l;return (lang==='ml')===MLC.test(l)?l:null;}if(/^https?:/.test(l.trim())||/^FixMate Kerala$/i.test(l.trim()))return l;var hasML=MLC.test(l);return (lang==='ml')===hasML?l:null;}).filter(function(l){return l!==null;}).join('\n').replace(/\n{3,}/g,'\n\n').trim();if(lang==='ml'&&!MLC.test(out))return text;if(lang==='en'&&!/[A-Za-z]{3,}/.test(out.replace(/FixMate Kerala/g,'')))return text;return out;}
 var LBL={newq:'4',details:'5',booking:'6',tech:'12',techon:'13',added:'22',action:'23',cust:'20'};
@@ -55,6 +57,7 @@ async function onIn(m){
  var k=chat.id._serialized,s=st[k],t=String(m.type==='chat'?(m.body||''):'').trim(),ph=phoneOf(chat);
  if(m.type==='ptt'||m.type==='audio'){if(!isTechChat(chat)&&!isPartnerPhone(ph)){voiceToTinu(chat,m);lab(chat,[LBL.action]);}}
  if(m.type==='chat'&&partners)checkRulesOk(ph,t);
+ if(m.type==='chat'&&RATEQ.test(t)&&DCQ.test(t)&&!isTechChat(chat)&&!isPartnerPhone(ph)&&(!s||['human','tech'].indexOf(s.s)<0)){await send(chat,tr(s&&s.lang,DCRATE));log('deep clean rate sent '+k);if(!s){st[k]={s:'lang',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,LANG);}return;}
  if(!s){
   if(m.type!=='chat')return;
   if(isTechChat(chat)||isPartnerPhone(ph))return;
@@ -71,7 +74,7 @@ async function onIn(m){
  var n=t.replace(/^0+(\d)/,'$1');
  if(s.s==='lang'){s.lang=(n==='2'||MLC.test(t)||/mal|മലയാ/i.test(t))?'ml':'en';s.s='menu';save();await csend(chat,s,MENU);log('menu sent '+s.lang+' '+chat.id._serialized);return;}
  if(s.s==='menu'){
-  if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=22&&qr(n)){s.svc=+n;s.s='sub';save();await csend(chat,s,qr(n));log('sub-menu '+n+' '+k);return;}
+  if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=22&&qr(n)){s.svc=+n;s.s='sub';save();if(+n===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(n));log('sub-menu '+n+' '+k);return;}
   s.work=t.slice(0,80);s.s='loc';save();await csend(chat,s,qr('loc'));log('loc '+k);return;
  }
  if(s.s==='sub'){
