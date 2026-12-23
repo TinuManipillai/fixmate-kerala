@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FixMate Kerala index.html rev 12: district picker first (default Ernakulam, then area, default North Paravur); other districts enter pincode; no location in title and link preview, new preview image; rev 11: Aluminium fabrication category (quote jobs); rev 10: minimum order Rs 400 in North Paravur, Rs 500 in other areas (follows the location picker); rev 9: Join as a technician link in header and a join band on the home page; rev 8: Google Analytics with lead and checkout events (rev 7 footer links to area pages and home tips (rev 6 category photos moved to /images, rev 5 logo links to home, rev 4 favicon, rev 3 SEO tags and service pages, rev 2 Search Console verification) -->
+<!-- FixMate Kerala index.html rev 13: location pop-up (pincode lookup, area name, use current location), map pin saved into booking address, Rs 400 minimum everywhere; rev 12: district picker first (default Ernakulam, then area, default North Paravur); other districts enter pincode; no location in title and link preview, new preview image; rev 11: Aluminium fabrication category (quote jobs); rev 10: minimum order Rs 400 in North Paravur, Rs 500 in other areas (follows the location picker); rev 9: Join as a technician link in header and a join band on the home page; rev 8: Google Analytics with lead and checkout events (rev 7 footer links to area pages and home tips (rev 6 category photos moved to /images, rev 5 logo links to home, rev 4 favicon, rev 3 SEO tags and service pages, rev 2 Search Console verification) -->
 <html lang="en">
 <head>
 <!-- ms-clarity -->
@@ -220,7 +220,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
     <div class="search-row">
       <div class="loc">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 8 13 8 13z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
-        <div class="loc-text">
+        <div class="loc-text"><button type="button" id="locBtn" onclick="openLoc()" style="all:unset;cursor:pointer;display:block;width:100%"><b id="locLabel">Select your location</b><small id="locSub" style="color:var(--muted,#6b7280);font-size:11px">Pincode or current location</small></button><div style="display:none">
           <select id="districtSelect" onchange="onDistrictChange(this)" aria-label="District" style="display:block;width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;color:var(--dark);border:none;background:transparent;padding:0 16px 0 0;cursor:pointer;outline:none;font-size:12px;color:var(--muted,#6b7280);"><option>Ernakulam</option><option>Thiruvananthapuram</option><option>Kollam</option><option>Pathanamthitta</option><option>Alappuzha</option><option>Kottayam</option><option>Idukki</option><option>Thrissur</option><option>Palakkad</option><option>Malappuram</option><option>Kozhikode</option><option>Wayanad</option><option>Kannur</option><option>Kasaragod</option></select>
           <select id="locationSelect" onchange="onPlaceChange(this)" style="display:block;width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;color:var(--dark);border:none;background:transparent;padding:0 16px 0 0;cursor:pointer;outline:none;">
             <option>North Paravur</option>
@@ -261,7 +261,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
             <option>Other</option>
           </select>
           <input type="text" id="otherPin" inputmode="numeric" maxlength="6" placeholder="Enter your pincode" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" style="display:none;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--dark);outline:none;">
-          <small id="pinMsg">Select your location</small>
+          <small id="pinMsg" style="display:none">Select your location</small></div>
         </div>
       </div>
       <div class="svc" style="position:relative;">
@@ -325,6 +325,12 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
   <div class="footer-contact"><span>FixMate Kerala</span><a href="tel:+917736516727">+91 77365 16727</a><a href="mailto:hello@fixmatekerala.com">hello@fixmatekerala.com</a><a href="https://www.facebook.com/profile.php?id=61596346717082" target="_blank" rel="noopener">Facebook</a><a href="/join">Join as a technician</a></div>
 </footer>
 
+<div id="locModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;align-items:flex-start;justify-content:center;padding-top:12vh" onclick="if(event.target===this)closeLoc()">
+<div style="background:#fff;border-radius:18px;width:min(92vw,460px);padding:20px 20px 14px;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.2)">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:18px;color:var(--dark)">Select your location</b><button type="button" onclick="closeLoc()" style="all:unset;cursor:pointer;font-size:22px;color:#64748b">&times;</button></div>
+<input id="locQ" type="text" placeholder="Enter pincode or area name" oninput="locSearch(this.value)" style="width:100%;box-sizing:border-box;border:2px solid #f26a1b;border-radius:12px;padding:12px 14px;font-size:15px;outline:none;font-family:inherit">
+<button type="button" onclick="useMyLoc()" style="all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;color:#1d4ed8;font-weight:700;font-size:15px;margin:14px 2px 6px">&#9678; Use current location</button>
+<div id="locMsg" style="font-size:13px;color:#64748b;margin:4px 2px"></div><div id="locList" style="max-height:260px;overflow:auto"></div></div></div>
 <div class="checkout-overlay" id="checkoutOverlay">
   <div class="checkout-panel">
     <button class="panel-close" onclick="closeCheckout()">&times;</button>
@@ -334,7 +340,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
       <div class="order-summary" id="orderSummary"></div>
       <div class="field"><label for="name">Full name</label><input type="text" id="name" required></div>
       <div class="field"><label for="phone">Phone number</label><input type="tel" id="phone" required placeholder="e.g. 9846012345"></div>
-      <div class="field full"><label for="address">Address</label><input type="text" id="address" required placeholder="House name, road, landmark"></div>
+      <div class="field full"><label for="address">Address</label><input type="text" id="address" required placeholder="House name, road, landmark"><button type="button" onclick="useMyLoc();document.getElementById('locPinOk').textContent='Getting location...';setTimeout(()=>{document.getElementById('locPinOk').textContent=fmMapLink()?'Location pin added':'';if(window.fmLoc&&window.fmLoc.pincode)document.getElementById('pincode').value=window.fmLoc.pincode;},6000)" style="all:unset;cursor:pointer;color:#1d4ed8;font-weight:700;font-size:13px;margin-top:6px;display:inline-block">&#9678; Share my current location (helps the technician find you)</button> <small id="locPinOk" style="color:#16a34a;font-weight:700"></small></div>
       <div class="field"><label for="area">Area / place</label><input type="text" id="area" required placeholder="e.g. Varapuzha"></div>
       <div class="field"><label for="pincode">Pincode</label><input type="text" id="pincode" required inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 683513"></div>
       <div class="field"><label for="date">Preferred date</label><input type="date" id="date" required></div>
@@ -821,6 +827,25 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
     renderCart();
   }
 
+
+  /* rev 13: location pop-up (pincode, area name or current location) */
+  window.fmLoc=null;
+  const LOC_AREAS=[...document.querySelectorAll('#locationSelect option')].map(o=>o.value).filter(v=>v!=='Other');
+  function openLoc(){document.getElementById('locModal').style.display='flex';setTimeout(()=>document.getElementById('locQ').focus(),50);locSearch(document.getElementById('locQ').value||'');}
+  function closeLoc(){document.getElementById('locModal').style.display='none';}
+  function setLoc(o){window.fmLoc=o;document.getElementById('locLabel').textContent=o.area||('Pincode '+o.pincode);document.getElementById('locSub').textContent=[o.district,o.pincode].filter(Boolean).join(' ')||'Location set';
+    const ls=document.getElementById('locationSelect');if(ls){ls.value=LOC_AREAS.includes(o.area)?o.area:'Other';}const op=document.getElementById('otherPin');if(op&&o.pincode)op.value=o.pincode;closeLoc();try{renderCart();}catch(e){}}
+  function locItem(o){const d=document.createElement('button');d.type='button';d.style.cssText='all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:10px 6px;border-top:1px solid #eef2f7';d.innerHTML='<b style="font-size:14px">'+o.area+'</b><br><small style="color:#64748b">'+[o.district,o.pincode].filter(Boolean).join(', ')+'</small>';d.onclick=()=>setLoc(o);return d;}
+  let locT=null;
+  function locSearch(q){q=String(q||'').trim();const L=document.getElementById('locList'),M=document.getElementById('locMsg');L.innerHTML='';M.textContent='';clearTimeout(locT);
+    if(/^\d{6}$/.test(q)){M.textContent='Finding area...';locT=setTimeout(async()=>{try{const r=await fetch('https://api.postalpincode.in/pincode/'+q);const j=await r.json();const po=(j&&j[0]&&j[0].PostOffice)||[];if(!po.length){M.textContent='Pincode not found. You can still use it.';L.appendChild(locItem({area:'Pincode '+q,pincode:q}));return;}M.textContent='Choose your area';po.forEach(p=>L.appendChild(locItem({area:p.Name,district:p.District,pincode:q})));}catch(e){M.textContent='Could not look up the pincode. You can still use it.';L.appendChild(locItem({area:'Pincode '+q,pincode:q}));}},250);return;}
+    if(/^\d+$/.test(q)){M.textContent='Enter the full 6 digit pincode';return;}
+    const hits=LOC_AREAS.filter(a=>!q||a.toLowerCase().includes(q.toLowerCase())).slice(0,12);hits.forEach(a=>L.appendChild(locItem({area:a,district:'Ernakulam'})));if(q&&!hits.length)M.textContent='Not in our list. Please enter your pincode instead.';}
+  function useMyLoc(){const M=document.getElementById('locMsg');if(!navigator.geolocation){M.textContent='Location not available on this device. Please enter your pincode.';return;}M.textContent='Getting your location...';
+    navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(6),lng=+p.coords.longitude.toFixed(6);let o={area:'My current location',lat,lng};
+      try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat='+lat+'&lon='+lng);const j=await r.json();const a=j.address||{};o.area=a.suburb||a.village||a.town||a.neighbourhood||a.city_district||a.city||o.area;o.district=a.state_district||a.county||'';o.pincode=(a.postcode||'').replace(/\D/g,'').slice(0,6);}catch(e){}
+      setLoc(o);},e=>{M.textContent='Could not get your location. Please allow location or enter your pincode.';},{enableHighAccuracy:true,timeout:15000});}
+  const fmMapLink=()=>window.fmLoc&&window.fmLoc.lat?('https://www.google.com/maps?q='+window.fmLoc.lat+','+window.fmLoc.lng):'';
   function onDistrictChange(el){
     const ls=document.getElementById('locationSelect'), o=document.getElementById('otherPin'), m=document.getElementById('pinMsg');
     if(el.value==='Ernakulam'){ ls.style.display='block'; ls.value='North Paravur'; o.style.display='none'; m.textContent='Select your location'; }
@@ -840,6 +865,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
       const ds=(document.getElementById('districtSelect')||{}).value||'Ernakulam';
       if(pl!=='Other') document.getElementById('area').value=pl; else if(ds!=='Ernakulam') document.getElementById('area').value=ds+' district';
       if(/^\d{6}$/.test(op)) document.getElementById('pincode').value=op;
+      if(window.fmLoc){ if(window.fmLoc.area&&!/^Pincode |current location/.test(window.fmLoc.area)) document.getElementById('area').value=window.fmLoc.area; if(window.fmLoc.pincode) document.getElementById('pincode').value=window.fmLoc.pincode; }
     }catch(e){}
     const items = Object.values(cart);
     const summary = document.getElementById('orderSummary');
@@ -875,7 +901,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
     const order = {
       name: document.getElementById('name').value,
       phone: document.getElementById('phone').value,
-      address: document.getElementById('address').value,
+      address: document.getElementById('address').value + (fmMapLink()?' | Location pin: '+fmMapLink():''),
       area: document.getElementById('area').value,
       pincode: document.getElementById('pincode').value,
       date: document.getElementById('date').value,
