@@ -370,7 +370,7 @@ if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
   const CONSULT_FEE = 49;
   const SMALL_FEE = 49;
   // Rev 10 (7 Dec 2026): minimum order depends on the selected location
-  function minTotal(){ const el=document.getElementById('locationSelect'); return (el && el.value==='North Paravur') ? 400 : 500; }
+  function minTotal(){ return 400; } // rev 13: Rs 400 minimum everywhere
   // Rev (12 Nov 2026): quote only works show 'Quote' instead of a price
   function money(p, t){ return (t.quote || t.isQuote) ? 'Quote' : '₹' + p; }
   function taskPrice(hours){ return hours * 100 + 99; }
