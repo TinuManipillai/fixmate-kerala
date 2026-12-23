@@ -742,4 +742,23 @@ ARTICLES_DAILY = [
 <p>Do not climb a coconut tree yourself unless you are trained and have proper climbing equipment. A fall from that height can be fatal. If fronds are touching or close to electric lines, do not try to cut them yourself and do not let anyone climb that tree. Inform KSEB first so the line can be made safe. Keep everyone well away from the tree while work is going on.</p>
 <p>FixMate Kerala offers coconut tree climbing, plucking and crown cleaning in North Paravur and nearby places.</p>
 """, "2026-12-20"),
+    ("bathroom-safety-elderly-parents-grab-bars-anti-slip-kerala", "Making the Bathroom Safer for Elderly Parents: Grab Bars, Anti Slip Floors and Better Lighting",
+     "Wet tiles and poor lighting make bathrooms risky for older family members. Practical tips on grab bars, anti slip flooring, lighting and doors for Kerala homes.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>In many Kerala homes, parents and grandparents live with the family or stay alone while children work elsewhere. During the Christmas and New Year holidays, families get together and it is a good time to look at the house through the eyes of an older person. The bathroom is where many slips and falls happen, because the floor is wet, soap makes it slippery and people are often there at night with sleepy eyes. A few small changes can make it much safer.</p>
+<div class="tip"><b>Quick tip:</b> walk through the bathroom yourself at night with only the light your parents would use. Notice where you have to feel for a switch, step over a raised edge or reach for support. Those are the places to fix first.</div>
+<h2>1. Grab bars where they are needed</h2>
+<p>A grab bar gives a firm hand hold when sitting down, standing up or stepping in and out of the shower. Common places are:</p>
+<ul><li>Beside the toilet, on the wall the person can reach easily</li><li>Inside the shower area or near the bathing spot</li><li>Near the bathroom door if there is a step</li></ul>
+<p>Use proper grab bars made for holding body weight. Towel rods, soap holders and suction cup handles are not made for this and can come off suddenly. A grab bar must be fixed into solid wall with suitable anchors and screws.</p>
+<h2>2. A floor that is less slippery</h2>
+<ul><li>Clean soap film and algae from tiles regularly, as they make the floor more slippery</li><li>Use a rubber backed anti slip mat inside the shower area and remove loose cloth mats that slide</li><li>Anti slip strips can be stuck on the shower floor</li><li>When retiling, ask for matt or anti skid floor tiles instead of glossy ones</li><li>Fix low spots where water collects so the floor drains properly</li></ul>
+<h2>3. Better lighting</h2>
+<ul><li>Keep a switch near the bathroom door, reachable from outside</li><li>A small night lamp along the path from the bedroom to the bathroom helps a lot</li><li>Replace weak or flickering bulbs with brighter LED lights</li></ul>
+<h2>4. Other simple changes</h2>
+<ul><li>A sturdy plastic stool or shower chair so bathing can be done sitting down</li><li>A raised toilet seat or commode chair if getting up from a low seat is hard</li><li>A door lock that can be opened from outside in an emergency</li><li>Keep soap, towels and clothes within easy reach, so no one has to bend or stretch on a wet floor</li><li>Set the geyser to a moderate temperature so no one gets scalded</li></ul>
+<h2>Safety note</h2>
+<p>Bathroom walls often have hidden water pipes and electric wires inside. Drilling without checking can puncture a pipe or hit a live wire, so switch off the power to that area and drill carefully, or ask a technician. Any new switch, socket or light in a wet area should be done by a qualified electrician. Never touch switches or plugs with wet hands.</p>
+<p>FixMate Kerala offers handyman work, grab bar fitting and bathroom tile work in North Paravur and nearby places.</p>
+""", "2026-12-23"),
 ]
