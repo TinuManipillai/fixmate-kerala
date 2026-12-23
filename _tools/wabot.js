@@ -41,7 +41,7 @@ function openRelay(){try{relay=window.open('','fmrelay');var blank=false;try{bla
 window.addEventListener('message',function(e){var d=e.data||{};if((d.t==='fm-db-res'||d.t==='fm-voice-res')&&pend[d.id]){pend[d.id](d.res);delete pend[d.id];}});
 function ask(msg,ms){return new Promise(function(r){if(!relay||relay.closed){openRelay();}if(!relay){r({error:'relay blocked'});return;}var id=Math.random().toString(36).slice(2);msg.id=id;pend[id]=r;var tries=0,iv=setInterval(function(){if(!pend[id]){clearInterval(iv);return;}tries++;if(tries*2000>(ms||30000)){clearInterval(iv);delete pend[id];r({error:'timeout'});return;}try{if(!relay||relay.closed)openRelay();relay.postMessage(msg,'https://fixmatekerala.com');}catch(e){}},2000);try{relay.postMessage(msg,'https://fixmatekerala.com');}catch(e){}});}
 function db(op,table,o){return ask(Object.assign({t:'fm-db',op:op,table:table},o||{}));}
-async function loadPartners(){var r=await db('select','partners',{select:'id,company,contact,phone,services,service_area,location,svc_priority,priority,sort_order,confirmed,rules_sent'});if(r&&r.data){partners=r.data;log('partners loaded '+partners.length);}}
+async function loadPartners(){var r=await db('select','partners',{select:'id,company,contact,phone,services,service_area,location,svc_priority,priority,sort_order,confirmed,rules_sent,active'});if(r&&r.data){partners=r.data;log('partners loaded '+partners.length);}}
 function partnerByPhone(ph){var d=String(ph).slice(-10);return (partners||[]).find(function(p){return String(p.phone||'').replace(/\D/g,'').slice(-10)===d;});}
 var OKRE=/^\s*(ok+a*y*|okey|okk+|okay+|ഓക്കേ|ഓക്കെ|ശരി|sari|shari|yes|സമ്മതം|agreed|done|👍|👌)[\s.!🙏👍]*$/i;
 async function checkRulesOk(ph,t){var p=partnerByPhone(ph);if(!p||!p.rules_sent||p.confirmed||!OKRE.test(t))return;var r=await db('update','partners',{match:{id:p.id},data:{confirmed:true,updated_at:new Date().toISOString()}});if(!r.error){p.confirmed=true;log('confirmed rules: '+p.company);}}
@@ -131,7 +131,7 @@ function areaMatch(p,s){var sa=String(p.service_area||'')+' ; '+String(p.locatio
 function prio(p,svc){var m=p.svc_priority||{};var v=m[svc];if(v==null||v==='')v=p.priority;var n=parseInt(v,10);return isNaN(n)?99:n;}
 async function askTechnician(bid,rec,sv,s,wn,pl,cchat){
  if(!partners)await loadPartners();if(!partners)return;
- var list=partners.filter(function(p){return p.confirmed&&(p.services||[]).indexOf(sv[0])>=0&&p.phone&&areaMatch(p,s);}).sort(function(a,b){return prio(a,sv[0])-prio(b,sv[0])||(a.sort_order||0)-(b.sort_order||0);});
+ var list=partners.filter(function(p){return p.confirmed&&p.active!==false&&(p.services||[]).indexOf(sv[0])>=0&&p.phone&&areaMatch(p,s);}).sort(function(a,b){return prio(a,sv[0])-prio(b,sv[0])||(a.sort_order||0)-(b.sort_order||0);});
  if(!list.length){log('no matching technician for '+sv[0]);if(cchat)lab(cchat,[LBL.action]);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned',notes:'Bot: no confirmed technician found for '+sv[1]+' in '+(pl||'this area')+'.'}});return;}
  var p=list[0],nm=(p.contact&&!/^\(|ref /i.test(p.contact)?p.contact:p.company)||'';
  var msg=(nm?nm+', ':'')+'FixMate ൽ ഒരു പുതിയ ജോലി ഉണ്ട്:\n\nജോലി : '+wn+' ('+sv[2]+')\nസ്ഥലം : '+(pl||'-')+'\n\nഈ ജോലി എടുക്കാമോ? എപ്പോൾ പോകാൻ പറ്റും, ഏകദേശ റേറ്റ് എത്ര എന്നും അറിയിക്കണം. ഓക്കേ ആണെങ്കിൽ കസ്റ്റമറുടെ വിവരം അയച്ചു തരാം.\n\nFixMate Kerala';
