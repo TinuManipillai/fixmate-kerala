@@ -3,11 +3,14 @@
 <body style="font-family:sans-serif;padding:20px">
 <h3>FixMate bot relay</h3><p id="s">Keep this tab open while the WhatsApp bot runs. It saves bookings to the dashboard and converts voice notes.</p>
 <p id="a" style="color:#b45309"></p>
+<p id="k"></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const FN="https://jwdybqxlqnenjvvtaiww.supabase.co/functions/v1/wa-webhook?task=transcribe&key=";
 const sb=window.supabase.createClient('https://jwdybqxlqnenjvvtaiww.supabase.co','sb_publishable_SUxPMzkPftNsYKkEGlbQwA_qldP4f6K');
 let nv=0,nd=0;
+function kbox(){const el=document.getElementById('k');if(localStorage.getItem('fm_tr_key')){el.innerHTML='Voice notes: on';return;}el.innerHTML='Voice notes are off. Paste the voice key here once: <input id="kv" style="width:200px"> <button id="kb">Save</button>';document.getElementById('kb').onclick=()=>{const v=document.getElementById('kv').value.trim();if(v){localStorage.setItem('fm_tr_key',v);kbox();}};}
+kbox();
 sb.auth.getSession().then(({data})=>{document.getElementById('a').textContent=data.session?'Signed in to the dashboard as '+data.session.user.email:'Not signed in: open fixmatekerala.com/dashboard.html once and log in, then restart the bot.';});
 const OK_TABLES=['bookings','partners','technicians'];
 function upd(){document.getElementById('s').textContent='Voice notes converted: '+nv+'. Dashboard actions: '+nd+'. Keep this tab open.';}
