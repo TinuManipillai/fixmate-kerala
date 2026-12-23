@@ -37,9 +37,9 @@ function csend(chat,s,text){return send(chat,tr(s&&s.lang,text));}
 async function chatFor(ph){ph=String(ph).replace(/\D/g,'');if(ph.length===10)ph='91'+ph;var c=C.Chat.getModelsArray().find(function(x){return phoneOf(x)===ph;});if(c)return c;try{return await C.Chat.find(W.createWid(ph+'@c.us'));}catch(e){return null;}}
 function istHour(){return new Date(Date.now()+5.5*3600e3).getUTCHours();}
 /* relay tab on fixmatekerala.com saves to the dashboard and converts voice notes */
-function openRelay(){try{relay=window.open('https://fixmatekerala.com/relay.html','fmrelay');}catch(e){relay=null;}}
+function openRelay(){try{relay=window.open('','fmrelay');var blank=false;try{blank=relay.location.href==='about:blank';}catch(e){}if(blank)relay.location='https://fixmatekerala.com/relay.html';}catch(e){relay=null;}}
 window.addEventListener('message',function(e){var d=e.data||{};if((d.t==='fm-db-res'||d.t==='fm-voice-res')&&pend[d.id]){pend[d.id](d.res);delete pend[d.id];}});
-function ask(msg,ms){return new Promise(function(r){if(!relay||relay.closed){openRelay();}if(!relay){r({error:'relay blocked'});return;}var id=Math.random().toString(36).slice(2);msg.id=id;pend[id]=r;setTimeout(function(){if(pend[id]){delete pend[id];r({error:'timeout'});}},ms||20000);try{relay.postMessage(msg,'https://fixmatekerala.com');}catch(e){r({error:String(e)});}});}
+function ask(msg,ms){return new Promise(function(r){if(!relay||relay.closed){openRelay();}if(!relay){r({error:'relay blocked'});return;}var id=Math.random().toString(36).slice(2);msg.id=id;pend[id]=r;var tries=0,iv=setInterval(function(){if(!pend[id]){clearInterval(iv);return;}tries++;if(tries*2000>(ms||30000)){clearInterval(iv);delete pend[id];r({error:'timeout'});return;}try{if(!relay||relay.closed)openRelay();relay.postMessage(msg,'https://fixmatekerala.com');}catch(e){}},2000);try{relay.postMessage(msg,'https://fixmatekerala.com');}catch(e){}});}
 function db(op,table,o){return ask(Object.assign({t:'fm-db',op:op,table:table},o||{}));}
 async function loadPartners(){var r=await db('select','partners',{select:'id,company,contact,phone,services,service_area,location,svc_priority,priority,sort_order,confirmed,rules_sent'});if(r&&r.data){partners=r.data;log('partners loaded '+partners.length);}}
 function partnerByPhone(ph){var d=String(ph).slice(-10);return (partners||[]).find(function(p){return String(p.phone||'').replace(/\D/g,'').slice(-10)===d;});}
@@ -165,7 +165,7 @@ function onAdd(m){
   onIn(m);
  }catch(e){console.log('[FixMate bot] error',e);}
 }
-openRelay();setTimeout(loadPartners,5000);setInterval(loadPartners,30*60e3);
+openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeout(lp,60000);});})();setInterval(loadPartners,30*60e3);
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';

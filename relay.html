@@ -14,9 +14,13 @@ kbox();
 sb.auth.getSession().then(({data})=>{document.getElementById('a').textContent=data.session?'Signed in to the dashboard as '+data.session.user.email:'Not signed in: open fixmatekerala.com/dashboard.html once and log in, then restart the bot.';});
 const OK_TABLES=['bookings','partners','technicians'];
 function upd(){document.getElementById('s').textContent='Voice notes converted: '+nv+'. Dashboard actions: '+nd+'. Keep this tab open.';}
+const done=new Map();
 window.addEventListener("message",async e=>{
   if(e.origin!=="https://web.whatsapp.com")return;
   const d=e.data||{};let res;
+  if(d.id&&done.has(d.id)){const v=done.get(d.id);if(v)e.source.postMessage(v,e.origin);return;}
+  if(d.id)done.set(d.id,null);
+  const _post=e.source.postMessage.bind(e.source);e={origin:e.origin,data:d,source:{postMessage:(v,o)=>{if(d.id)done.set(d.id,v);_post(v,o);}}};
   if(d.t==="fm-voice"){
     try{
       const key=localStorage.getItem("fm_tr_key")||"";if(!key)throw new Error("voice key not set on this browser");
