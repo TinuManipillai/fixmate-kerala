@@ -724,7 +724,7 @@ ARTICLES_DAILY = [
 """, "2026-12-19"),
     ("coconut-tree-crown-cleaning-dry-fronds-safety-kerala", "Coconut Trees Near Your House: Why Plucking and Crown Cleaning Matter in the Dry Season",
      "Dry fronds and falling coconuts can damage roofs, vehicles and wires, and hurt people. Signs your coconut tree needs plucking and crown cleaning, and safety tips for Kerala homes.",
-     "coconut-tree-climber", "/images/fixmate-kerala-og.jpg", """
+     "coconut-tree-climber", "/images/fixmate-kerala-og-v2.jpg", """
 <p>Most Kerala homes have a few coconut trees in the compound, often right next to the house, the car porch or the well. From December onwards the weather turns dry and windy, and dry fronds and ripe coconuts come down more easily. A falling coconut or a heavy dry frond can break roof tiles, dent a car, snap a cable or seriously hurt someone standing below. Regular plucking and crown cleaning keep this risk low.</p>
 <div class="tip"><b>Quick tip:</b> before the climber arrives, move vehicles, clothes lines, potted plants and anything fragile from under the tree, and keep children and pets indoors until the work is finished.</div>
 <h2>1. What crown cleaning means</h2>

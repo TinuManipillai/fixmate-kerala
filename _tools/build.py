@@ -227,7 +227,7 @@ def areas_index():
     <div class="svc"><a href="/"><b>North Paravur</b><span>നോർത്ത് പറവൂർ</span></a>{cards}</div>
   </section>
 </main>"""
-    return path, head(title, desc, path, "/images/fixmate-kerala-og.jpg", schema) + body + tail(wa)
+    return path, head(title, desc, path, "/images/fixmate-kerala-og-v2.jpg", schema) + body + tail(wa)
 
 
 # ---------------- Articles ----------------
@@ -375,7 +375,7 @@ def blog_index_ml():
     <div class="posts">{cards}</div>
   </article>
 </main>"""
-    page = head(title, desc, path, "/images/fixmate-kerala-og.jpg", schema) + body + tail(wa)
+    page = head(title, desc, path, "/images/fixmate-kerala-og-v2.jpg", schema) + body + tail(wa)
     return path, page.replace('<html lang="en">', '<html lang="ml">', 1)
 
 
@@ -402,7 +402,7 @@ def blog_index():
     <div class="posts">{cards}</div>
   </article>
 </main>"""
-    return path, head(title, desc, path, "/images/fixmate-kerala-og.jpg", schema) + body + tail(wa)
+    return path, head(title, desc, path, "/images/fixmate-kerala-og-v2.jpg", schema) + body + tail(wa)
 
 
 # ---------------- Malayalam on service pages ----------------
