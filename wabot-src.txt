@@ -17,6 +17,9 @@ function doneMsg(no){return no?"Thank you. Your work details are added. Your boo
 var NIGHT="\n\nIt is late now, so our team will reply in the morning.\nഇപ്പോൾ രാത്രി ആയതിനാൽ രാവിലെ മറുപടി നൽകാം.";
 var NUDGE="Hi, this is FixMate Kerala. Your request is not complete yet. Please reply to the last question above, or send hi to start again.\n\nനമസ്കാരം, നിങ്ങളുടെ ആവശ്യം പൂർത്തിയായിട്ടില്ല. മുകളിലെ ചോദ്യത്തിന് മറുപടി അയക്കുക, അല്ലെങ്കിൽ hi അയച്ച് വീണ്ടും തുടങ്ങാം.\n\nFixMate Kerala";
 var FALLBACK={loc:"Please share your location:\n1) Ernakulam district\n2) Other district\nReply with 1 or 2.\n\nനിങ്ങളുടെ സ്ഥലം അറിയിക്കുക:\n1) എറണാകുളം ജില്ല\n2) മറ്റ് ജില്ല\n1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകുക.",jointechnician:"https://fixmatekerala.com/join\nഈ ലിങ്കിൽ രജിസ്റ്റർ ചെയ്താൽ മാത്രമേ ഞങ്ങൾക്ക് നിങ്ങൾക്ക് വർക്ക് തരാൻ പറ്റുകയുള്ളൂ. ദയവായി രജിസ്റ്റർ ചെയ്യുക."};
+var LANG="Please choose your language.\nഭാഷ തിരഞ്ഞെടുക്കുക.\n\n1) English\n2) മലയാളം\n\nReply with 1 or 2 / 1 അല്ലെങ്കിൽ 2 അയക്കുക.";
+var MLC=/[\u0D00-\u0D7F]/;
+function tr(lang,text){if(!lang||!text)return text;var NUM=/^\s*\d{1,2}[A-Za-z]?\)/,LL=String(text).split('\n'),mlL=LL.some(function(l){return NUM.test(l)&&l.indexOf(' / ')<0&&MLC.test(l);}),enL=LL.some(function(l){return NUM.test(l)&&l.indexOf(' / ')<0&&!MLC.test(l)&&/[A-Za-z]{3,}/.test(l);}),both=mlL&&enL;var out=LL.map(function(l){var m=l.match(/^(\s*\d{1,2}[A-Za-z]?\)\s*)?(.*?)\s+\/\s+(.*)$/);if(m&&(MLC.test(m[3])||MLC.test(m[2]))){var en=MLC.test(m[2])?m[3]:m[2],ml=MLC.test(m[2])?m[2]:m[3];return (m[1]||'')+(lang==='ml'?ml:en);}if(/^\s*$/.test(l))return l;if(NUM.test(l)){if(!both)return l;return (lang==='ml')===MLC.test(l)?l:null;}if(/^https?:/.test(l.trim())||/^FixMate Kerala$/i.test(l.trim()))return l;var hasML=MLC.test(l);return (lang==='ml')===hasML?l:null;}).filter(function(l){return l!==null;}).join('\n').replace(/\n{3,}/g,'\n\n').trim();if(lang==='ml'&&!MLC.test(out))return text;if(lang==='en'&&!/[A-Za-z]{3,}/.test(out.replace(/FixMate Kerala/g,'')))return text;return out;}
 var LBL={newq:'4',details:'5',booking:'6',tech:'12',techon:'13',added:'22',action:'23',cust:'20'};
 function lid(name,def){try{var l=C.Label.getModelsArray().find(function(x){return String(x.name).toLowerCase()===name;});return l?String(l.id):def;}catch(e){return def;}}
 LBL.added=lid('work added','22');LBL.cust=lid('customer','20');LBL.tech=lid('technician','12');LBL.action=lid('action needed','23');
@@ -28,6 +31,7 @@ function lab(chat,add,rem){try{var a=[];(add||[]).forEach(function(i){a.push({id
 function log(t){console.log('[FixMate bot] '+t);var b=document.getElementById('fmbotlog');if(b)b.textContent=new Date().toLocaleTimeString()+' '+t;}
 function phoneOf(chat){return String((chat.contact&&chat.contact.phoneNumber&&chat.contact.phoneNumber.user)||(chat.id.server==='c.us'?chat.id.user:'')||'').replace(/\D/g,'');}
 function send(chat,text){var k=chat.id._serialized;sending[k]=(sending[k]||0)+1;return new Promise(function(r){setTimeout(function(){S.sendTextMsgToChat(chat,text).then(r,r);},2000+Math.random()*2000);});}
+function csend(chat,s,text){return send(chat,tr(s&&s.lang,text));}
 async function chatFor(ph){ph=String(ph).replace(/\D/g,'');if(ph.length===10)ph='91'+ph;var c=C.Chat.getModelsArray().find(function(x){return phoneOf(x)===ph;});if(c)return c;try{return await C.Chat.find(W.createWid(ph+'@c.us'));}catch(e){return null;}}
 function istHour(){return new Date(Date.now()+5.5*3600e3).getUTCHours();}
 /* relay tab on fixmatekerala.com saves to the dashboard and converts voice notes */
@@ -57,7 +61,7 @@ async function onIn(m){
   if(TECH.test(t)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
   if(recentOut(chat,1))return;
   if(!START_RE.test(t)&&recentOut(chat,7))return;
-  st[k]={s:'menu',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,MENU);log('menu sent '+k);return;
+  st[k]={s:'lang',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,LANG);log('language asked '+k);return;
  }
  if(s.s==='done'){if(!s.after){s.after=1;save();}lab(chat,[LBL.action]);return;} /* customer wrote again after booking: team to reply */
  if(['human','tech'].indexOf(s.s)>=0)return;
@@ -65,33 +69,34 @@ async function onIn(m){
  if(s.s==='name'&&m.type==='image'){s.photo=1;save();return;}
  if(m.type!=='chat')return;
  var n=t.replace(/^0+(\d)/,'$1');
+ if(s.s==='lang'){s.lang=(n==='2'||MLC.test(t)||/mal|മലയാ/i.test(t))?'ml':'en';s.s='menu';save();await csend(chat,s,MENU);log('menu sent '+s.lang+' '+chat.id._serialized);return;}
  if(s.s==='menu'){
-  if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=22&&qr(n)){s.svc=+n;s.s='sub';save();await send(chat,qr(n));log('sub-menu '+n+' '+k);return;}
-  s.work=t.slice(0,80);s.s='loc';save();await send(chat,qr('loc'));log('loc '+k);return;
+  if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=22&&qr(n)){s.svc=+n;s.s='sub';save();await csend(chat,s,qr(n));log('sub-menu '+n+' '+k);return;}
+  s.work=t.slice(0,80);s.s='loc';save();await csend(chat,s,qr('loc'));log('loc '+k);return;
  }
  if(s.s==='sub'){
-  if(/^\d{1,2}[a-z]$/i.test(t)&&qr(t)&&!/^\d{1,2}$/.test(t)){s.code=t.toUpperCase();save();await send(chat,qr(t.toLowerCase()));log('sub-sub '+t+' '+k);return;}
+  if(/^\d{1,2}[a-z]$/i.test(t)&&qr(t)&&!/^\d{1,2}$/.test(t)){s.code=t.toUpperCase();save();await csend(chat,s,qr(t.toLowerCase()));log('sub-sub '+t+' '+k);return;}
   if(/^\d{1,2}\s*[a-z]$/i.test(t))s.code=t.replace(/\s/g,'').toUpperCase();else if(/^[a-z]$/i.test(t)&&s.svc)s.code=s.svc+t.toUpperCase();else s.work=t.slice(0,120);
-  s.s='loc';save();await send(chat,qr('loc'));log('loc '+k);return;
+  s.s='loc';save();await csend(chat,s,qr('loc'));log('loc '+k);return;
  }
  if(s.s==='loc'){
-  if(n==='1'){s.s='ekm';save();await send(chat,qr('ekm'));return;}
-  if(n==='2'){s.s='dist';save();await send(chat,qr('District'));return;}
-  s.place=t.slice(0,60);s.s='name';save();await send(chat,ASKNAME);return;
+  if(n==='1'){s.s='ekm';save();await csend(chat,s,qr('ekm'));return;}
+  if(n==='2'){s.s='dist';save();await csend(chat,s,qr('District'));return;}
+  s.place=t.slice(0,60);s.s='name';save();await csend(chat,s,ASKNAME);return;
  }
  if(s.s==='ekm'){
-  if(n==='2'){s.s='area';save();await send(chat,qr('ekmotherarea'));return;}
+  if(n==='2'){s.s='area';save();await csend(chat,s,qr('ekmotherarea'));return;}
   if(n==='1')s.np=1;else s.place=t.slice(0,60);
-  s.s='name';save();await send(chat,ASKNAME);return;
+  s.s='name';save();await csend(chat,s,ASKNAME);return;
  }
  if(s.s==='area'){
   if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=15)s.area=+n;else if(n!=='16')s.place=t.slice(0,60);
-  if(n==='16'&&!s.asked){s.asked=1;save();await send(chat,"Please type your place name.\nസ്ഥലത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക.");return;}
-  s.s='name';save();await send(chat,ASKNAME);return;
+  if(n==='16'&&!s.asked){s.asked=1;save();await csend(chat,s,"Please type your place name.\nസ്ഥലത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക.");return;}
+  s.s='name';save();await csend(chat,s,ASKNAME);return;
  }
  if(s.s==='dist'){
   if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=14)s.dist=+n;else s.place=t.slice(0,60);
-  s.s='name';save();await send(chat,ASKNAME);return;
+  s.s='name';save();await csend(chat,s,ASKNAME);return;
  }
  if(s.s==='name'){s.info=t.slice(0,200);return finish(chat,s);}
 }
@@ -100,7 +105,7 @@ async function finish(chat,s){
  var h=istHour(),night=(h>=21||h<7),no=null;
  try{no=await saveBooking(chat,s);}catch(e){log('booking error '+e);}
  if(no)lab(chat,[LBL.added]);else lab(chat,[LBL.action]);
- await send(chat,doneMsg(no)+(night?NIGHT:'')+'\n\nFixMate Kerala');
+ await csend(chat,s,doneMsg(no)+(night?NIGHT:'')+'\n\nFixMate Kerala');
  log('done '+chat.id._serialized+(no?' '+no:''));
  if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTechnician(tp.bid,tp.rec,SVC[s.svc],s,tp.wn,tp.pl,chat);}catch(e){log('tech error '+e);}}
 }
@@ -144,7 +149,7 @@ async function voiceToTinu(chat,m){
  }catch(e){log('voice note error '+e);}
 }
 function wav(s,sr){var n=s.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,s[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true);}return buf;}
-function nudgeLoop(){var now=Date.now();Object.keys(st).forEach(async function(k){var s=st[k];if(['menu','sub','loc','ekm','area','dist','name'].indexOf(s.s)<0||s.nudged)return;var h=istHour();if(h>=21||h<8)return;if(now-(s.last||s.ts)<3*3600e3)return;var c=C.Chat.get(k);if(!c)return;s.nudged=1;save();await send(c,NUDGE);log('reminder sent '+k);});}
+function nudgeLoop(){var now=Date.now();Object.keys(st).forEach(async function(k){var s=st[k];if(['menu','sub','loc','ekm','area','dist','name'].indexOf(s.s)<0||s.nudged)return;var h=istHour();if(h>=21||h<8)return;if(now-(s.last||s.ts)<3*3600e3)return;var c=C.Chat.get(k);if(!c)return;s.nudged=1;save();await send(c,tr(s.lang,NUDGE));log('reminder sent '+k);});}
 function onAdd(m){
  try{
   if(!m||!m.isNewMsg||m.t<START)return;
@@ -158,7 +163,7 @@ function onAdd(m){
  }catch(e){console.log('[FixMate bot] error',e);}
 }
 openRelay();setTimeout(loadPartners,5000);setInterval(loadPartners,30*60e3);
-var nl=setInterval(nudgeLoop,10*60e3);
+var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
 box.innerHTML='<b>FixMate bot v2 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
