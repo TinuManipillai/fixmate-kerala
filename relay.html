@@ -1,35 +1,39 @@
 <!DOCTYPE html>
-<html><head>
-<!-- ms-clarity -->
-<script>
-(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zb9w5kulw4");
-</script>
-<!-- ga4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XYRFZE44LK"></script>
-<script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('js',new Date());gtag('config','G-XYRFZE44LK');
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';var ev=null;
-if(h.indexOf('tel:')===0)ev='click_call';else if(h.indexOf('wa.me')>-1||h.indexOf('whatsapp')>-1)ev='click_whatsapp';else if(a.classList.contains('book'))ev='click_book';
-if(ev)gtag('event',ev,{link_url:h,page_path:location.pathname});},true);
-</script><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>FixMate voice relay</title></head>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>FixMate bot relay</title></head>
 <body style="font-family:sans-serif;padding:20px">
-<h3>FixMate voice note relay</h3><p id="s">Waiting for voice notes. Keep this tab open.</p>
+<h3>FixMate bot relay</h3><p id="s">Keep this tab open while the WhatsApp bot runs. It saves bookings to the dashboard and converts voice notes.</p>
+<p id="a" style="color:#b45309"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const FN="https://jwdybqxlqnenjvvtaiww.supabase.co/functions/v1/wa-webhook?task=transcribe&key=";
-let n=0;
+const sb=window.supabase.createClient('https://jwdybqxlqnenjvvtaiww.supabase.co','sb_publishable_SUxPMzkPftNsYKkEGlbQwA_qldP4f6K');
+let nv=0,nd=0;
+sb.auth.getSession().then(({data})=>{document.getElementById('a').textContent=data.session?'Signed in to the dashboard as '+data.session.user.email:'Not signed in: open fixmatekerala.com/dashboard.html once and log in, then restart the bot.';});
+const OK_TABLES=['bookings','partners','technicians'];
+function upd(){document.getElementById('s').textContent='Voice notes converted: '+nv+'. Dashboard actions: '+nd+'. Keep this tab open.';}
 window.addEventListener("message",async e=>{
   if(e.origin!=="https://web.whatsapp.com")return;
-  const d=e.data||{}; if(d.t!=="fm-voice")return;
-  let res;
-  try{
-    const r=await fetch(FN+encodeURIComponent(d.key),{method:"POST",body:new Blob([d.buf],{type:d.mime||"audio/ogg"}),headers:{"Content-Type":d.mime||"audio/ogg"}});
-    res={status:r.status,body:await r.text()};
-  }catch(err){res={status:0,body:String(err)}}
-  n++; document.getElementById("s").textContent="Converted "+n+" voice note(s).";
-  e.source.postMessage({t:"fm-voice-res",id:d.id,res},e.origin);
+  const d=e.data||{};let res;
+  if(d.t==="fm-voice"){
+    try{
+      const key=localStorage.getItem("fm_tr_key")||"";if(!key)throw new Error("voice key not set on this browser");
+      const r=await fetch(FN+encodeURIComponent(key),{method:"POST",body:new Blob([d.buf],{type:d.mime||"audio/ogg"}),headers:{"Content-Type":d.mime||"audio/ogg"}});
+      res={status:r.status,body:await r.text()};
+    }catch(err){res={status:0,body:String(err)}}
+    nv++;upd();e.source.postMessage({t:"fm-voice-res",id:d.id,res},e.origin);return;
+  }
+  if(d.t==="fm-db"){
+    try{
+      if(!OK_TABLES.includes(d.table))throw new Error('table not allowed');
+      let q;
+      if(d.op==='select'){q=sb.from(d.table).select(d.select||'*');if(d.match)for(const k in d.match)q=q.eq(k,d.match[k]);if(d.limit)q=q.limit(d.limit);}
+      else if(d.op==='insert'){q=sb.from(d.table).insert(d.data).select('id,order_no');}
+      else if(d.op==='update'){if(!d.match||!Object.keys(d.match).length)throw new Error('update needs match');q=sb.from(d.table).update(d.data);for(const k in d.match)q=q.eq(k,d.match[k]);}
+      else throw new Error('bad op');
+      const {data,error}=await q;res={data,error:error&&error.message};
+    }catch(err){res={error:String(err.message||err)}}
+    nd++;upd();e.source.postMessage({t:"fm-db-res",id:d.id,res},e.origin);return;
+  }
 });
 if(window.opener)window.opener.postMessage({t:"fm-relay-ready"},"https://web.whatsapp.com");
 </script></body></html>
