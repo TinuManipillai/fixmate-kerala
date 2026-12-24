@@ -89,8 +89,9 @@ async function onIn(m){
   if(m.type!=='chat'&&!isV)return;
   if(isTechChat(chat)||isPartnerPhone(ph))return;
   if((m.type==='chat'&&TECH.test(t))||TECHAD.test(ad)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
-  if(recentOut(chat,1))return;
-  if(m.type==='chat'&&!START_RE.test(t)&&recentOut(chat,7))return;
+  var hiOnly=hiSent[k]&&Date.now()-hiSent[k]<30*60e3;
+  if(!hiOnly&&recentOut(chat,1))return;
+  if(!hiOnly&&m.type==='chat'&&!START_RE.test(t)&&recentOut(chat,7))return;
   st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:m.ctwaContext?String(m.ctwaContext.title||'').slice(0,80):''};s=st[k];save();lab(chat,[LBL.newq,LBL.cust]);
   if(!isV){await send(chat,LANG);log('language asked '+k+(s.ad?' (ad: '+s.ad+')':''));return;}
  }
@@ -195,14 +196,21 @@ function onAdd(m){
    if(m.type==='chat'&&['done','tech'].indexOf(st[k].s)<0){st[k].s='human';save();log('team replied, bot stops for '+k);}
    return;
   }
+  if(m.type==='ciphertext'){waitCipher(m);return;}
   onIn(m);
  }catch(e){console.log('[FixMate bot] error',e);}
 }
+/* message shows 'Waiting for this message. Check your phone': send Hi so it loads, then handle it when it arrives */
+var hiSent={};
+function waitCipher(m){var done=false;function go(){if(done)return;if(m.type&&m.type!=='ciphertext'){done=true;try{m.off&&m.off('change:type',go);}catch(e){}log('message loaded '+m.id.remote._serialized);onIn(m);}}
+ try{m.on('change:type',go);}catch(e){}
+ setTimeout(async function(){if(done||m.type!=='ciphertext')return go();var chat=C.Chat.get(m.id.remote);if(!chat)return;var k=chat.id._serialized;if(hiSent[k]&&Date.now()-hiSent[k]<30*60e3)return;hiSent[k]=Date.now();await send(chat,'Hi');log('Hi sent to load message '+k);},15000);
+ setTimeout(function(){if(!done){done=true;try{m.off&&m.off('change:type',go);}catch(e){}}},30*60e3);}
 openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeout(lp,60000);});})();setInterval(loadPartners,30*60e3);
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v4 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v4.1 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and send the language question to '+(c.formattedTitle||'this customer')+'. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:ad};save();lab(c,[LBL.newq,LBL.cust]);await send(c,LANG);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
