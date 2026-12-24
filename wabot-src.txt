@@ -80,6 +80,21 @@ var T={confirm:function(w,pl){return "From your message we understood:\nWork : "
 function addWork(s,w){s.works=s.works||[];if(w&&(w.svc||w.text))s.works.push({svc:w.svc||null,code:w.code||null,text:w.text||''});s.cur=null;}
 async function askMore(chat,s){if(s.queue&&s.queue.length){var nx=s.queue.shift();save();return startPick(chat,s,nx);}s.s='more';save();await csend(chat,s,T.more);}
 async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return csend(chat,s,T.other);}s.cur={svc:x};s.s='sub';save();if(x===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(String(x)));log('sub-menu '+x+' '+chat.id._serialized);}
+
+/* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
+async function takeSmart(c,k,ad){
+ var t0=Date.now()/1000-7*86400;var ins=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0;}).slice(-15);
+ var txt=ins.filter(function(m){return m.type==='chat';}).map(function(m){return String(m.body||'');}).join(' \n ');
+ var s={s:'loc',lang:(txt&&!MLC.test(txt)&&/[a-z]{3,}/i.test(txt))?'en':'ml',ts:Date.now(),last:Date.now(),ad:ad};st[k]=s;
+ var p=parseText(txt,txt),en=txt,ml=txt;
+ if(!p.svc){var vs=ins.filter(function(m){return m.type==='ptt'||m.type==='audio';}).slice(-2);for(var i=0;i<vs.length;i++){var v=await voiceText(vs[i]);if(v){s.voice=((s.voice?s.voice+' | ':'')+(v.ml||v.en)).slice(0,600);en+=' '+v.en;ml+=' '+v.ml;}}if(s.voice){p=parseText(en,ml);if(!txt)s.lang=MLC.test(ml)?'ml':'en';}}
+ if(p.place){s.place=p.place;if(p.area)s.area=p.area;if(p.np)s.np=1;}
+ var d=distFromText(en+' '+ml);if(d&&!/ernakulam|എറണാകുളം/i.test(en+' '+ml)){s.dist=d;}
+ save();log('took chat '+(c.formattedTitle||k)+': work '+(p.svc?SVC[p.svc][1]:'?')+', place '+(placeOf(s)||'?'));
+ if(p.svc)return understood(c,s,en,ml,(s.voice||txt).slice(0,160));
+ if(hasPlace(s)){s.s='menu';save();return csend(c,s,MENU);}
+ return csend(c,s,STARTQ);
+}
 async function afterLoc(chat,s){if(s.works&&s.works.length)return afterMore(chat,s);s.s='menu';save();await csend(chat,s,MENU);}
 async function askStep(chat,s){var q={loc:STARTQ,ekm:qr('ekm'),area:qr('ekmotherarea'),dist:qr('District'),menu:MENU,other:T.other,more:T.more,name:ASKNAME}[s.s];if(s.s==='sub'&&s.cur&&s.cur.svc)q=qr(String(s.cur.svc));if(s.s==='confirm'&&s.cur)q=T.confirm(s.cur,placeOf(s));if(!q){s.s=hasPlace(s)?'menu':'loc';save();q=hasPlace(s)?MENU:STARTQ;}return csend(chat,s,q);}
 var DISTML=[null,'തിരുവനന്തപുരം','കൊല്ലം','പത്തനംതിട്ട','ആലപ്പുഴ','കോട്ടയം','ഇടുക്കി','തൃശ','പാലക്കാട്','മലപ്പുറം','കോഴിക്കോട്','വയനാട്','കണ്ണൂർ','കാസർ'];
@@ -232,10 +247,10 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v5.3 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5.4 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
-document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and send the location question to '+(c.formattedTitle||'this customer')+'. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now(),ad:ad};save();lab(c,[LBL.newq,LBL.cust]);await csend(c,st[k],STARTQ);log('took chat '+(c.formattedTitle||k));};
+document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
-window.fmBot={on:true,state:st,stop:function(){document.getElementById('fmbotoff').click();},partners:function(){return partners;}};
+window.fmBot={on:true,take:takeSmart,state:st,stop:function(){document.getElementById('fmbotoff').click();},partners:function(){return partners;}};
 log('waiting for new messages');
 })();
