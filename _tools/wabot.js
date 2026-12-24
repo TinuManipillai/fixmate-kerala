@@ -24,7 +24,7 @@ var DCRATE="Home deep cleaning rate: Rs 5.5 per sq ft. Homes up to 650 sq ft are
 var RATEQ=/(rate|price|charge|cost|how much|ethra|ethrayaa|എത്ര|റേറ്റ്|നിരക്ക്|ചാർജ്)/i,DCQ=/(deep|clean|cleaning|ക്ലീൻ|ക്ലീനിംഗ്|വൃത്തിയാക്ക)/i;
 var MLC=/[\u0D00-\u0D7F]/;
 function tr(lang,text){if(!lang||!text)return text;var NUM=/^\s*\d{1,2}[A-Za-z]?\)/,LL=String(text).split('\n'),mlL=LL.some(function(l){return NUM.test(l)&&l.indexOf(' / ')<0&&MLC.test(l);}),enL=LL.some(function(l){return NUM.test(l)&&l.indexOf(' / ')<0&&!MLC.test(l)&&/[A-Za-z]{3,}/.test(l);}),both=mlL&&enL;var out=LL.map(function(l){var m=l.match(/^(\s*\d{1,2}[A-Za-z]?\)\s*)?(.*?)\s+\/\s+(.*)$/);if(m&&(MLC.test(m[3])||MLC.test(m[2]))){var en=MLC.test(m[2])?m[3]:m[2],ml=MLC.test(m[2])?m[2]:m[3];return (m[1]||'')+(lang==='ml'?ml:en);}if(/^\s*$/.test(l))return l;if(NUM.test(l)){if(!both)return l;return (lang==='ml')===MLC.test(l)?l:null;}if(/^https?:/.test(l.trim())||/^FixMate Kerala$/i.test(l.trim()))return l;var hasML=MLC.test(l);return (lang==='ml')===hasML?l:null;}).filter(function(l){return l!==null;}).join('\n').replace(/\n{3,}/g,'\n\n').trim();if(lang==='ml'&&!MLC.test(out))return text;if(lang==='en'&&!/[A-Za-z]{3,}/.test(out.replace(/FixMate Kerala/g,'')))return text;return out;}
-var LBL={newq:'4',details:'5',booking:'6',tech:'12',techon:'13',added:'22',action:'23',cust:'20'};
+var LBL={newq:'4',details:'5',booking:'6',tech:'12',notech:'13',techasg:'14',outside:'18',added:'22',action:'23',cust:'20'};
 function lid(name,def){try{var l=C.Label.getModelsArray().find(function(x){return String(x.name).toLowerCase()===name;});return l?String(l.id):def;}catch(e){return def;}}
 LBL.added=lid('work added','22');LBL.cust=lid('customer','20');LBL.tech=lid('technician','12');LBL.action=lid('action needed','23');
 var START=Date.now()/1000,KEY='fmbot_state',sending={},partners=null,relay=null,pend={};
@@ -189,7 +189,7 @@ async function finish(chat,s){
  try{no=await saveBooking(chat,s);}catch(e){log('booking error '+e);}
  if(no)lab(chat,[LBL.added]);else lab(chat,[LBL.action]);
  await csend(chat,s,(s.notech?NOTECH+(no?'\n\nBooking number : '+no+'\nബുക്കിംഗ് നമ്പർ : '+no:''):doneMsg(no))+(night?NIGHT:'')+'\n\nFixMate Kerala');
- if(s.notech){lab(chat,[LBL.action]);return;}
+ if(s.notech){lab(chat,[LBL.action,LBL.notech].concat(s.dist?[LBL.outside]:[]));return;}
  log('done '+chat.id._serialized+(no?' '+no:''));
  if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTechnician(tp.bid,tp.rec,SVC[tp.svc],s,tp.wn,tp.pl,chat);}catch(e){log('tech error '+e);}}
 }
@@ -205,7 +205,7 @@ async function saveBooking(chat,s){
  var r=await db('insert','bookings',{data:rec});
  if(!r||r.error){log('dashboard save failed: '+(r&&r.error));return null;}
  var bid=r&&r.data&&r.data[0]&&r.data[0].id;s.booking=rec.order_no;save();log('booking saved '+rec.order_no);
- if(!sv||s.dist){lab(chat,[LBL.action]);return rec.order_no;} /* outside Ernakulam or unknown work: team picks the technician */
+ if(!sv||s.dist){lab(chat,[LBL.action].concat(s.dist?[LBL.outside]:[]));return rec.order_no;} /* outside Ernakulam or unknown work: team picks the technician */
  s.techPending={bid:bid,rec:rec,wn:W.map(function(w){var e=workName(w),m=workNameMl(w);return e+(m&&m!==e?' ('+m+')':'');}).join(', '),pl:pl,svc:w0.svc};save();
  return rec.order_no;
 }
@@ -214,13 +214,13 @@ function prio(p,svc){var m=p.svc_priority||{};var v=m[svc];if(v==null||v==='')v=
 async function askTechnician(bid,rec,sv,s,wn,pl,cchat){
  if(!partners)await loadPartners();if(!partners)return;
  var list=partners.filter(function(p){return p.confirmed&&p.active!==false&&(p.services||[]).indexOf(sv[0])>=0&&p.phone&&areaMatch(p,s);}).sort(function(a,b){return prio(a,sv[0])-prio(b,sv[0])||(a.sort_order||0)-(b.sort_order||0);});
- if(!list.length){log('no matching technician for '+sv[0]);if(cchat)lab(cchat,[LBL.action]);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned',notes:'Bot: no confirmed technician found for '+sv[1]+' in '+(pl||'this area')+'.'}});return;}
+ if(!list.length){log('no matching technician for '+sv[0]);if(cchat)lab(cchat,[LBL.action,LBL.notech]);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned',notes:'Bot: no confirmed technician found for '+sv[1]+' in '+(pl||'this area')+'.'}});return;}
  var p=list[0],nm=(p.contact&&!/^\(|ref /i.test(p.contact)?p.contact:p.company)||'';
  var msg=(nm?nm+', ':'')+'FixMate ൽ ഒരു പുതിയ ജോലി ഉണ്ട്:\n\nജോലി : '+wn+'\nസ്ഥലം : '+(pl||'-')+(s.voice?'\n\nകസ്റ്റമർ വോയ്സ് നോട്ടിൽ പറഞ്ഞത് : "'+String(s.voice).slice(0,400)+'"':'')+'\n\nഈ ജോലി എടുക്കാമോ? എപ്പോൾ പോകാൻ പറ്റും, ഏകദേശ റേറ്റ് എത്ര എന്നും അറിയിക്കണം. ഓക്കേ ആണെങ്കിൽ കസ്റ്റമറുടെ വിവരം അയച്ചു തരാം.\n\nFixMate Kerala';
  var c=await chatFor(p.phone);if(!c){log('could not open technician chat');return;}
  await send(c,msg);
  await db('update','bookings',{match:{id:bid},data:{partner_name:p.company,status:'Technician assigned',notes:'Bot: job sent to '+p.company+' (asked if he can take it, time and rate). Customer number not shared yet.'}});
- log('asked '+p.company+' for '+rec.order_no);
+ if(cchat)lab(cchat,[LBL.techasg],[LBL.notech]);log('asked '+p.company+' for '+rec.order_no);
 }
 function wav(s,sr){var n=s.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,s[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true);}return buf;}
 function nudgeLoop(){var now=Date.now();Object.keys(st).forEach(async function(k){var s=st[k];if(['menu','sub','loc','ekm','area','dist','name','confirm','more','other'].indexOf(s.s)<0||s.nudged)return;var h=istHour();if(h>=21||h<8)return;if(now-(s.last||s.ts)<3*3600e3)return;var c=C.Chat.get(k);if(!c)return;s.nudged=1;save();await send(c,tr(s.lang,NUDGE));log('reminder sent '+k);});}
@@ -247,7 +247,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v5.4 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5.5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
