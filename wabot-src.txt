@@ -17,6 +17,8 @@ function doneMsg(no){return no?"Thank you. Your work details are added. Your boo
 var NIGHT="\n\nIt is late now, so our team will reply in the morning.\nഇപ്പോൾ രാത്രി ആയതിനാൽ രാവിലെ മറുപടി നൽകാം.";
 var NUDGE="Hi, this is FixMate Kerala. Your request is not complete yet. Please reply to the last question above, or send hi to start again.\n\nനമസ്കാരം, നിങ്ങളുടെ ആവശ്യം പൂർത്തിയായിട്ടില്ല. മുകളിലെ ചോദ്യത്തിന് മറുപടി അയക്കുക, അല്ലെങ്കിൽ hi അയച്ച് വീണ്ടും തുടങ്ങാം.\n\nFixMate Kerala";
 var FALLBACK={loc:"Please share your location:\n1) Ernakulam district\n2) Other district\nReply with 1 or 2.\n\nനിങ്ങളുടെ സ്ഥലം അറിയിക്കുക:\n1) എറണാകുളം ജില്ല\n2) മറ്റ് ജില്ല\n1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകുക.",jointechnician:"https://fixmatekerala.com/join\nഈ ലിങ്കിൽ രജിസ്റ്റർ ചെയ്താൽ മാത്രമേ ഞങ്ങൾക്ക് നിങ്ങൾക്ക് വർക്ക് തരാൻ പറ്റുകയുള്ളൂ. ദയവായി രജിസ്റ്റർ ചെയ്യുക."};
+var STARTQ="Welcome to FixMate Kerala! 🙏\nWhich district is the work in?\n1) Ernakulam\n2) Other district\n\nFixMate Kerala യിലേക്ക് സ്വാഗതം! 🙏\nജോലി ചെയ്യേണ്ട സ്ഥലം ഏത് ജില്ലയിലാണ്?\n1) എറണാകുളം\n2) മറ്റ് ജില്ല";
+var NOTECH="Sorry, right now we do not have a technician for this work in your area. We have saved your request, and we will update you as soon as we get a technician.\n\nക്ഷമിക്കണം, ഇപ്പോൾ നിങ്ങളുടെ സ്ഥലത്ത് ഈ ജോലിക്ക് ടെക്നീഷ്യൻ ഇല്ല. നിങ്ങളുടെ ആവശ്യം ഞങ്ങൾ സേവ് ചെയ്തിട്ടുണ്ട്. ടെക്നീഷ്യനെ കിട്ടിയാൽ ഉടൻ അറിയിക്കാം.";
 var LANG="Please choose your language.\nഭാഷ തിരഞ്ഞെടുക്കുക.\n\n1) English\n2) മലയാളം\n\nReply with 1 or 2 / 1 അല്ലെങ്കിൽ 2 അയക്കുക.";
 var DCRATE="Home deep cleaning rate: Rs 5.5 per sq ft. Homes up to 650 sq ft are a fixed Rs 3,500 (minimum). Full house including kitchen and bathrooms. The final price is confirmed after checking the house size.\n\nവീട് ഡീപ് ക്ലീനിംഗ് നിരക്ക്: ഒരു സ്ക്വയർ ഫീറ്റിന് 5.5 രൂപ. 650 സ്ക്വയർ ഫീറ്റ് വരെയുള്ള വീടിന് 3,500 രൂപ (മിനിമം). അടുക്കളയും ബാത്ത്റൂമും ഉൾപ്പെടെ മുഴുവൻ വീട്. വീടിന്റെ വലിപ്പം നോക്കിയ ശേഷം അന്തിമ വില ഉറപ്പിക്കും.";
 var RATEQ=/(rate|price|charge|cost|how much|ethra|ethrayaa|എത്ര|റേറ്റ്|നിരക്ക്|ചാർജ്)/i,DCQ=/(deep|clean|cleaning|ക്ലീൻ|ക്ലീനിംഗ്|വൃത്തിയാക്ക)/i;
@@ -33,8 +35,8 @@ function lab(chat,add,rem){try{var a=[];(add||[]).forEach(function(i){a.push({id
 function log(t){console.log('[FixMate bot] '+t);var b=document.getElementById('fmbotlog');if(b)b.textContent=new Date().toLocaleTimeString()+' '+t;}
 function phoneOf(chat){return String((chat.contact&&chat.contact.phoneNumber&&chat.contact.phoneNumber.user)||(chat.id.server==='c.us'?chat.id.user:'')||'').replace(/\D/g,'');}
 function send(chat,text){var k=chat.id._serialized;sending[k]=(sending[k]||0)+1;return new Promise(function(r){setTimeout(function(){S.sendTextMsgToChat(chat,text).then(r,r);},2000+Math.random()*2000);});}
-var NAV='\n\nSend 0 for main menu / 0 അയച്ചാൽ പ്രധാന മെനു\nSend 00 to change language / 00 അയച്ചാൽ ഭാഷ മാറ്റാം';
-function csend(chat,s,text){var nav=s&&s.s!=='done'&&s.s!=='lang'&&text!==DCRATE&&!(typeof T!=='undefined'&&text===T.notund);return send(chat,tr(s&&s.lang,text+(nav?NAV:'')));}
+function navTxt(lang){return lang==='en'?'\n\nSend 0 for main menu\nമലയാളത്തിന് 00 അയക്കുക':'\n\n0 അയച്ചാൽ പ്രധാന മെനു\nFor English, send 00';}
+function csend(chat,s,text){var nav=s&&s.s!=='done'&&s.s!=='lang'&&text!==DCRATE&&text!==NOTECH&&!(typeof T!=='undefined'&&text===T.notund);return send(chat,tr((s&&s.lang)||'ml',text)+(nav?navTxt(s.lang):''));}
 async function chatFor(ph){ph=String(ph).replace(/\D/g,'');if(ph.length===10)ph='91'+ph;var c=C.Chat.getModelsArray().find(function(x){return phoneOf(x)===ph;});if(c)return c;try{return await C.Chat.find(W.createWid(ph+'@c.us'));}catch(e){return null;}}
 function istHour(){return new Date(Date.now()+5.5*3600e3).getUTCHours();}
 /* relay tab on fixmatekerala.com saves to the dashboard and converts voice notes */
@@ -77,7 +79,12 @@ var T={confirm:function(w,pl){return "From your message we understood:\nWork : "
 function addWork(s,w){s.works=s.works||[];if(w&&(w.svc||w.text))s.works.push({svc:w.svc||null,code:w.code||null,text:w.text||''});s.cur=null;}
 async function askMore(chat,s){if(s.queue&&s.queue.length){var nx=s.queue.shift();save();return startPick(chat,s,nx);}s.s='more';save();await csend(chat,s,T.more);}
 async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return csend(chat,s,T.other);}s.cur={svc:x};s.s='sub';save();if(x===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(String(x)));log('sub-menu '+x+' '+chat.id._serialized);}
-async function afterMore(chat,s){if(hasPlace(s)){s.s='name';save();await csend(chat,s,ASKNAME);}else{s.s='loc';save();await csend(chat,s,qr('loc'));}}
+async function afterLoc(chat,s){if(s.works&&s.works.length)return afterMore(chat,s);s.s='menu';save();await csend(chat,s,MENU);}
+async function askStep(chat,s){var q={loc:STARTQ,ekm:qr('ekm'),area:qr('ekmotherarea'),dist:qr('District'),menu:MENU,other:T.other,more:T.more,name:ASKNAME}[s.s];if(s.s==='sub'&&s.cur&&s.cur.svc)q=qr(String(s.cur.svc));if(s.s==='confirm'&&s.cur)q=T.confirm(s.cur,placeOf(s));if(!q){s.s=hasPlace(s)?'menu':'loc';save();q=hasPlace(s)?MENU:STARTQ;}return csend(chat,s,q);}
+var EKMRE=/ernakulam|kochi|cochin|paravur|aluva|kalamassery|kakkanad|edappally|vyttila|tripunithura|angamaly|perumbavoor|muvattupuzha|kothamangalam|piravom|vypin|cherai|varapuzha|eloor|kalady|palarivattom|kaloor|fort kochi|all areas/i;
+function pDist(p,d){var x=[p.service_area,p.location,p.latest].join(' ');if(/all of kerala|anywhere in kerala/i.test(x))return true;if(d==='Ernakulam')return EKMRE.test(x)||!DISTS.slice(1,14).some(function(o){return new RegExp(o,'i').test(x);});return new RegExp(d,'i').test(x);}
+function techOk(s){if(!partners)return true;var keys=(s.works||[]).map(function(w){return SVC[w.svc]&&SVC[w.svc][0];}).filter(Boolean);if(!keys.length)return true;var d=s.dist?DISTS[s.dist]:'Ernakulam';return keys.some(function(key){return partners.some(function(p){return p.confirmed&&p.active!==false&&(p.services||[]).indexOf(key)>=0&&pDist(p,d);});});}
+async function afterMore(chat,s){if(!techOk(s)){s.notech=1;save();log('no technician in area '+chat.id._serialized);}if(hasPlace(s)){s.s='name';save();await csend(chat,s,ASKNAME);}else{s.s='loc';save();await csend(chat,s,qr('loc'));}}
 async function understood(chat,s,en,ml,raw){var p=parseText(en,ml);if(!p.svc){s.s='menu';save();await csend(chat,s,T.notund);await csend(chat,s,MENU);return;}
  s.cur={svc:p.svc,code:p.code||null,text:String(raw||en||ml||'').slice(0,160)};if(p.place&&!hasPlace(s)){s.place=p.place;if(p.area)s.area=p.area;if(p.np)s.np=1;}
  s.s='confirm';save();if(p.svc===3)await csend(chat,s,DCRATE);await csend(chat,s,T.confirm(s.cur,placeOf(s)));log('understood '+workName(s.cur)+' '+chat.id._serialized);}
@@ -85,7 +92,7 @@ async function onIn(m){
  var chat=C.Chat.get(m.id.remote);if(!chat||chat.isGroup||chat.id.server==='broadcast'||chat.id.server==='newsletter')return;
  var k=chat.id._serialized,s=st[k],t=String(m.type==='chat'?(m.body||''):'').trim(),ph=phoneOf(chat),isV=(m.type==='ptt'||m.type==='audio');
  if(m.type==='chat'&&partners)checkRulesOk(ph,t);
- if(m.type==='chat'&&RATEQ.test(t)&&DCQ.test(t)&&!isTechChat(chat)&&!isPartnerPhone(ph)&&(!s||['human','tech'].indexOf(s.s)<0)){await send(chat,tr(s&&s.lang,DCRATE));log('deep clean rate sent '+k);if(!s){st[k]={s:'lang',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await send(chat,LANG);}return;}
+ if(m.type==='chat'&&RATEQ.test(t)&&DCQ.test(t)&&!isTechChat(chat)&&!isPartnerPhone(ph)&&(!s||['human','tech'].indexOf(s.s)<0)){await send(chat,tr(s&&s.lang,DCRATE));log('deep clean rate sent '+k);if(!s){st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await csend(chat,st[k],STARTQ);}return;}
  var ad=m.ctwaContext?String((m.ctwaContext.title||'')+' '+(m.ctwaContext.description||'')):'';
  if(!s){
   if(m.type!=='chat'&&!isV)return;
@@ -94,8 +101,9 @@ async function onIn(m){
   var hiOnly=hiSent[k]&&Date.now()-hiSent[k]<30*60e3;
   if(!hiOnly&&recentOut(chat,1))return;
   if(!hiOnly&&m.type==='chat'&&!START_RE.test(t)&&recentOut(chat,7))return;
-  st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:m.ctwaContext?String(m.ctwaContext.title||'').slice(0,80):''};s=st[k];save();lab(chat,[LBL.newq,LBL.cust]);
-  if(!isV){await send(chat,LANG);log('language asked '+k+(s.ad?' (ad: '+s.ad+')':''));return;}
+  st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now(),ad:m.ctwaContext?String(m.ctwaContext.title||'').slice(0,80):''};s=st[k];save();lab(chat,[LBL.newq,LBL.cust]);
+  if(!isV){await csend(chat,s,STARTQ);log('location asked '+k+(s.ad?' (ad: '+s.ad+')':''));return;}
+  s.s='menu';
  }
  if(s.s==='done'){if(!s.after){s.after=1;save();}lab(chat,[LBL.action]);return;} /* customer wrote again after booking: team to reply */
  if(['human','tech'].indexOf(s.s)>=0)return;
@@ -105,15 +113,16 @@ async function onIn(m){
   var v=await voiceText(m);if(!v){lab(chat,[LBL.action]);log('voice note not converted '+k);return;}
   s.voice=((s.voice?s.voice+' | ':'')+(v.ml||v.en)).slice(0,600);
   if(s.s==='lang'){s.lang=MLC.test(v.ml)?'ml':'en';}
+  if(!s.lang)s.lang=MLC.test(v.ml)?'ml':'en';
   if(['lang','menu','sub','confirm','more'].indexOf(s.s)>=0)return understood(chat,s,v.en,v.ml,v.ml||v.en);
   if(s.s==='other'){addWork(s,{text:(v.ml||v.en).slice(0,160)});return askMore(chat,s);}
-  if(['loc','ekm','area','dist'].indexOf(s.s)>=0){var pp=parseText(v.en,v.ml);s.place=pp.place||(v.en||v.ml).slice(0,60);if(pp.area)s.area=pp.area;s.s='name';save();return csend(chat,s,ASKNAME);}
+  if(['loc','ekm','area','dist'].indexOf(s.s)>=0){var pp=parseText(v.en,v.ml);if(pp.svc&&!(s.works&&s.works.length)){if(pp.place){s.place=pp.place;if(pp.area)s.area=pp.area;}return understood(chat,s,v.en,v.ml,v.ml||v.en);}s.place=pp.place||(v.en||v.ml).slice(0,60);if(pp.area)s.area=pp.area;return afterLoc(chat,s);}
   if(s.s==='name'){s.info=(v.ml||v.en).slice(0,200);return finish(chat,s);}
   return;
  }
  if(m.type!=='chat')return;
- if(s.s!=='lang'&&/^0{2}$/.test(t)){s.s='lang';s.cur=null;s.queue=[];save();await send(chat,LANG);log('language change '+k);return;}
- if(s.s!=='lang'&&/^0$/.test(t)){s.cur=null;s.queue=[];s.s='menu';save();await csend(chat,s,MENU);log('main menu '+k);return;}
+ if(/^0{2}$/.test(t)){s.lang=s.lang==='en'?'ml':'en';if(s.s==='lang')s.s='menu';save();log('language now '+s.lang+' '+k);return askStep(chat,s);}
+ if(/^0$/.test(t)){s.cur=null;s.queue=[];if(!hasPlace(s)){s.s='loc';save();await csend(chat,s,STARTQ);}else{s.s='menu';save();await csend(chat,s,MENU);}log('main menu '+k);return;}
  var n=t.replace(/^0+(\d)/,'$1');
  if(s.s==='lang'){s.lang=(n==='2'||MLC.test(t)||/mal|മലയാ/i.test(t))?'ml':'en';s.s='menu';save();await csend(chat,s,MENU);log('menu sent '+s.lang+' '+k);return;}
  if(s.s==='menu'){
@@ -135,21 +144,22 @@ async function onIn(m){
  if(s.s==='loc'){
   if(n==='1'){s.s='ekm';save();await csend(chat,s,qr('ekm'));return;}
   if(n==='2'){s.s='dist';save();await csend(chat,s,qr('District'));return;}
-  s.place=t.slice(0,60);s.s='name';save();await csend(chat,s,ASKNAME);return;
+  var pl0=parseText(t,t);if(pl0.svc&&!(s.works&&s.works.length)){if(pl0.place){s.place=pl0.place;if(pl0.area)s.area=pl0.area;}return understood(chat,s,t,t,t);}
+  s.place=t.slice(0,60);return afterLoc(chat,s);
  }
  if(s.s==='ekm'){
   if(n==='2'){s.s='area';save();await csend(chat,s,qr('ekmotherarea'));return;}
   if(n==='1')s.np=1;else s.place=t.slice(0,60);
-  s.s='name';save();await csend(chat,s,ASKNAME);return;
+  return afterLoc(chat,s);
  }
  if(s.s==='area'){
   if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=15)s.area=+n;else if(n!=='16')s.place=t.slice(0,60);
   if(n==='16'&&!s.asked){s.asked=1;save();await csend(chat,s,"Please type your place name.\nസ്ഥലത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക.");return;}
-  s.s='name';save();await csend(chat,s,ASKNAME);return;
+  return afterLoc(chat,s);
  }
  if(s.s==='dist'){
   if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=14)s.dist=+n;else s.place=t.slice(0,60);
-  s.s='name';save();await csend(chat,s,ASKNAME);return;
+  return afterLoc(chat,s);
  }
  if(s.s==='name'){s.info=t.slice(0,200);return finish(chat,s);}
 }
@@ -158,7 +168,8 @@ async function finish(chat,s){
  var h=istHour(),night=(h>=21||h<7),no=null;
  try{no=await saveBooking(chat,s);}catch(e){log('booking error '+e);}
  if(no)lab(chat,[LBL.added]);else lab(chat,[LBL.action]);
- await csend(chat,s,doneMsg(no)+(night?NIGHT:'')+'\n\nFixMate Kerala');
+ await csend(chat,s,(s.notech?NOTECH+(no?'\n\nBooking number : '+no+'\nബുക്കിംഗ് നമ്പർ : '+no:''):doneMsg(no))+(night?NIGHT:'')+'\n\nFixMate Kerala');
+ if(s.notech){lab(chat,[LBL.action]);return;}
  log('done '+chat.id._serialized+(no?' '+no:''));
  if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTechnician(tp.bid,tp.rec,SVC[tp.svc],s,tp.wn,tp.pl,chat);}catch(e){log('tech error '+e);}}
 }
@@ -170,7 +181,7 @@ async function saveBooking(chat,s){
  var wl=W.map(function(w,i){var s2=SVC[w.svc];return (i+1)+') '+(s2?s2[1]:'Other')+(w.code?' '+w.code:'')+': '+workName(w)+(w.text&&w.text!==workName(w)?' ('+w.text+')':'');}).join('; ');
  var det='Source: WhatsApp bot'+(s.ad?', ad: '+s.ad:'')+'. Works: '+wl+'. Place: '+(pl||'not given')+(s.dist?' district':'')+'. Customer said: '+(s.info||'-')+(s.voice?'. Voice note: '+s.voice:'')+(s.photo?'. Photo sent.':'.');
  var items=W.filter(function(w){return SVC[w.svc];}).map(function(w){var s2=SVC[w.svc];return {name:s2[1]+(w.code?' - '+workName(w):''),catId:s2[0],price:0};});
- var rec={order_no:'WA-'+ymd+'-B'+String(Math.floor(Math.random()*900)+100),name:title,phone:ph,area:pl,pincode:'',address:pl,preferred_date:'',preferred_time:'',details:det,items:items,total:0,status:'Work and location got'};
+ var rec={order_no:'WA-'+ymd+'-B'+String(Math.floor(Math.random()*900)+100),name:title,phone:ph,area:pl,pincode:'',address:pl,preferred_date:'',preferred_time:'',details:det,items:items,total:0,district:s.dist?DISTS[s.dist]:'Ernakulam',status:s.notech?'Technician not assigned':'Work and location got',notes:s.notech?'Bot: no confirmed technician in this district for this work. Customer told we will update.':''};
  var r=await db('insert','bookings',{data:rec});
  if(!r||r.error){log('dashboard save failed: '+(r&&r.error));return null;}
  var bid=r&&r.data&&r.data[0]&&r.data[0].id;s.booking=rec.order_no;save();log('booking saved '+rec.order_no);
@@ -185,7 +196,7 @@ async function askTechnician(bid,rec,sv,s,wn,pl,cchat){
  var list=partners.filter(function(p){return p.confirmed&&p.active!==false&&(p.services||[]).indexOf(sv[0])>=0&&p.phone&&areaMatch(p,s);}).sort(function(a,b){return prio(a,sv[0])-prio(b,sv[0])||(a.sort_order||0)-(b.sort_order||0);});
  if(!list.length){log('no matching technician for '+sv[0]);if(cchat)lab(cchat,[LBL.action]);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned',notes:'Bot: no confirmed technician found for '+sv[1]+' in '+(pl||'this area')+'.'}});return;}
  var p=list[0],nm=(p.contact&&!/^\(|ref /i.test(p.contact)?p.contact:p.company)||'';
- var msg=(nm?nm+', ':'')+'FixMate ൽ ഒരു പുതിയ ജോലി ഉണ്ട്:\n\nജോലി : '+wn+'\nസ്ഥലം : '+(pl||'-')+'\n\nഈ ജോലി എടുക്കാമോ? എപ്പോൾ പോകാൻ പറ്റും, ഏകദേശ റേറ്റ് എത്ര എന്നും അറിയിക്കണം. ഓക്കേ ആണെങ്കിൽ കസ്റ്റമറുടെ വിവരം അയച്ചു തരാം.\n\nFixMate Kerala';
+ var msg=(nm?nm+', ':'')+'FixMate ൽ ഒരു പുതിയ ജോലി ഉണ്ട്:\n\nജോലി : '+wn+'\nസ്ഥലം : '+(pl||'-')+(s.voice?'\n\nകസ്റ്റമർ വോയ്സ് നോട്ടിൽ പറഞ്ഞത് : "'+String(s.voice).slice(0,400)+'"':'')+'\n\nഈ ജോലി എടുക്കാമോ? എപ്പോൾ പോകാൻ പറ്റും, ഏകദേശ റേറ്റ് എത്ര എന്നും അറിയിക്കണം. ഓക്കേ ആണെങ്കിൽ കസ്റ്റമറുടെ വിവരം അയച്ചു തരാം.\n\nFixMate Kerala';
  var c=await chatFor(p.phone);if(!c){log('could not open technician chat');return;}
  await send(c,msg);
  await db('update','bookings',{match:{id:bid},data:{partner_name:p.company,status:'Technician assigned',notes:'Bot: job sent to '+p.company+' (asked if he can take it, time and rate). Customer number not shared yet.'}});
@@ -216,7 +227,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v4.2 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and send the language question to '+(c.formattedTitle||'this customer')+'. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:ad};save();lab(c,[LBL.newq,LBL.cust]);await send(c,LANG);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
