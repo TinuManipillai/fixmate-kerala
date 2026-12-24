@@ -33,7 +33,8 @@ function lab(chat,add,rem){try{var a=[];(add||[]).forEach(function(i){a.push({id
 function log(t){console.log('[FixMate bot] '+t);var b=document.getElementById('fmbotlog');if(b)b.textContent=new Date().toLocaleTimeString()+' '+t;}
 function phoneOf(chat){return String((chat.contact&&chat.contact.phoneNumber&&chat.contact.phoneNumber.user)||(chat.id.server==='c.us'?chat.id.user:'')||'').replace(/\D/g,'');}
 function send(chat,text){var k=chat.id._serialized;sending[k]=(sending[k]||0)+1;return new Promise(function(r){setTimeout(function(){S.sendTextMsgToChat(chat,text).then(r,r);},2000+Math.random()*2000);});}
-function csend(chat,s,text){return send(chat,tr(s&&s.lang,text));}
+var NAV='\n\nSend 0 for main menu / 0 അയച്ചാൽ പ്രധാന മെനു\nSend 00 to change language / 00 അയച്ചാൽ ഭാഷ മാറ്റാം';
+function csend(chat,s,text){var nav=s&&s.s!=='done'&&s.s!=='lang'&&text!==DCRATE&&!(typeof T!=='undefined'&&text===T.notund);return send(chat,tr(s&&s.lang,text+(nav?NAV:'')));}
 async function chatFor(ph){ph=String(ph).replace(/\D/g,'');if(ph.length===10)ph='91'+ph;var c=C.Chat.getModelsArray().find(function(x){return phoneOf(x)===ph;});if(c)return c;try{return await C.Chat.find(W.createWid(ph+'@c.us'));}catch(e){return null;}}
 function istHour(){return new Date(Date.now()+5.5*3600e3).getUTCHours();}
 /* relay tab on fixmatekerala.com saves to the dashboard and converts voice notes */
@@ -74,7 +75,8 @@ var T={confirm:function(w,pl){return "From your message we understood:\nWork : "
  other:"Please type the work you need in short, or send a voice note.\n\nഏത് ജോലിയാണ് വേണ്ടത് എന്ന് ചുരുക്കി എഴുതുക, അല്ലെങ്കിൽ വോയ്സ് നോട്ട് അയക്കുക.",
  notund:"Sorry, we could not understand that. Please choose from the menu below.\n\nക്ഷമിക്കണം, മനസ്സിലായില്ല. താഴെയുള്ള മെനുവിൽ നിന്ന് തിരഞ്ഞെടുക്കുക."};
 function addWork(s,w){s.works=s.works||[];if(w&&(w.svc||w.text))s.works.push({svc:w.svc||null,code:w.code||null,text:w.text||''});s.cur=null;}
-async function askMore(chat,s){s.s='more';save();await csend(chat,s,T.more);}
+async function askMore(chat,s){if(s.queue&&s.queue.length){var nx=s.queue.shift();save();return startPick(chat,s,nx);}s.s='more';save();await csend(chat,s,T.more);}
+async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return csend(chat,s,T.other);}s.cur={svc:x};s.s='sub';save();if(x===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(String(x)));log('sub-menu '+x+' '+chat.id._serialized);}
 async function afterMore(chat,s){if(hasPlace(s)){s.s='name';save();await csend(chat,s,ASKNAME);}else{s.s='loc';save();await csend(chat,s,qr('loc'));}}
 async function understood(chat,s,en,ml,raw){var p=parseText(en,ml);if(!p.svc){s.s='menu';save();await csend(chat,s,T.notund);await csend(chat,s,MENU);return;}
  s.cur={svc:p.svc,code:p.code||null,text:String(raw||en||ml||'').slice(0,160)};if(p.place&&!hasPlace(s)){s.place=p.place;if(p.area)s.area=p.area;if(p.np)s.np=1;}
@@ -110,9 +112,13 @@ async function onIn(m){
   return;
  }
  if(m.type!=='chat')return;
+ if(s.s!=='lang'&&/^0{2}$/.test(t)){s.s='lang';s.cur=null;s.queue=[];save();await send(chat,LANG);log('language change '+k);return;}
+ if(s.s!=='lang'&&/^0$/.test(t)){s.cur=null;s.queue=[];s.s='menu';save();await csend(chat,s,MENU);log('main menu '+k);return;}
  var n=t.replace(/^0+(\d)/,'$1');
  if(s.s==='lang'){s.lang=(n==='2'||MLC.test(t)||/mal|മലയാ/i.test(t))?'ml':'en';s.s='menu';save();await csend(chat,s,MENU);log('menu sent '+s.lang+' '+k);return;}
  if(s.s==='menu'){
+  var picks=(t.match(/\d{1,2}/g)||[]).map(Number).filter(function(x,i,a){return x>=1&&x<=23&&a.indexOf(x)===i;});
+  if(picks.length>1&&/^[\d\s,.&/+-]+$/.test(t)){s.queue=picks.slice(1);save();return startPick(chat,s,picks[0]);}
   if(n==='23'){s.cur={};s.s='other';save();await csend(chat,s,T.other);return;}
   if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=22&&qr(n)){s.cur={svc:+n};s.s='sub';save();if(+n===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(n));log('sub-menu '+n+' '+k);return;}
   return understood(chat,s,t,t,t);
@@ -210,7 +216,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v4.1 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v4.2 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and send the language question to '+(c.formattedTitle||'this customer')+'. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:ad};save();lab(c,[LBL.newq,LBL.cust]);await send(c,LANG);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
