@@ -761,4 +761,21 @@ ARTICLES_DAILY = [
 <p>Bathroom walls often have hidden water pipes and electric wires inside. Drilling without checking can puncture a pipe or hit a live wire, so switch off the power to that area and drill carefully, or ask a technician. Any new switch, socket or light in a wet area should be done by a qualified electrician. Never touch switches or plugs with wet hands.</p>
 <p>FixMate Kerala offers handyman work, grab bar fitting and bathroom tile work in North Paravur and nearby places.</p>
 """, "2026-12-23"),
+    ("solar-panel-cleaning-dry-season-kerala", "Solar Panels Giving Less Power in the Dry Season? Cleaning and Simple Checks for Kerala Homes",
+     "Dust, leaves and bird droppings on rooftop solar panels can lower power output in the dry months. How to clean solar panels safely and simple checks for Kerala homes.",
+     "solar-panel-installation", "/images/fixmate-kerala-og-v2.jpg", """
+<p>More and more Kerala homes now have rooftop solar panels. During the monsoon, rain washes the panels often. From December onwards the weather turns dry, and dust from roads, dry leaves, pollen, soot and bird droppings slowly settle on the glass. A dirty panel lets less sunlight through, so the system gives less power even on bright sunny days. A little regular care helps the system work as it should.</p>
+<div class="tip"><b>Quick tip:</b> note the daily units shown on your inverter or solar app for a few clear days, then again a few days after cleaning. If the reading improves, you know roughly how often your panels need a wash.</div>
+<h2>1. Signs your panels need attention</h2>
+<ul><li>Daily units are lower than usual on clear sunny days</li><li>A visible layer of dust or grey film on the glass</li><li>Bird droppings, dry leaves or coconut fronds lying on the panels</li><li>Shade from a tree branch that has grown since the panels were fitted</li></ul>
+<h2>2. How to clean the panels the right way</h2>
+<ul><li>Clean early in the morning or in the evening, when the glass is cool</li><li>Use plain water and a soft sponge or a soft brush with a long handle</li><li>Soak bird droppings with water first and wipe gently instead of scraping</li><li>Do not use detergent powder, acid cleaners or rough scrubbers, as they can scratch the glass or leave a film</li><li>Do not use a high pressure washer, as it can damage the panel seals</li><li>Never pour cold water on panels that are hot from the midday sun</li></ul>
+<h2>3. Simple checks around the system</h2>
+<ul><li>Look at the inverter display for any error or warning light and note it down</li><li>Check that cables on the roof are clipped in place and not hanging loose or chewed by rats</li><li>Trim branches that cast shade on the panels during the day</li><li>Clear leaves and dirt from the terrace drains near the panel stand</li><li>Look for rust on the mounting frame and bolts</li></ul>
+<h2>4. When to call a technician</h2>
+<ul><li>Power stays low even after cleaning</li><li>The inverter shows an error, keeps switching off or makes unusual noise</li><li>A panel has cracked glass, burn marks or bubbles</li><li>Cables or connectors look damaged or melted</li></ul>
+<h2>Safety note</h2>
+<p>Solar panels produce electricity whenever light falls on them, and the DC wiring can give a dangerous shock. Do not open the inverter, junction boxes or connectors yourself. Never stand or walk on the panels. Work on a sloping or slippery roof is risky, so if your panels are not easy to reach from a flat terrace with a safe parapet, let a trained person do the cleaning. Avoid the roof during rain or strong wind.</p>
+<p>FixMate Kerala offers solar panel cleaning, service and installation in North Paravur and nearby places.</p>
+""", "2026-12-24"),
 ]
