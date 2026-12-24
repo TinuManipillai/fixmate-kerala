@@ -81,6 +81,8 @@ async function askMore(chat,s){if(s.queue&&s.queue.length){var nx=s.queue.shift(
 async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return csend(chat,s,T.other);}s.cur={svc:x};s.s='sub';save();if(x===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(String(x)));log('sub-menu '+x+' '+chat.id._serialized);}
 async function afterLoc(chat,s){if(s.works&&s.works.length)return afterMore(chat,s);s.s='menu';save();await csend(chat,s,MENU);}
 async function askStep(chat,s){var q={loc:STARTQ,ekm:qr('ekm'),area:qr('ekmotherarea'),dist:qr('District'),menu:MENU,other:T.other,more:T.more,name:ASKNAME}[s.s];if(s.s==='sub'&&s.cur&&s.cur.svc)q=qr(String(s.cur.svc));if(s.s==='confirm'&&s.cur)q=T.confirm(s.cur,placeOf(s));if(!q){s.s=hasPlace(s)?'menu':'loc';save();q=hasPlace(s)?MENU:STARTQ;}return csend(chat,s,q);}
+var DISTML=[null,'തിരുവനന്തപുരം','കൊല്ലം','പത്തനംതിട്ട','ആലപ്പുഴ','കോട്ടയം','ഇടുക്കി','തൃശ','പാലക്കാട്','മലപ്പുറം','കോഴിക്കോട്','വയനാട്','കണ്ണൂർ','കാസർ'];
+function distFromText(t){for(var i=1;i<=13;i++){if(new RegExp(DISTS[i],'i').test(t)||t.indexOf(DISTML[i])>=0)return i;}if(/trichur|kodungallur|chalakudy|irinjalakuda|guruvayur/i.test(t))return 7;if(/calicut/i.test(t))return 10;if(/alleppey|cherthala/i.test(t))return 4;if(/trivandrum/i.test(t))return 1;return 0;}
 var EKMRE=/ernakulam|kochi|cochin|paravur|aluva|kalamassery|kakkanad|edappally|vyttila|tripunithura|angamaly|perumbavoor|muvattupuzha|kothamangalam|piravom|vypin|cherai|varapuzha|eloor|kalady|palarivattom|kaloor|fort kochi|all areas/i;
 function pDist(p,d){var x=[p.service_area,p.location,p.latest].join(' ');if(/all of kerala|anywhere in kerala/i.test(x))return true;if(d==='Ernakulam')return EKMRE.test(x)||!DISTS.slice(1,14).some(function(o){return new RegExp(o,'i').test(x);});return new RegExp(d,'i').test(x);}
 function techOk(s){if(!partners)return true;var keys=(s.works||[]).map(function(w){return SVC[w.svc]&&SVC[w.svc][0];}).filter(Boolean);if(!keys.length)return true;var d=s.dist?DISTS[s.dist]:'Ernakulam';return keys.some(function(key){return partners.some(function(p){return p.confirmed&&p.active!==false&&(p.services||[]).indexOf(key)>=0&&pDist(p,d);});});}
@@ -124,6 +126,7 @@ async function onIn(m){
  if(/^0{2}$/.test(t)){s.lang=s.lang==='en'?'ml':'en';if(s.s==='lang')s.s='menu';save();log('language now '+s.lang+' '+k);return askStep(chat,s);}
  if(/^0$/.test(t)){s.cur=null;s.queue=[];if(!hasPlace(s)){s.s='loc';save();await csend(chat,s,STARTQ);}else{s.s='menu';save();await csend(chat,s,MENU);}log('main menu '+k);return;}
  var n=t.replace(/^0+(\d)/,'$1');
+ if(/^\d{1,2}\s*[).]\s*\S/.test(t))n=String(+t.match(/^\d{1,2}/)[0]);
  if(s.s==='lang'){s.lang=(n==='2'||MLC.test(t)||/mal|മലയാ/i.test(t))?'ml':'en';s.s='menu';save();await csend(chat,s,MENU);log('menu sent '+s.lang+' '+k);return;}
  if(s.s==='menu'){
   var picks=(t.match(/\d{1,2}/g)||[]).map(Number).filter(function(x,i,a){return x>=1&&x<=23&&a.indexOf(x)===i;});
@@ -142,6 +145,7 @@ async function onIn(m){
  if(s.s==='confirm'){if(n==='1'||/^(yes|ok|sari|shari|ശരി|അതെ)/i.test(t)){addWork(s,s.cur);return askMore(chat,s);}s.cur=null;s.s='menu';save();await csend(chat,s,MENU);return;}
  if(s.s==='more'){if(n==='2'||/^(yes|venam|വേണം)/i.test(t)){s.s='menu';save();await csend(chat,s,MENU);return;}return afterMore(chat,s);}
  if(s.s==='loc'){
+  var dt=distFromText(t);if(dt&&!/ernakulam|എറണാകുളം/i.test(t)){s.dist=dt;var pd=parseText(t,t);if(pd.svc&&!(s.works&&s.works.length))return understood(chat,s,t,t,t);return afterLoc(chat,s);}
   if(n==='1'){s.s='ekm';save();await csend(chat,s,qr('ekm'));return;}
   if(n==='2'){s.s='dist';save();await csend(chat,s,qr('District'));return;}
   var pl0=parseText(t,t);if(pl0.svc&&!(s.works&&s.works.length)){if(pl0.place){s.place=pl0.place;if(pl0.area)s.area=pl0.area;}return understood(chat,s,t,t,t);}
@@ -158,7 +162,7 @@ async function onIn(m){
   return afterLoc(chat,s);
  }
  if(s.s==='dist'){
-  if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=14)s.dist=+n;else s.place=t.slice(0,60);
+  if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=14)s.dist=+n;else if(distFromText(t))s.dist=distFromText(t);else s.place=t.slice(0,60);
   return afterLoc(chat,s);
  }
  if(s.s==='name'){s.info=t.slice(0,200);return finish(chat,s);}
@@ -227,7 +231,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5.1 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the language question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and send the language question to '+(c.formattedTitle||'this customer')+'. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}st[k]={s:'lang',ts:Date.now(),last:Date.now(),ad:ad};save();lab(c,[LBL.newq,LBL.cust]);await send(c,LANG);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
