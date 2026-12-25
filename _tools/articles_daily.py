@@ -778,4 +778,21 @@ ARTICLES_DAILY = [
 <p>Solar panels produce electricity whenever light falls on them, and the DC wiring can give a dangerous shock. Do not open the inverter, junction boxes or connectors yourself. Never stand or walk on the panels. Work on a sloping or slippery roof is risky, so if your panels are not easy to reach from a flat terrace with a safe parapet, let a trained person do the cleaning. Avoid the roof during rain or strong wind.</p>
 <p>FixMate Kerala offers solar panel cleaning, service and installation in North Paravur and nearby places.</p>
 """, "2026-12-24"),
+    ("bathroom-floor-drain-bad-smell-slow-kerala", "Bad Smell or Slow Water from the Bathroom Floor Drain? Causes and Simple Fixes",
+     "A smelly or slow bathroom floor drain is common in Kerala homes, especially in the dry months. Common causes, simple cleaning steps and when to call a plumber.",
+     "plumber", "/images/plumber-north-paravur.jpg", """
+<p>Many Kerala homeowners notice a bad smell coming from the bathroom floor drain, or water that stays on the floor long after a bath. During the monsoon the drain is used and flushed often, but in the dry months, and when a bathroom is not used for some days during the holidays, smells become more noticeable. Most of the time the cause is simple and can be fixed at home.</p>
+<div class="tip"><b>Quick tip:</b> if a bathroom is not used for a few days, pour a mug of water into its floor drain once every few days. This keeps the water seal in the trap full and stops sewer smell from coming up.</div>
+<h2>1. Why the floor drain smells</h2>
+<ul><li>The water seal in the floor trap has dried out because the bathroom was not used</li><li>Hair, soap scum and dirt have built up inside the trap and started to rot</li><li>The drain cover or jali is missing or broken, so the trap is open</li><li>The trap or pipe joint below the floor is cracked or loose</li><li>The outside drain line or chamber is blocked, so dirty water sits in the pipe</li></ul>
+<h2>2. Why water drains slowly</h2>
+<ul><li>Hair caught in the jali or just below it</li><li>Soap and shampoo residue forming a thick layer in the trap</li><li>Sand, small stones or bits of cement washed in after repair work</li><li>A floor slope that does not lead water properly to the drain</li></ul>
+<h2>3. Simple cleaning steps</h2>
+<ul><li>Lift the drain cover and remove hair and dirt by hand, wearing gloves</li><li>Scrub the cover and the inside of the trap with an old brush and some detergent</li><li>Pour hot water, not boiling water, slowly down the drain to loosen soap scum</li><li>Finish with plenty of plain water so the trap fills again</li><li>Fit a fine hair catcher on top of the jali and clean it every few days</li></ul>
+<h2>4. When to call a plumber</h2>
+<ul><li>The smell comes back within a day or two even after cleaning</li><li>Water comes back up from the floor drain when the toilet is flushed or the washing machine drains</li><li>The drain stays blocked after cleaning</li><li>You see dampness on the wall or ceiling below the bathroom, which can mean a leaking trap or joint</li><li>The water level in the trap drops quickly, which can point to a crack</li></ul>
+<h2>Safety note</h2>
+<p>Do not mix different drain cleaners, or mix bleach with acid based cleaners, as this can release harmful gas. If you use a chemical drain cleaner, follow the label, wear gloves, keep the bathroom ventilated and keep children away. Avoid poking hard metal rods into the trap, as they can crack old PVC or ceramic traps. Do not open or enter septic tanks or deep drain chambers yourself, as gases inside can be dangerous.</p>
+<p>FixMate Kerala offers plumbing work, drain cleaning and bathroom repairs in North Paravur and nearby places.</p>
+""", "2026-12-25"),
 ]
