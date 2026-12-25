@@ -84,7 +84,7 @@ async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return
 /* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
 async function takeSmart(c,k,ad){
  var t0=Date.now()/1000-7*86400;var ins=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0;}).slice(-15);
- var txt=ins.filter(function(m){return m.type==='chat';}).map(function(m){return String(m.body||'');}).join(' \n ');
+ var txt=ins.filter(function(m){return m.type==='chat'&&!/^(hi,? i am interested in your service|hi fixmate kerala,? (i need a home service|i saw your ad))/i.test(String(m.body||'').trim());}).map(function(m){return String(m.body||'');}).join(' \n ');
  var s={s:'loc',lang:(txt&&!MLC.test(txt)&&/[a-z]{3,}/i.test(txt))?'en':'ml',ts:Date.now(),last:Date.now(),ad:ad};st[k]=s;
  var p=parseText(txt,txt),en=txt,ml=txt;
  if(!p.svc){var vs=ins.filter(function(m){return m.type==='ptt'||m.type==='audio';}).slice(-2);for(var i=0;i<vs.length;i++){var v=await voiceText(vs[i]);if(v){s.voice=((s.voice?s.voice+' | ':'')+(v.ml||v.en)).slice(0,600);en+=' '+v.en;ml+=' '+v.ml;}}if(s.voice){p=parseText(en,ml);if(!txt)s.lang=MLC.test(ml)?'ml':'en';}}
