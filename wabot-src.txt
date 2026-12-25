@@ -116,7 +116,8 @@ async function onIn(m){
   if(m.type!=='chat'&&!isV)return;
   if(isTechChat(chat)||isPartnerPhone(ph))return;
   if((m.type==='chat'&&TECH.test(t))||TECHAD.test(ad)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
-  var hiOnly=hiSent[k]&&Date.now()-hiSent[k]<30*60e3;
+  var lastMe=chat.msgs.getModelsArray().filter(function(x){return x.id.fromMe&&x.type==='chat';}).slice(-1)[0];
+  var hiOnly=(hiSent[k]&&Date.now()-hiSent[k]<30*60e3)||(m.type==='chat'&&START_RE.test(t)&&lastMe&&/reply Hi|send hi|Hi എന്ന് മറുപടി|hi അയച്ച്/i.test(lastMe.body||''));
   if(!hiOnly&&recentOut(chat,1))return;
   if(!hiOnly&&m.type==='chat'&&!START_RE.test(t)&&recentOut(chat,7))return;
   st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now(),ad:m.ctwaContext?String(m.ctwaContext.title||'').slice(0,80):''};s=st[k];save();lab(chat,[LBL.newq,LBL.cust]);
@@ -247,7 +248,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v5.7 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5.8 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
