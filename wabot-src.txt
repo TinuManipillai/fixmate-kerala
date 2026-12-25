@@ -50,7 +50,7 @@ function partnerByPhone(ph){var d=String(ph).slice(-10);return (partners||[]).fi
 var OKRE=/^\s*(ok+a*y*|okey|okk+|okay+|ഓക്കേ|ഓക്കെ|ശരി|sari|shari|yes|സമ്മതം|agreed|done|👍|👌)[\s.!🙏👍]*$/i;
 async function checkRulesOk(ph,t){var p=partnerByPhone(ph);if(!p||!p.rules_sent||p.confirmed||!OKRE.test(t))return;var r=await db('update','partners',{match:{id:p.id},data:{confirmed:true,updated_at:new Date().toISOString()}});if(!r.error){p.confirmed=true;log('confirmed rules: '+p.company);}}
 function isPartnerPhone(ph){var d=String(ph).slice(-10);return (partners||[]).some(function(p){return String(p.phone||'').replace(/\D/g,'').slice(-10)===d;});}
-var TECH=/technician|ടെക്നീഷ്യൻ|register|രജിസ്റ്റർ|\bjoin\b|\bjob\b|work (undo|undenkil|venam|tharumo|kittumo)|പണി (ഉണ്ടോ|തരുമോ|കിട്ടുമോ)|ജോലി (ഉണ്ടോ|തരുമോ|കിട്ടുമോ)|vacancy|ഒഴിവ്/i;
+var TECH=/technician|ടെക്നീഷ്യൻ|register|രജിസ്റ്റർ|\bjoin\b|\bjob\b|work (undo|undenkil|venam|tharumo|kittumo)|പണി (ഉണ്ടോ|തരുമോ|കിട്ടുമോ)|ജോലി (ഉണ്ടോ|തരുമോ|കിട്ടുമോ)|vacancy|വേക്കൻസി|ഒഴിവ്/i;
 var TECHAD=/technician|ടെക്നീഷ്യൻ|\bjoin\b|രജിസ്റ്റർ|partner|പാർട്ണർ|ഒഴിവ്|work with us|ജോലി ചെയ്യാൻ താല്പര്യ/i;
 var START_RE=/interested in your service|more info on this|need a home service|^(hi+|hai+|hello+|helo|hey|good (morning|evening|afternoon))\b/i;
 function isTechChat(chat){var l=(chat.labels||[]).map(String);return l.indexOf(LBL.tech)>=0||l.indexOf(LBL.techon)>=0;}
@@ -111,7 +111,7 @@ async function onIn(m){
  var k=chat.id._serialized,s=st[k],t=String(m.type==='chat'?(m.body||''):'').trim(),ph=phoneOf(chat),isV=(m.type==='ptt'||m.type==='audio');
  if(m.type==='chat'&&partners)checkRulesOk(ph,t);
  if(m.type==='chat'&&RATEQ.test(t)&&DCQ.test(t)&&!isTechChat(chat)&&!isPartnerPhone(ph)&&(!s||['human','tech'].indexOf(s.s)<0)){await send(chat,tr(s&&s.lang,DCRATE));log('deep clean rate sent '+k);if(!s){st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await csend(chat,st[k],STARTQ);}return;}
- var ad=m.ctwaContext?String((m.ctwaContext.title||'')+' '+(m.ctwaContext.description||'')):'';
+ var ad=m.ctwaContext?String(m.ctwaContext.title||''):''; /* only the ad title: the customer ad text also says 'technicians' */
  if(!s){
   if(m.type!=='chat'&&!isV)return;
   if(isTechChat(chat)||isPartnerPhone(ph))return;
@@ -247,7 +247,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v5.6 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5.7 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
