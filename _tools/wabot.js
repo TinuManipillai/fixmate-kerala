@@ -18,6 +18,8 @@ var NIGHT="\n\nIt is late now, so our team will reply in the morning.\nഇപ്
 var NUDGE="Hi, this is FixMate Kerala. Your request is not complete yet. Please reply to the last question above, or send hi to start again.\n\nനമസ്കാരം, നിങ്ങളുടെ ആവശ്യം പൂർത്തിയായിട്ടില്ല. മുകളിലെ ചോദ്യത്തിന് മറുപടി അയക്കുക, അല്ലെങ്കിൽ hi അയച്ച് വീണ്ടും തുടങ്ങാം.\n\nFixMate Kerala";
 var FALLBACK={loc:"Please share your location:\n1) Ernakulam district\n2) Other district\nReply with 1 or 2.\n\nനിങ്ങളുടെ സ്ഥലം അറിയിക്കുക:\n1) എറണാകുളം ജില്ല\n2) മറ്റ് ജില്ല\n1 അല്ലെങ്കിൽ 2 എന്ന് മറുപടി നൽകുക.",jointechnician:"https://fixmatekerala.com/join\nഈ ലിങ്കിൽ രജിസ്റ്റർ ചെയ്താൽ മാത്രമേ ഞങ്ങൾക്ക് നിങ്ങൾക്ക് വർക്ക് തരാൻ പറ്റുകയുള്ളൂ. ദയവായി രജിസ്റ്റർ ചെയ്യുക."};
 var STARTQ="Welcome to FixMate Kerala! 🙏\nWhich district is the work in?\n1) Ernakulam\n2) Other district\n\nFixMate Kerala യിലേക്ക് സ്വാഗതം! 🙏\nജോലി ചെയ്യേണ്ട സ്ഥലം ഏത് ജില്ലയിലാണ്?\n1) എറണാകുളം\n2) മറ്റ് ജില്ല";
+var WHOQ="നിങ്ങൾ ടെക്നീഷ്യൻ ആണോ, അതോ സർവീസ് വേണ്ട കസ്റ്റമർ ആണോ?\n1) ടെക്നീഷ്യൻ (ജോലിക്ക് വേണ്ടി)\n2) കസ്റ്റമർ (സർവീസ് വേണം)\n\nAre you a technician or a customer?\n1) Technician (looking for work)\n2) Customer (need a service)";
+var PREFILL=/^(hi,? i am interested in your service|hi fixmate kerala,? (i need a home service|i saw your ad))/i;
 var NOTECH="Sorry, right now we do not have a technician for this work in your area. We have saved your request, and we will update you as soon as we get a technician.\n\nക്ഷമിക്കണം, ഇപ്പോൾ നിങ്ങളുടെ സ്ഥലത്ത് ഈ ജോലിക്ക് ടെക്നീഷ്യൻ ഇല്ല. നിങ്ങളുടെ ആവശ്യം ഞങ്ങൾ സേവ് ചെയ്തിട്ടുണ്ട്. ടെക്നീഷ്യനെ കിട്ടിയാൽ ഉടൻ അറിയിക്കാം.";
 var LANG="Please choose your language.\nഭാഷ തിരഞ്ഞെടുക്കുക.\n\n1) English\n2) മലയാളം\n\nReply with 1 or 2 / 1 അല്ലെങ്കിൽ 2 അയക്കുക.";
 var DCRATE="Home deep cleaning rate: Rs 5.5 per sq ft. Homes up to 650 sq ft are a fixed Rs 3,500 (minimum). Full house including kitchen and bathrooms. The final price is confirmed after checking the house size.\n\nവീട് ഡീപ് ക്ലീനിംഗ് നിരക്ക്: ഒരു സ്ക്വയർ ഫീറ്റിന് 5.5 രൂപ. 650 സ്ക്വയർ ഫീറ്റ് വരെയുള്ള വീടിന് 3,500 രൂപ (മിനിമം). അടുക്കളയും ബാത്ത്റൂമും ഉൾപ്പെടെ മുഴുവൻ വീട്. വീടിന്റെ വലിപ്പം നോക്കിയ ശേഷം അന്തിമ വില ഉറപ്പിക്കും.";
@@ -115,6 +117,11 @@ async function onIn(m){
  if(!s){
   if(m.type!=='chat'&&!isV)return;
   if(isTechChat(chat)||isPartnerPhone(ph))return;
+  var lastQ=chat.msgs.getModelsArray().filter(function(x){return x.id.fromMe&&x.type==='chat';}).slice(-1)[0];
+  if(m.type==='chat'&&lastQ&&/Are you a technician or a customer/.test(lastQ.body||'')&&/^\s*0?[12]\b|technician|customer|ടെക്നീഷ്യൻ|കസ്റ്റമർ/i.test(t)){
+   if(/^\s*0?1\b|technician|ടെക്നീഷ്യൻ/i.test(t)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);await send(chat,qr('jointechnician'));log('technician chose, join link sent '+k);return;}
+   st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now()};s=st[k];save();lab(chat,[LBL.cust,LBL.newq],[LBL.tech]);await csend(chat,s,STARTQ);log('customer chose '+k);return;}
+  if(m.type==='chat'&&ad&&PREFILL.test(t)&&!TECHAD.test(ad)&&!recentOut(chat,1)){st[k]={s:'who',ts:Date.now(),last:Date.now()};save();await send(chat,WHOQ);log('asked technician or customer '+k);return;}
   if((m.type==='chat'&&TECH.test(t))||TECHAD.test(ad)){if(!recentOut(chat,7)){st[k]={s:'tech',ts:Date.now()};save();lab(chat,[LBL.tech]);await send(chat,qr('jointechnician'));log('join link sent '+k);}return;}
   var lastMe=chat.msgs.getModelsArray().filter(function(x){return x.id.fromMe&&x.type==='chat';}).slice(-1)[0];
   var hiOnly=(hiSent[k]&&Date.now()-hiSent[k]<30*60e3)||(m.type==='chat'&&START_RE.test(t)&&lastMe&&/reply Hi|send hi|Hi എന്ന് മറുപടി|hi അയച്ച്/i.test(lastMe.body||''));
@@ -126,6 +133,7 @@ async function onIn(m){
  }
  if(s.s==='done'){if(!s.after){s.after=1;save();}lab(chat,[LBL.action]);return;} /* customer wrote again after booking: team to reply */
  if(['human','tech'].indexOf(s.s)>=0)return;
+ if(s.s==='who'&&m.type==='chat'){if(/^\s*0?1\b|technician|ടെക്നീഷ്യൻ/i.test(t)){s.s='tech';save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);await send(chat,qr('jointechnician'));log('technician chose '+k);return;}if(/^\s*0?2\b|customer|കസ്റ്റമർ/i.test(t)){s.s='loc';s.lang='ml';save();lab(chat,[LBL.cust,LBL.newq],[LBL.tech]);await csend(chat,s,STARTQ);return;}await send(chat,WHOQ);return;}
  s.last=Date.now();s.nudged=0;
  if(s.s==='name'&&m.type==='image'){s.photo=1;save();return;}
  if(isV){
@@ -248,7 +256,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v5.8 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v5.9 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
