@@ -33,12 +33,21 @@ window.addEventListener("message",async e=>{
     try{const t=await (await fetch('/wabot-src.txt?'+Date.now())).text();res={src:t};}catch(err){res={error:String(err)}}
     e.source.postMessage({t:"fm-src-res",id:d.id,res},e.origin);return;
   }
+  if(d.t==="fm-geo"){
+    try{
+      if(d.kind==='pin'){const j=await (await fetch('https://api.postalpincode.in/pincode/'+encodeURIComponent(String(d.q).replace(/\D/g,'')))).json();const po=(j&&j[0]&&j[0].PostOffice)||[];res=po.length?{ok:1,place:po[0].Name,district:po[0].District,state:po[0].State}:{ok:0};}
+      else if(d.kind==='rev'){const j=await (await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=16&accept-language=en&lat='+(+d.lat)+'&lon='+(+d.lng))).json();const a=j.address||{};res={ok:a.state?1:0,place:a.suburb||a.village||a.town||a.neighbourhood||a.city||'',district:String(a.state_district||'').replace(/ district$/i,''),state:a.state||'',pincode:a.postcode||''};}
+      else if(d.kind==='name'){const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&addressdetails=1&accept-language=en&q='+encodeURIComponent(String(d.q).slice(0,80)+', Kerala'))).json();const r=j&&j[0],a=(r&&r.address)||{};res=(r&&a.state==='Kerala')?{ok:1,place:String(d.q),district:String(a.state_district||'').replace(/ district$/i,''),lat:r.lat,lng:r.lon}:{ok:0};}
+      else res={ok:0,error:'bad kind'};
+    }catch(err){res={ok:0,error:String(err)}}
+    e.source.postMessage({t:"fm-geo-res",id:d.id,res},e.origin);return;
+  }
   if(d.t==="fm-db"){
     try{
       if(!OK_TABLES.includes(d.table))throw new Error('table not allowed');
       let q;
       if(d.op==='select'){q=sb.from(d.table).select(d.select||'*');if(d.match)for(const k in d.match)q=q.eq(k,d.match[k]);if(d.limit)q=q.limit(d.limit);}
-      else if(d.op==='insert'){q=sb.from(d.table).insert(d.data).select('id,order_no');}
+      else if(d.op==='insert'){q=sb.from(d.table).insert(d.data).select(d.table==='bookings'?'id,order_no':'id');}
       else if(d.op==='update'){if(!d.match||!Object.keys(d.match).length)throw new Error('update needs match');q=sb.from(d.table).update(d.data);for(const k in d.match)q=q.eq(k,d.match[k]);}
       else throw new Error('bad op');
       const {data,error}=await q;res={data,error:error&&error.message};
