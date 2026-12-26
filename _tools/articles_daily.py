@@ -795,4 +795,21 @@ ARTICLES_DAILY = [
 <p>Do not mix different drain cleaners, or mix bleach with acid based cleaners, as this can release harmful gas. If you use a chemical drain cleaner, follow the label, wear gloves, keep the bathroom ventilated and keep children away. Avoid poking hard metal rods into the trap, as they can crack old PVC or ceramic traps. Do not open or enter septic tanks or deep drain chambers yourself, as gases inside can be dangerous.</p>
 <p>FixMate Kerala offers plumbing work, drain cleaning and bathroom repairs in North Paravur and nearby places.</p>
 """, "2026-12-25"),
+    ("low-voltage-at-home-signs-causes-kerala", "Low Voltage at Home? Signs, Causes and What You Can Do",
+     "Dim lights, slow fans and a water motor that struggles in the evening can point to low voltage. Common signs and causes in Kerala homes, simple checks and when to call an electrician.",
+     "electrician", "/images/electrician-north-paravur.jpg", """
+<p>Many Kerala homes notice that lights look dim, fans run slowly and the water motor struggles, mostly in the evening when everyone in the area is using power. Sometimes this is a problem in the local supply line, and sometimes it starts inside the house. Knowing the difference helps you decide whether to call KSEB or an electrician.</p>
+<div class="tip"><b>Quick tip:</b> ask a neighbour if their lights and fans are also weak at the same time. If they are, the problem is most likely in the supply line and should be reported to KSEB. If only your house is affected, the cause is probably inside your own wiring.</div>
+<h2>1. Common signs of low voltage</h2>
+<ul><li>Tube lights and bulbs look dull or take time to come on</li><li>Ceiling fans run slower than usual at the same speed setting</li><li>The water motor hums but lifts water slowly</li><li>The fridge or AC compressor keeps starting and stopping</li><li>The inverter switches to battery often even when power is there</li></ul>
+<h2>2. Common causes</h2>
+<ul><li>Heavy load on the area transformer during evening hours</li><li>A long or old service wire from the post to your house</li><li>Loose or corroded connections at the main switch or MCB board</li><li>A weak connection on one phase in a three phase house</li><li>Old, thin wiring inside the house carrying heavy loads like a motor, iron box and AC together</li></ul>
+<h2>3. Simple things you can do</h2>
+<ul><li>Note the times when the problem happens and whether it affects the whole house or only some rooms</li><li>Report area wide low voltage to your KSEB section office with your consumer number</li><li>Avoid running the motor, iron box, geyser and AC at the same time in the evening</li><li>Run the water motor in the morning or afternoon when the voltage is often better</li><li>Check the user manual of your AC and fridge to see whether the maker recommends a stabilizer</li></ul>
+<h2>4. When to call an electrician</h2>
+<ul><li>Only your house has low voltage while neighbours are fine</li><li>Some lights become very bright while others go dim at the same time</li><li>You notice heat, a burning smell or sparking at the main switch or MCB board</li><li>The problem started after new wiring or extra appliances were added</li><li>One room or one phase is always weaker than the rest</li></ul>
+<h2>Safety note</h2>
+<p>If some lights suddenly glow very bright while others go dim, or appliances behave strangely, switch off the main switch at once and call an electrician or KSEB. This can be a loose neutral connection, which can damage appliances and is a fire risk. Never open the meter box or touch the service wire from the post, as these belong to KSEB and carry live power. Do not try to tighten connections on the main board yourself.</p>
+<p>FixMate Kerala offers electrician services, including wiring checks, MCB board repairs and load checks, in North Paravur and nearby places.</p>
+""", "2026-12-26"),
 ]
