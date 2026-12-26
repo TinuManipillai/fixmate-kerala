@@ -147,7 +147,7 @@ var TSV=[null,['electrical','Electrical work'],['plumbing','Plumbing'],['carpent
 var TDML=['എറണാകുളം','തൃശൂർ','കോട്ടയം','ആലപ്പുഴ','ഇടുക്കി','മലപ്പുറം','പാലക്കാട്','കോഴിക്കോട്','തിരുവനന്തപുരം','കൊല്ലം','പത്തനംതിട്ട','വയനാട്','കണ്ണൂർ','കാസർഗോഡ്'],TDEN=['Ernakulam','Thrissur','Kottayam','Alappuzha','Idukki','Malappuram','Palakkad','Kozhikode','Thiruvananthapuram','Kollam','Pathanamthitta','Wayanad','Kannur','Kasaragod'];
 var DMENU=TDML.map(function(d,i){return (i+1)+') '+d;}).join('\n');
 var TINTRO="FixMate Kerala ൽ ടെക്നീഷ്യൻ ആയി രജിസ്റ്റർ ചെയ്യാൻ കുറച്ച് ചെറിയ ചോദ്യങ്ങൾ ചോദിക്കാം. ഓരോന്നിനും മറുപടി അയക്കുക.\n\n";
-var TQK=['dist','work','team','exp','time','areas','name','place'];
+var TQK=['dist','work','subs','confirm','rates','team','exp','time','areas','name','place'];
 var TQM={dist:"നിങ്ങൾ ഏത് ജില്ലയിലാണ്? നമ്പർ അയക്കുക.\n\n"+DMENU,
 work:"നിങ്ങൾ ചെയ്യുന്ന ജോലി ഏതൊക്കെയാണ്? നമ്പർ അയക്കുക. ഒന്നിൽ കൂടുതൽ ആകാം (ഉദാ: 1, 2)\n\n1) ഇലക്ട്രിക്കൽ\n2) പ്ലംബിംഗ്\n3) മരപ്പണി / ഇന്റീരിയർ\n4) പെയിന്റിംഗ്\n5) ടൈൽ പണി\n6) AC, ഫ്രിഡ്ജ്, TV, വാഷിംഗ് മെഷീൻ റിപ്പയർ\n7) ഡീപ് ക്ലീനിംഗ്\n8) സെപ്റ്റിക് ടാങ്ക് ക്ലീനിംഗ്\n9) വാട്ടർ ടാങ്ക് / കിണർ ക്ലീനിംഗ്\n10) വെൽഡിംഗ്\n11) അലുമിനിയം ഫാബ്രിക്കേഷൻ\n12) മേസൺ പണി\n13) CCTV\n14) കൊതുക് വല\n15) മറ്റ് ജോലി",
 team:"നിങ്ങൾ ഒറ്റയ്ക്കാണോ ടീം ആണോ?\n1) ഒറ്റയ്ക്ക്\n2) ടീം (2 മുതൽ 5 പേർ)\n3) കമ്പനി / ഏജൻസി",
@@ -161,10 +161,20 @@ var TEAMS=[null,'An individual technician','A team of 2 to 5','A company or agen
 var TREGDONE="നന്ദി, രജിസ്ട്രേഷൻ പൂർത്തിയായി. നിങ്ങളുടെ സ്ഥലത്തിന് അടുത്ത് ജോലി വരുമ്പോൾ ഞങ്ങൾ അറിയിക്കാം.\nFixMate Kerala";
 var KWS=[['electrical',/electric|ഇലക്ട്രി|wiring|വയറിംഗ്/i],['plumbing',/plumb|പ്ലംബ/i],['carpentry',/carp|karap|asari|ആശാരി|മരപ്പണി|interior|ഇന്റീരിയർ/i],['painting',/paint|പെയിന്റ/i],['tile',/\btile|ടൈൽ/i],['appliance',/\bac\b|fridge|washing|appliance|ഫ്രിഡ്ജ്|വാഷിംഗ്/i],['cleaning',/cleaning|ക്ലീനിംഗ്/i],['septic',/septic|സെപ്റ്റിക്/i],['interlock',/water tank|well|കിണർ/i],['welding',/weld|വെൽഡ/i],['aluminium',/alumin|അലുമിനി/i],['masonry',/mason|മേസൺ/i],['cctv',/cctv|camera/i],['mosquito',/mosquito|കൊതുക്/i]];
 function goodPh(x){x=String(x||'').replace(/\D/g,'');if(x.length===12&&x.indexOf('91')===0)x=x.slice(2);return /^[6-9]\d{9}$/.test(x)?x:'';}
-function tAns(key,r){if(key==='dist')return !!r.district;if(key==='work')return !!((r.svcs&&r.svcs.length)||r.other);if(key==='team')return !!r.team;if(key==='exp')return r.exp!==undefined;if(key==='time')return r.time!==undefined;if(key==='areas')return !!(r.areas&&r.areas.length);if(key==='name')return !!r.name;if(key==='place')return !!(r.place||r.placeText||r.lat);return true;}
+function tAns(key,r){if(key==='dist')return !!r.district;if(key==='work')return !!((r.svcs&&r.svcs.length)||r.other);if(key==='team')return !!r.team;if(key==='exp')return r.exp!==undefined;if(key==='time')return r.time!==undefined;if(key==='areas')return !!(r.areas&&r.areas.length);if(key==='subs')return !nextSubSvc(r);if(key==='confirm')return !!r.confirmed||!workLines(r).length;if(key==='rates')return r.ratesText!==undefined||!workLines(r).length;if(key==='name')return !!r.name;if(key==='place')return !!(r.place||r.placeText||r.lat);return true;}
 function tNext(r){for(var i=0;i<TQK.length;i++)if(!tAns(TQK[i],r))return TQK[i];return null;}
+/* sub-works of a service, read from the customer menu quick reply (e.g. 1A) Switch repair / സ്വിച്ച് റിപ്പയർ) */
+function svcIdx(id){for(var i=1;i<SVC.length;i++)if(SVC[i]&&SVC[i][0]===id)return i;return 0;}
+function subList(id){var ix=svcIdx(id);if(!ix)return [];var q=qr(String(ix))||'';var out=[];q.split('\n').forEach(function(l){var m=l.match(/^\s*(\d{1,2}[A-Za-z])\)\s*(.+)$/);if(!m)return;var en=m[2],ml=m[2];var pr=m[2].split(/\s+\/\s+/);pr.forEach(function(x){if(MLC.test(x))ml=x.trim();else en=x.trim();});out.push({code:m[1].toUpperCase(),en:en,ml:ml});});return out;}
+function svcName(id,ml){var x=TSV.filter(function(y){return y&&y[0]===id;})[0];var ix=svcIdx(id);return ml?(ix?SVC[ix][2]:(x?x[1]:id)):(x?x[1]:(ix?SVC[ix][1]:id));}
+function nextSubSvc(r){var sv=r.svcs||[];r.subs=r.subs||{};for(var i=0;i<sv.length;i++){if(r.subs[sv[i]]===undefined){if(subList(sv[i]).length)return sv[i];r.subs[sv[i]]=[];}}return null;}
+function workLines(r){var L=[];(r.svcs||[]).forEach(function(id){var sl=subList(id),pick=(r.subs||{})[id]||[];if(!sl.length||!pick.length){L.push({id:id,code:'',ml:svcName(id,true),en:svcName(id,false)});return;}sl.forEach(function(x){if(pick.indexOf(x.code)>=0)L.push({id:id,code:x.code,ml:svcName(id,true)+': '+x.ml,en:svcName(id,false)+': '+x.en});});});if(r.other)L.push({id:'other',code:'',ml:r.other,en:r.other});return L;}
+function subQ(r){var id=nextSubSvc(r);if(!id)return '';var sl=subList(id);return svcName(id,true)+': ഇതിൽ ഏതൊക്കെ ജോലികൾ ചെയ്യും? കോഡ് അയക്കുക, ഒന്നിൽ കൂടുതൽ ആകാം (ഉദാ: '+sl[0].code+', '+(sl[1]?sl[1].code:sl[0].code)+')\n\n'+sl.map(function(x){return x.code+') '+x.ml;}).join('\n')+'\n\nഎല്ലാം ചെയ്യുമെങ്കിൽ 0 അയക്കുക.';}
+function confirmQ(r){return 'നിങ്ങൾ ചെയ്യുന്ന ജോലികൾ:\n'+workLines(r).map(function(x){return '- '+x.ml;}).join('\n')+'\n\nഇത് ശരിയാണോ?\n1) ശരി\n2) മാറ്റണം';}
+function ratesQ(r){var L=workLines(r);return 'ഓരോ ജോലിക്കും നിങ്ങളുടെ റേറ്റ് (ചാർജ്) അയക്കുക. ഒറ്റ മെസ്സേജിൽ നമ്പർ ഇട്ട് അയച്ചാൽ മതി (ഉദാ: 1) 300, 2) 500)\n\n'+L.map(function(x,i){return (i+1)+') '+x.ml;}).join('\n');}
+function tQText(key,r){if(key==='subs')return subQ(r);if(key==='confirm')return confirmQ(r);if(key==='rates')return ratesQ(r);return TQM[key];}
 function distIdxIn(t){var di=TDML.findIndex(function(d){return String(t).indexOf(d)>=0;});if(di<0)di=TDEN.findIndex(function(d){return new RegExp(d,'i').test(t);});if(di<0&&EKMRE.test(t))di=0;return di;}
-async function askNextT(chat,s,intro){var key=tNext(s.r||{});s.key=key;s.retry=0;save();if(!key)return finishTreg(chat,chat.id._serialized,s);return send(chat,(intro?TINTRO:'')+TQM[key]);}
+async function askNextT(chat,s,intro){var key=tNext(s.r||{});s.key=key;s.retry=0;save();if(!key)return finishTreg(chat,chat.id._serialized,s);return send(chat,(intro?TINTRO:'')+tQText(key,s.r||{}));}
 async function startTreg(chat,k,pre,force){
  var ph=goodPh(phoneOf(chat));
  if(ph&&!force)try{var rg=await db('select','bookings',{select:'id',match:{phone:ph},limit:1});if(rg&&rg.data&&rg.data.length){st[k]={s:'tech',ts:Date.now(),tregTried:1};save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);log('already registered, no questions '+k);return false;}}catch(e){}
@@ -184,7 +194,7 @@ async function tregStep(chat,k,s,m,t,isV){
  if(!key||(key!=='phone'&&tAns(key,r))){return askNextT(chat,s,false);}
  if(isV){var v=await voiceText(m);ans=v?(v.ml||v.en||''):'';en=v?(v.en||''):'';}
  if(m.type==='location'){r.lat=+m.lat;r.lng=+m.lng;var g=await geo({kind:'rev',lat:r.lat,lng:r.lng});if(g&&g.ok){r.place=r.place||g.place;r.district=r.district||g.district;r.pincode=r.pincode||g.pincode;}save();return askNextT(chat,s,false);}
- if(!ans)return send(chat,TQM[key]);
+ if(!ans)return send(chat,tQText(key,r));
  var n=(String(ans).match(/\d{1,2}/g)||[]).map(Number);
  if(key==='phone'){r.phone=goodPh(ans);save();return finishTreg(chat,k,s);}
  if(key==='dist'){var x0=n[0];if(x0>=1&&x0<=14)r.district=TDEN[x0-1];else{var di=distIdxIn(ans+' '+en);if(di>=0)r.district=TDEN[di];else if(!s.retry){s.retry=1;save();return send(chat,'നമ്പർ മാത്രം അയക്കുക.\n\n'+TQM.dist);}else r.district='not given';}}
@@ -196,6 +206,14 @@ async function tregStep(chat,k,s,m,t,isV){
    else if(!ids.length){return send(chat,TQM.work);}
    r.svcs=ids;}
  }
+ else if(key==='subs'){var sid=nextSubSvc(r);if(sid){var sl=subList(sid),codes=sl.map(function(x){return x.code;}),ix=svcIdx(sid),pick=[];var ta=String(ans)+' '+en;
+   if(/^\s*0\s*$/.test(ans)||/എല്ലാം|all/i.test(ta))pick=codes.slice();
+   else{(ta.match(/\d{1,2}\s*[A-Za-z]\b/g)||[]).forEach(function(c){c=c.replace(/\s/g,'').toUpperCase();if(codes.indexOf(c)>=0&&pick.indexOf(c)<0)pick.push(c);});
+    if(!pick.length)(ta.match(/\b[A-Za-z]\b/g)||[]).forEach(function(l){var c=String(ix)+l.toUpperCase();if(codes.indexOf(c)>=0&&pick.indexOf(c)<0)pick.push(c);});}
+   if(!pick.length){if(!s.retry){s.retry=1;save();return send(chat,'കോഡ് മാത്രം അയക്കുക (ഉദാ: '+codes[0]+'). എല്ലാം ചെയ്യുമെങ്കിൽ 0 അയക്കുക.\n\n'+subQ(r));}pick=codes.slice();}
+   s.retry=0;r.subs[sid]=pick;}}
+ else if(key==='confirm'){var x1=n[0];if(x1===1||/^(ok|okay|sari|shari|ശരി|yes|അതെ)/i.test(ans))r.confirmed=1;else if(x1===2||/മാറ്റ|change|no\b/i.test(ans)){r.svcs=[];r.subs={};delete r.other;s.wantOther=0;save();return send(chat,TQM.work);}else{return send(chat,confirmQ(r));}}
+ else if(key==='rates'){r.ratesText=String(ans).slice(0,600);var L=workLines(r),nums=String(ans).split(/\n|,|;/).map(function(x){return x.replace(/^\s*\d{1,2}\s*[).:-]\s*/,'').trim();}).filter(Boolean);r.rates={};if(nums.length===L.length)L.forEach(function(w,i){r.rates[i]=nums[i].slice(0,40);});}
  else if(key==='areas'){var ar=[];n.forEach(function(x){if(x>=1&&x<=14&&ar.indexOf(TDEN[x-1])<0)ar.push(TDEN[x-1]);});if(!ar.length){TDEN.forEach(function(d,i){if(new RegExp(d,'i').test(ans+' '+en)||String(ans).indexOf(TDML[i])>=0)ar.push(d);});}if(!ar.length&&/all|എല്ലാ/i.test(ans))ar=TDEN.slice();if(!ar.length){if(!s.retry){s.retry=1;save();return send(chat,'നമ്പർ മാത്രം അയക്കുക.\n\n'+TQM.areas);}ar=[r.district||'not given'];}r.areas=ar;}
  else if(key==='name'){r.name=String(ans).slice(0,60);}
  else if(key==='place'){
@@ -220,14 +238,15 @@ async function finishTreg(chat,k,s){
  var areas=(r.areas||[]).filter(function(x){return x&&x!=='not given';});if(!areas.length&&dist)areas=[dist];
  var wa='Districts: '+(areas.join(', ')||'not given')+(place||dist?' (based at '+[place,dist].filter(Boolean).join(', ')+')':'');
  var det='Source: Technician form (WhatsApp bot). Work area: '+wa+'. Type: '+(TEAMS[r.team]||TEAMS[1])+'. Experience: '+(EXPS[r.exp]||'not given')+'. Available: '+(TIMES[r.time]||'not given')+'.'+(r.other?' Other work: '+r.other+'.':'')+(r.pincode?' Pincode: '+r.pincode+'.':'')+(r.lat?' Location pin: https://maps.google.com/?q='+r.lat+','+r.lng+'.':'')+(r.placeText?' Place as typed: '+r.placeText+'.':'')+(r.voice?' Voice notes: '+r.voice+'.':'');
- var items=(r.svcs||[]).map(function(id){var x=TSV.filter(function(y){return y&&y[0]===id;})[0];return {name:x[1],catId:id,price:0};});
+ var WL=workLines(r);var items=WL.filter(function(w){return w.id!=='other';}).map(function(w,i){var rt=(r.rates||{})[WL.indexOf(w)]||'';return {name:w.en,catId:w.id,price:0,rate:rt};});var srate={};WL.forEach(function(w,i){if(w.id==='other')return;var rt=(r.rates||{})[i];if(rt)srate[w.id]=(srate[w.id]?srate[w.id]+'; ':'')+w.en.replace(/^[^:]+:\s*/,'')+': '+rt;});
+ det+=(WL.length?' Works: '+WL.map(function(w){return w.en;}).join('; ')+'.':'')+(r.ratesText?' Rates as sent: '+String(r.ratesText).replace(/\s+/g,' ')+'.':'');
  var no='TECH-'+ymd+'-'+String(Math.floor(Math.random()*9000)+1000),nm=String(r.name||'Technician').slice(0,60);
  var b=await db('insert','bookings',{data:{order_no:no,name:nm,phone:ph,area:place||null,district:dist||null,details:det,items:items,total:0,status:'Added as partner',notes:'Registered on WhatsApp (bot). Rules not sent yet.'}});
  if(!b||b.error){log('registration save failed '+(b&&b.error));lab(chat,[LBL.action]);s.s='human';save();return send(chat,'നന്ദി. നിങ്ങളുടെ വിവരങ്ങൾ കിട്ടി. ഞങ്ങൾ ഉടൻ ബന്ധപ്പെടാം.');}
  var latest='Area: '+(place||dist)+'. Registered on WhatsApp '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+'. '+det.replace(/^Source: [^.]+\.\s*/,'');
  var ex=partnerByPhone(ph),pr;
  if(ex){pr=await db('update','partners',{match:{id:ex.id},data:{location:place?place+(dist?', '+dist:''):ex.location,latest:latest}});}
- else pr=await db('insert','partners',{data:{company:nm,contact:nm,phone:ph,services:r.svcs||[],team_size:r.team===2?5:r.team===3?10:1,informed:true,rules_sent:false,confirmed:false,latest:latest,location:place?place+(dist?', '+dist:''):(dist||null),service_area:areas.join(', ')||null,sort_order:1000,active:true}});
+ else pr=await db('insert','partners',{data:{company:nm,contact:nm,phone:ph,services:r.svcs||[],svc_rate:srate,team_size:r.team===2?5:r.team===3?10:1,informed:true,rules_sent:false,confirmed:false,latest:latest,location:place?place+(dist?', '+dist:''):(dist||null),service_area:areas.join(', ')||null,sort_order:1000,active:true}});
  if(pr&&pr.error){log('partner save failed '+pr.error);lab(chat,[LBL.action]);}
  s.s='tech';s.regDone=no;save();
  await send(chat,TREGDONE);
@@ -390,7 +409,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v7.6 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v7.7 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbottech').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open the technician chat first.');return;}var ph=phoneOf(c);if(isPartnerPhone(ph)&&!confirm('This number is already a partner. Ask the registration questions anyway?'))return;if(!confirm('Bot will treat '+(c.formattedTitle||'this chat')+' as a technician, read the old messages and ask only the missing registration questions. OK?'))return;var k=c.id._serialized;var pre=await techFromChat(c);await startTreg(c,k,pre,true);};
