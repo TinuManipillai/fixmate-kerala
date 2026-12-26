@@ -85,11 +85,12 @@ async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return
 
 /* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
 async function takeSmart(c,k,ad){
- var t0=Date.now()/1000-7*86400;var ins=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0;}).slice(-15);
+ try{var LE=R('WAWebChatLoadMessages');for(var li=0;li<4;li++){await LE.loadEarlierMsgs(c);}}catch(e){}
+ var t0=Date.now()/1000-7*86400;var ins=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0;});
  var txt=ins.filter(function(m){return m.type==='chat'&&!/^(hi,? i am interested in your service|hi fixmate kerala,? (i need a home service|i saw your ad))/i.test(String(m.body||'').trim());}).map(function(m){return String(m.body||'');}).join(' \n ');
  var s={s:'loc',lang:(txt&&!MLC.test(txt)&&/[a-z]{3,}/i.test(txt))?'en':'ml',ts:Date.now(),last:Date.now(),ad:ad};st[k]=s;
  var p=parseText(txt,txt),en=txt,ml=txt;
- if(!p.svc){var vs=ins.filter(function(m){return m.type==='ptt'||m.type==='audio';}).slice(-2);for(var i=0;i<vs.length;i++){var v=await voiceText(vs[i]);if(v){s.voice=((s.voice?s.voice+' | ':'')+(v.ml||v.en)).slice(0,600);en+=' '+v.en;ml+=' '+v.ml;}}if(s.voice){p=parseText(en,ml);if(!txt)s.lang=MLC.test(ml)?'ml':'en';}}
+ {var vs=ins.filter(function(m){return m.type==='ptt'||m.type==='audio';}).slice(-8);for(var i=0;i<vs.length;i++){var v=await voiceText(vs[i]);if(v){s.voice=((s.voice?s.voice+' | ':'')+(v.ml||v.en)).slice(0,600);en+=' '+v.en;ml+=' '+v.ml;}}if(s.voice){p=parseText(en,ml);if(!txt)s.lang=MLC.test(ml)?'ml':'en';}}
  if(p.place){s.place=p.place;if(p.area)s.area=p.area;if(p.np)s.np=1;}
  var d=distFromText(en+' '+ml);if(d&&!/ernakulam|എറണാകുളം/i.test(en+' '+ml)){s.dist=d;}
  save();log('took chat '+(c.formattedTitle||k)+': work '+(p.svc?SVC[p.svc][1]:'?')+', place '+(placeOf(s)||'?'));
@@ -170,7 +171,8 @@ async function startTreg(chat,k,pre,force){
  var r=pre||{};if(!r.name&&chat.contact&&chat.contact.pushname)r.name=String(chat.contact.pushname).slice(0,60);
  st[k]={s:'treg',ts:Date.now(),last:Date.now(),r:r,tregTried:1};save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq,LBL.action]);await askNextT(chat,st[k],true);log('technician registration started '+k);return true;}
 /* read the chat's earlier messages for district, work, place and pincode */
-async function techFromChat(c){var t0=Date.now()/1000-30*86400;var txt=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0&&m.type==='chat'&&!PREFILL.test(String(m.body||'').trim());}).slice(-40).map(function(m){return String(m.body||'');}).join(' \n ');var r={};
+async function techFromChat(c){try{var LE=R('WAWebChatLoadMessages');for(var li=0;li<4;li++){await LE.loadEarlierMsgs(c);}}catch(e){}var t0=Date.now()/1000-30*86400;var inc=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0;});var txt=inc.filter(function(m){return m.type==='chat'&&!PREFILL.test(String(m.body||'').trim());}).map(function(m){return String(m.body||'');}).join(' \n ');var r={},vtx=[];
+ var vs=inc.filter(function(m){return m.type==='ptt'||m.type==='audio';}).slice(-8);for(var vi=0;vi<vs.length;vi++){try{var vv=await voiceText(vs[vi]);if(vv){txt+=' \n '+(vv.en||'')+' \n '+(vv.ml||'');vtx.push(vv.ml||vv.en);}}catch(e){}}if(vtx.length)r.voice=vtx.join(' | ').slice(0,600);
  var di=distIdxIn(txt);if(di>=0)r.district=TDEN[di];
  var ids=[];KWS.forEach(function(x){if(x[1].test(txt))ids.push(x[0]);});if(ids.length)r.svcs=ids;
  var pm=txt.match(/\b6[789]\d{4}\b/);if(pm){var g=await geo({kind:'pin',q:pm[0]});if(g&&g.ok){r.pincode=pm[0];r.place=g.place;r.district=r.district||g.district;}}
@@ -217,7 +219,7 @@ async function finishTreg(chat,k,s){
  var place=String(r.place||r.placeText||'').slice(0,60),dist=String(r.district||'').replace(/ district$/i,'');if(dist==='not given')dist='';
  var areas=(r.areas||[]).filter(function(x){return x&&x!=='not given';});if(!areas.length&&dist)areas=[dist];
  var wa='Districts: '+(areas.join(', ')||'not given')+(place||dist?' (based at '+[place,dist].filter(Boolean).join(', ')+')':'');
- var det='Source: Technician form (WhatsApp bot). Work area: '+wa+'. Type: '+(TEAMS[r.team]||TEAMS[1])+'. Experience: '+(EXPS[r.exp]||'not given')+'. Available: '+(TIMES[r.time]||'not given')+'.'+(r.other?' Other work: '+r.other+'.':'')+(r.pincode?' Pincode: '+r.pincode+'.':'')+(r.lat?' Location pin: https://maps.google.com/?q='+r.lat+','+r.lng+'.':'')+(r.placeText?' Place as typed: '+r.placeText+'.':'');
+ var det='Source: Technician form (WhatsApp bot). Work area: '+wa+'. Type: '+(TEAMS[r.team]||TEAMS[1])+'. Experience: '+(EXPS[r.exp]||'not given')+'. Available: '+(TIMES[r.time]||'not given')+'.'+(r.other?' Other work: '+r.other+'.':'')+(r.pincode?' Pincode: '+r.pincode+'.':'')+(r.lat?' Location pin: https://maps.google.com/?q='+r.lat+','+r.lng+'.':'')+(r.placeText?' Place as typed: '+r.placeText+'.':'')+(r.voice?' Voice notes: '+r.voice+'.':'');
  var items=(r.svcs||[]).map(function(id){var x=TSV.filter(function(y){return y&&y[0]===id;})[0];return {name:x[1],catId:id,price:0};});
  var no='TECH-'+ymd+'-'+String(Math.floor(Math.random()*9000)+1000),nm=String(r.name||'Technician').slice(0,60);
  var b=await db('insert','bookings',{data:{order_no:no,name:nm,phone:ph,area:place||null,district:dist||null,details:det,items:items,total:0,status:'Added as partner',notes:'Registered on WhatsApp (bot). Rules not sent yet.'}});
@@ -385,7 +387,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v7.3 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v7.4 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbottech').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open the technician chat first.');return;}var ph=phoneOf(c);if(isPartnerPhone(ph)&&!confirm('This number is already a partner. Ask the registration questions anyway?'))return;if(!confirm('Bot will treat '+(c.formattedTitle||'this chat')+' as a technician, read the old messages and ask only the missing registration questions. OK?'))return;var k=c.id._serialized;var pre=await techFromChat(c);await startTreg(c,k,pre,true);};
