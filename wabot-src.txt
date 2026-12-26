@@ -154,14 +154,15 @@ var TQ=["FixMate Kerala ൽ ടെക്നീഷ്യൻ ആയി രജി�
 var TEAMS=[null,'An individual technician','A team of 2 to 5','A company or agency'],EXPS=[null,'Less than 2 years','2 to 5 years','5 to 10 years','More than 10 years'],TIMES=[null,'Full time','Part time'];
 var TREGDONE="നന്ദി, രജിസ്ട്രേഷൻ പൂർത്തിയായി. നിങ്ങളുടെ സ്ഥലത്തിന് അടുത്ത് ജോലി വരുമ്പോൾ ഞങ്ങൾ അറിയിക്കാം.\nFixMate Kerala";
 async function startTreg(chat,k){
- var ph=phoneOf(chat).slice(-10);
- try{var rg=await db('select','bookings',{select:'id',match:{phone:ph},limit:1});if(rg&&rg.data&&rg.data.length){st[k]={s:'tech',ts:Date.now(),tregTried:1};save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);log('already registered, no questions '+k);return false;}}catch(e){}
+ var ph=goodPh(phoneOf(chat));
+ if(ph)try{var rg=await db('select','bookings',{select:'id',match:{phone:ph},limit:1});if(rg&&rg.data&&rg.data.length){st[k]={s:'tech',ts:Date.now(),tregTried:1};save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);log('already registered, no questions '+k);return false;}}catch(e){}
  st[k]={s:'treg',q:0,ts:Date.now(),last:Date.now(),r:{},tregTried:1};save();lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);await send(chat,TQ[0]);log('technician registration started '+k);return true;}
 async function tregStep(chat,k,s,m,t,isV){
  var r=s.r||(s.r={}),q=s.q||0,ans=t,en='';s.last=Date.now();
  if(isV){var v=await voiceText(m);ans=v?(v.ml||v.en||''):'';en=v?(v.en||''):'';}
  if(m.type==='location'&&q<=1){r.lat=+m.lat;r.lng=+m.lng;var g=await geo({kind:'rev',lat:r.lat,lng:r.lng});if(g&&g.ok){r.place=r.place||g.place;r.district=g.district||r.district;r.pincode=r.pincode||g.pincode;}s.q=2;save();return send(chat,TQ[2]);}
  if(!ans)return send(chat,TQ[q]);
+ if(q===7){r.phone=goodPh(ans);save();return finishTreg(chat,k,s);}
  var n=(String(ans).match(/\d{1,2}/g)||[]).map(Number);
  if(q===0){var x0=n[0];
   if(x0>=1&&x0<=14)r.district=TDEN[x0-1];
@@ -180,7 +181,7 @@ async function tregStep(chat,k,s,m,t,isV){
  else if(q===3){
   if(s.wantOther){r.other=String(ans).slice(0,80);s.wantOther=0;}
   else{var ids=[];n.forEach(function(x){if(TSV[x]&&ids.indexOf(TSV[x][0])<0)ids.push(TSV[x][0]);});r.svcs=ids;
-   if(!n.length){r.other=String(ans).slice(0,80);}
+   if(!n.length){var tw=String(ans)+' '+en,KWS=[['electrical',/electric|ഇലക്ട്രി|wiring|വയറിംഗ്/i],['plumbing',/plumb|പ്ലംബ/i],['carpentry',/carp|karap|asari|ആശാരി|മരപ്പണി|interior|ഇന്റീരിയർ/i],['painting',/paint|പെയിന്റ/i],['tile',/tile|ടൈൽ/i],['appliance',/\bac\b|fridge|washing|appliance|ഫ്രിഡ്ജ്|വാഷിംഗ്/i],['cleaning',/clean|ക്ലീനിംഗ്/i],['septic',/septic|സെപ്റ്റിക്/i],['interlock',/tank|well|കിണർ|ടാങ്ക്/i],['welding',/weld|വെൽഡ/i],['aluminium',/alumin|അലുമിനി/i],['masonry',/mason|മേസൺ/i],['cctv',/cctv|camera/i],['mosquito',/mosquito|കൊതുക്/i]];KWS.forEach(function(x){if(x[1].test(tw)&&ids.indexOf(x[0])<0)ids.push(x[0]);});r.svcs=ids;if(!ids.length)r.other=String(ans).slice(0,80);}
    else if(n.indexOf(15)>=0){var tx=String(ans).replace(/[\d,\s.&/+-]+/g,' ').trim();if(tx)r.other=tx.slice(0,80);else{s.wantOther=1;save();return send(chat,'മറ്റ് ജോലി ഏതാണെന്ന് ടൈപ്പ് ചെയ്യുക.');}}
    else if(!ids.length){return send(chat,TQ[3]);}}
  }
@@ -193,8 +194,10 @@ async function tregStep(chat,k,s,m,t,isV){
  return finishTreg(chat,k,s);}
 /* start registration questions for technicians who got the join link but did not register (one question at a time) */
 async function startRegList(phones){var done=0,skip=0;for(var i=0;i<phones.length;i++){var c=await chatFor(phones[i]);if(!c||isPartnerPhone(phones[i])){skip++;continue;}var k=c.id._serialized;if(st[k]&&(st[k].s==='treg'||st[k].regDone)){skip++;continue;}try{var ok=await startTreg(c,k);if(ok)done++;else skip++;}catch(e){skip++;}await new Promise(function(r){setTimeout(r,5000+Math.random()*3000);});}log('registration questions sent '+done+', skipped '+skip);return {done:done,skip:skip};}
+function goodPh(x){x=String(x||'').replace(/\D/g,'');if(x.length===12&&x.indexOf('91')===0)x=x.slice(2);return /^[6-9]\d{9}$/.test(x)?x:'';}
 async function finishTreg(chat,k,s){
- var r=s.r||{},ph=phoneOf(chat).slice(-10),d=new Date(Date.now()+5.5*3600e3),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ var r0=s.r||{},ph0=goodPh(phoneOf(chat))||goodPh(r0.phone);if(!ph0){if(!s.askedPhone){s.askedPhone=1;s.q=7;save();return send(chat,'നിങ്ങളുടെ ഫോൺ നമ്പർ അയക്കുക (10 അക്കം).');}}
+ var r=s.r||{},ph=ph0||String(phoneOf(chat)).slice(-10),d=new Date(Date.now()+5.5*3600e3),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  var ymd=String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
  var place=String(r.place||r.placeText||'').slice(0,60),dist=String(r.district||'').replace(/ district$/i,'');if(!dist){var di=distFromText(r.placeText||'');dist=di?DISTS[di]:(EKMRE.test(r.placeText||'')?'Ernakulam':'');}
  var wa=dist?(/ernakulam/i.test(dist)?'Areas: Ernakulam ('+place+')':'Districts: '+dist+' ('+place+')'):'Areas: '+place;
@@ -364,7 +367,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v7.1 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v7.2 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbotoff').onclick=function(){C.Msg.off('add',onAdd);clearInterval(nl);window.fmBot.on=false;box.remove();};
