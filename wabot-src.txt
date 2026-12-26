@@ -117,7 +117,7 @@ function distFromText(t){for(var i=1;i<=13;i++){if(new RegExp(DISTS[i],'i').test
 var EKMRE=/ernakulam|kochi|cochin|paravur|aluva|kalamassery|kakkanad|edappally|vyttila|tripunithura|angamaly|perumbavoor|muvattupuzha|kothamangalam|piravom|vypin|cherai|varapuzha|eloor|kalady|palarivattom|kaloor|fort kochi|all areas/i;
 function pDist(p,d){var x=[p.service_area,p.location,p.latest].join(' ');if(/all of kerala|anywhere in kerala/i.test(x))return true;if(d==='Ernakulam')return EKMRE.test(x)||!DISTS.slice(1,14).some(function(o){return new RegExp(o,'i').test(x);});return new RegExp(d,'i').test(x);}
 function techOk(s){if(!partners)return true;var keys=(s.works||[]).map(function(w){return SVC[w.svc]&&SVC[w.svc][0];}).filter(Boolean);if(!keys.length)return true;var d=s.dist?DISTS[s.dist]:'Ernakulam';return keys.some(function(key){return partners.some(function(p){return p.confirmed&&p.active!==false&&(p.services||[]).indexOf(key)>=0&&pDist(p,d);});});}
-async function afterMore(chat,s){if(!techOk(s)){s.notech=1;save();log('no technician in area '+chat.id._serialized);}if(hasPlace(s)){s.s='name';save();await csend(chat,s,ASKNAME);}else{s.s='loc';save();await csend(chat,s,qr('loc'));}}
+async function afterMore(chat,s){if(!techOk(s)){s.notech=1;save();log('no technician in area '+chat.id._serialized);}if(!s.bid&&s.works&&s.works.length){try{await saveBooking(chat,s,true);lab(chat,[LBL.added]);}catch(e){log('early booking error '+e);}}if(hasPlace(s)){s.s='name';save();await csend(chat,s,ASKNAME);}else{s.s='loc';save();await csend(chat,s,qr('loc'));}}
 async function understood(chat,s,en,ml,raw){var p=parseText(en,ml);if(!p.svc){s.s='menu';save();await csend(chat,s,T.notund);await csend(chat,s,MENU);return;}
  s.cur={svc:p.svc,code:p.code||null,text:String(raw||en||ml||'').slice(0,160)};if(p.place&&!hasPlace(s)){s.place=p.place;if(p.area)s.area=p.area;if(p.np)s.np=1;}
  s.s='confirm';save();if(p.svc===3)await csend(chat,s,DCRATE);await csend(chat,s,T.confirm(s.cur,placeOf(s)));log('understood '+workName(s.cur)+' '+chat.id._serialized);}
@@ -332,7 +332,7 @@ async function finish(chat,s){
  log('done '+chat.id._serialized+(no?' '+no:''));
  if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTechnician(tp.bid,tp.rec,SVC[tp.svc],s,tp.wn,tp.pl,chat);}catch(e){log('tech error '+e);}}
 }
-async function saveBooking(chat,s){
+async function saveBooking(chat,s,early){
  var W=(s.works&&s.works.length)?s.works:[{svc:null,code:null,text:'Work not given'}];
  var ph=phoneOf(chat),pl=placeOf(s),w0=W[0],wn=workName(w0),sv=SVC[w0.svc]||null;
  var d=new Date(Date.now()+5.5*3600e3),ymd=String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
@@ -341,9 +341,12 @@ async function saveBooking(chat,s){
  var det='Source: WhatsApp bot'+(s.ad?', ad: '+s.ad:'')+'. Works: '+wl+'. Place: '+(pl||'not given')+(s.dist?' district':'')+'. Customer said: '+(s.info||'-')+(s.voice?'. Voice note: '+s.voice:'')+(s.photo?'. Photo sent.':'.')+(s.pincode?' Pincode: '+s.pincode+'.':'')+(s.lat?' Location pin: https://maps.google.com/?q='+s.lat+','+s.lng+'.':'')+(placeKnown(s)?'':' Place not confirmed.');
  var items=W.filter(function(w){return SVC[w.svc];}).map(function(w){var s2=SVC[w.svc];return {name:s2[1]+(w.code?' - '+workName(w):''),catId:s2[0],price:0};});
  var rec={order_no:'WA-'+ymd+'-B'+String(Math.floor(Math.random()*900)+100),name:title,phone:ph,area:pl,pincode:s.pincode||'',address:pl+(s.lat?' (location pin: https://maps.google.com/?q='+s.lat+','+s.lng+')':''),preferred_date:'',preferred_time:'',details:det,items:items,total:0,district:s.dist?DISTS[s.dist]:'Ernakulam',lang:s.lang||'ml',status:s.notech?'Technician not assigned':'Work and location got',notes:s.notech?'Bot: no confirmed technician in this district for this work. Customer told we will update.':''};
- var r=await db('insert','bookings',{data:rec});
+ if(early){rec.status='Replied, waiting for details';rec.notes='Bot: work details got, waiting for name and place.';}
+ var r,bid;
+ if(s.bid&&!early){rec.order_no=s.booking;var up=Object.assign({},rec);delete up.order_no;r=await db('update','bookings',{match:{id:s.bid},data:up});bid=s.bid;}
+ else{r=await db('insert','bookings',{data:rec});bid=r&&r.data&&r.data[0]&&r.data[0].id;}
  if(!r||r.error){log('dashboard save failed: '+(r&&r.error));return null;}
- var bid=r&&r.data&&r.data[0]&&r.data[0].id;s.booking=rec.order_no;save();log('booking saved '+rec.order_no);
+ s.booking=rec.order_no;if(early){s.bid=bid;save();log('early booking saved '+rec.order_no);return rec.order_no;}save();log('booking saved '+rec.order_no);
  if(!sv||s.dist){lab(chat,[LBL.action].concat(s.dist?[LBL.outside]:[]));return rec.order_no;} /* outside Ernakulam or unknown work: team picks the technician */
  s.techPending={bid:bid,rec:rec,wn:W.map(function(w){var e=workName(w),m=workNameMl(w);return e+(m&&m!==e?' ('+m+')':'');}).join(', '),pl:pl,svc:w0.svc};save();
  return rec.order_no;
@@ -387,7 +390,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v7.4 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v7.5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbottech').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open the technician chat first.');return;}var ph=phoneOf(c);if(isPartnerPhone(ph)&&!confirm('This number is already a partner. Ask the registration questions anyway?'))return;if(!confirm('Bot will treat '+(c.formattedTitle||'this chat')+' as a technician, read the old messages and ask only the missing registration questions. OK?'))return;var k=c.id._serialized;var pre=await techFromChat(c);await startTreg(c,k,pre,true);};
