@@ -812,4 +812,23 @@ ARTICLES_DAILY = [
 <p>If some lights suddenly glow very bright while others go dim, or appliances behave strangely, switch off the main switch at once and call an electrician or KSEB. This can be a loose neutral connection, which can damage appliances and is a fire risk. Never open the meter box or touch the service wire from the post, as these belong to KSEB and carry live power. Do not try to tighten connections on the main board yourself.</p>
 <p>FixMate Kerala offers electrician services, including wiring checks, MCB board repairs and load checks, in North Paravur and nearby places.</p>
 """, "2026-12-26"),
+    ("childproofing-home-safety-kerala", "Childproofing Your Home: Simple Safety Checks for Kerala Houses",
+     "Simple childproofing checks for Kerala homes during the school holidays: heavy furniture and TVs, sockets, windows and stairs, wells and water tanks, and cleaning chemicals.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>During the Christmas holidays, children spend more time at home, and many families have little cousins visiting. Small children climb, pull and open everything they can reach. A few simple checks around the house can prevent many common accidents. Most of these are easy to do in an afternoon, and some need a handyman or electrician.</p>
+<div class="tip"><b>Quick tip:</b> get down to the height of a small child and walk slowly through each room. You will notice sharp corners, loose wires, low shelves and open drawers that adults usually miss.</div>
+<h2>1. Heavy furniture and TVs</h2>
+<ul><li>Fix tall shelves, steel almirahs and bookcases to the wall with anti tip brackets</li><li>Mount the TV on the wall, or strap it firmly to a low, stable stand</li><li>Keep heavy items on the lower shelves and light items on top</li><li>Do not keep toys or sweets on top of furniture where children will try to climb</li></ul>
+<h2>2. Electrical points</h2>
+<ul><li>Use plug-in socket covers on low sockets that are not in use</li><li>Replace broken switch plates and sockets with cracked covers</li><li>Keep extension boards and phone chargers out of reach and switched off when not in use</li><li>Ask an electrician to check that your house has a working RCCB and test it with its test button as the maker advises</li></ul>
+<h2>3. Windows, balconies and stairs</h2>
+<ul><li>Check window grills and balcony railings for loose bars or gaps a child can slip through</li><li>Move chairs, stools and beds away from windows and balcony walls</li><li>Fit a safety gate at the top and bottom of stairs for toddlers</li><li>Tie up or cut the loops of curtain and blind cords so they are out of reach</li></ul>
+<h2>4. Water around the house</h2>
+<ul><li>Keep the well covered with a strong, locked net or lid</li><li>Make sure the sump, septic tank chambers and overhead tank have secure lids</li><li>Empty buckets and tubs after use, as a small child can drown in very little water</li><li>Keep the bathroom door closed and the toilet lid down</li></ul>
+<h2>5. Chemicals and sharp things</h2>
+<ul><li>Store cleaning liquids, kerosene, pesticides and medicines in a high or locked cupboard</li><li>Never pour chemicals into soft drink or water bottles</li><li>Fit simple child locks on kitchen drawers holding knives</li><li>Put corner guards on glass tables and sharp furniture edges</li></ul>
+<h2>Safety note</h2>
+<p>No childproofing replaces adult supervision, especially near water, stairs and the kitchen. Do not do electrical work inside switch boards yourself, and switch off the MCB before anyone changes a socket. When drilling into walls to fix brackets, check for hidden wiring and pipes first. Keep the number of your nearest hospital handy.</p>
+<p>FixMate Kerala offers handyman services, including furniture and TV wall fixing, safety gates, grill checks and socket replacement, in North Paravur and nearby places.</p>
+""", "2026-12-27"),
 ]
