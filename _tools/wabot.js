@@ -102,7 +102,7 @@ async function takeSmart(c,k,ad){
  var tLoc='',tWork='',tName='';tm.forEach(function(b){var a=b.match(/(?:location|place|സ്ഥലം)\s*:\s*([^\n,]+)/i);if(a)tLoc=a[1].trim();var w=b.match(/works?\s*:\s*([\s\S]+?)(?:\n\s*\n|correct|ശരി|$)/i);if(w)tWork=w[1].trim();var nm=b.match(/(?:^|\n)\s*name\s*:\s*([^\n]+)/i);if(nm)tName=nm[1].trim();});
  var codes=(txt.match(/\b\d{1,2}\s*[a-z]\b/gi)||[]).map(function(x){return x.replace(/\s/g,'').toUpperCase();});
  if(tWork){for(var sv=1;sv<=22;sv++){(String(qr(String(sv))||'').split('\n')).forEach(function(l){var lm=l.match(/^\s*(\d{1,2}[a-z])\)\s*(.+)$/i);if(!lm)return;var en1=lm[2].split(/\s+\/\s+/)[0].trim().toLowerCase();if(en1.length>3&&tWork.toLowerCase().indexOf(en1)>=0)codes.push(lm[1].toUpperCase());});}}
- codes.filter(function(x,i,a){return a.indexOf(x)===i;}).forEach(function(cd){var sv2=+cd.slice(0,-1);if(sv2>=1&&sv2<=22&&qr(cd.toLowerCase()))addWork(s,{svc:sv2,code:cd});});
+ codes.filter(function(x,i,a){return a.indexOf(x)===i;}).forEach(function(cd){var sv2=+cd.slice(0,-1);var sb2=subOf({svc:sv2,code:cd});if(sv2>=1&&sv2<=22&&(sb2.en||sb2.ml))addWork(s,{svc:sv2,code:cd});});
  if(!(s.works&&s.works.length)&&tWork){var pw=parseText(tWork,tWork);addWork(s,{svc:pw.svc||null,text:tWork.slice(0,160)});}
  if(!(s.works&&s.works.length)&&p.svc)addWork(s,{svc:p.svc,code:p.code||null,text:(s.voice||txt).slice(0,160)});
  if(tLoc&&!hasPlace(s)){s.place=tLoc.slice(0,60);try{await checkPlace(s,tLoc,null);}catch(e){}if(!s.place)s.place=tLoc.slice(0,60);}
