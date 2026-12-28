@@ -110,7 +110,9 @@ async function takeSmart(c,k,ad){
  s.taken=1;s.askedPin=1;save();log('take: works '+(s.works||[]).map(workName).join(', ')+' | place '+(placeOf(s)||'?')+' | name '+(s.info||'?'));
  if(!(s.works&&s.works.length)){s.s=hasPlace(s)?'menu':'loc';save();return csend(c,s,hasPlace(s)?MENU:STARTQ);}
  if(!hasPlace(s)){s.s='loc';save();return csend(c,s,STARTQ);}
- if(!s.info){if(!s.bid){try{await saveBooking(c,s,true);lab(c,[LBL.added]);}catch(e){log('early booking error '+e);}}s.s='name';s.askedName=1;save();return csend(c,s,s.lang==='en'?'Thank you. Please send your name.':'നന്ദി. നിങ്ങളുടെ പേര് അയക്കാമോ?');}
+ if(!s.info){if(!s.bid){try{await saveBooking(c,s,true);lab(c,[LBL.added]);}catch(e){log('early booking error '+e);}}var pn='';try{var ct=c.contact||{};pn=String(ct.pushname||ct.name||ct.verifiedName||c.formattedTitle||'').trim();}catch(e){}if(!pn||/^[+\d\s()-]+$/.test(pn)||!/[a-z\u0D00-\u0D7F]{2,}/i.test(pn))pn='';
+ if(pn){s.pname=pn.slice(0,60);s.s='nameok';s.askedName=1;save();return send(c,s.lang==='en'?'Is your name *'+s.pname+'*?\nIf yes, send 1. If not, please send your correct name.':'നിങ്ങളുടെ പേര് *'+s.pname+'* എന്ന് തന്നെ അല്ലേ?\nശരിയാണെങ്കിൽ 1 അയക്കുക. അല്ലെങ്കിൽ ശരിയായ പേര് അയക്കുക.');}
+ s.s='name';s.askedName=1;save();return csend(c,s,s.lang==='en'?'Thank you. Please send your name.':'നന്ദി. നിങ്ങളുടെ പേര് അയക്കാമോ?');}
  return finish(c,s);
 }
 
@@ -366,6 +368,7 @@ async function onIn(m){
   if(/^\d{1,2}$/.test(n)&&+n>=1&&+n<=14)s.dist=+n;else if(distFromText(t))s.dist=distFromText(t);else s.place=t.slice(0,60);
   return afterLoc(chat,s);
  }
+ if(s.s==='nameok'){s.info=(n==='1'||/^(yes|ok|okay|correct|sari|shari|athe|ശരി|അതെ)\b/i.test(t))?s.pname:t.slice(0,80);save();log('name '+s.info+' '+k);return finish(chat,s);}
  if(s.s==='name'){return nameStep(chat,s,t,t,null);}
 }
 async function finish(chat,s){
@@ -437,7 +440,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v8.5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v8.6 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbottech').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open the technician chat first.');return;}var ph=phoneOf(c);if(isPartnerPhone(ph)&&!confirm('This number is already a partner. Ask the registration questions anyway?'))return;if(!confirm('Bot will treat '+(c.formattedTitle||'this chat')+' as a technician, read the old messages and ask only the missing registration questions. OK?'))return;var k=c.id._serialized;var pre=await techFromChat(c);await startTreg(c,k,pre,true);};
