@@ -831,4 +831,24 @@ ARTICLES_DAILY = [
 <p>No childproofing replaces adult supervision, especially near water, stairs and the kitchen. Do not do electrical work inside switch boards yourself, and switch off the MCB before anyone changes a socket. When drilling into walls to fix brackets, check for hidden wiring and pipes first. Keep the number of your nearest hospital handy.</p>
 <p>FixMate Kerala offers handyman services, including furniture and TV wall fixing, safety gates, grill checks and socket replacement, in North Paravur and nearby places.</p>
 """, "2026-12-27"),
+    ("wasp-bee-nest-near-house-safety-kerala",
+     "Wasp and Bee Nests Near the House: What to Do Safely",
+     "How to spot wasp and bee nests on sunshades, roofs, trees and window grills in Kerala homes during the dry months, what to do and not do, and when to call pest control.",
+     "pest-control", "/images/pest-control-north-paravur.jpg", """
+<p>In the dry months, many Kerala homes find a wasp (kadannal) nest under a sunshade, inside a window grill, on the roof eaves or in a tree near the gate. Sometimes a swarm of honey bees settles on a wall or a coconut tree. Most of these insects only sting when they feel their nest is in danger, but a disturbed nest can send many of them out at once. A little care keeps your family safe.</p>
+<div class="tip"><b>Quick tip:</b> check sunshades, the inside of window grills, the meter box, the motor shed and the area under the water tank once a week. A small new nest is much easier to deal with than a large one.</div>
+<h2>Where nests are usually found</h2>
+<ul><li>Under concrete sunshades and roof eaves</li><li>Inside window and gate grills that are rarely opened</li><li>In the meter box, motor shed and unused pipes</li><li>In coconut trees, mango trees and thick hedges</li><li>Inside false ceilings and roof gaps</li></ul>
+<h2>Signs to watch for</h2>
+<ul><li>Many wasps or bees flying in and out of one spot</li><li>A grey papery nest or a hanging cluster of bees</li><li>A loud buzzing near a wall, roof or tree</li><li>Insects coming into rooms through one window again and again</li></ul>
+<h2>What to do</h2>
+<ul><li>Keep children, older people and pets away from the area</li><li>Keep the nearby windows and doors closed</li><li>Warn neighbours, coconut climbers and workers before they go near the spot</li><li>Avoid using lawn cutters, grass trimmers or ladders close to the nest</li><li>For a honey bee swarm, wait a little. Swarms often move on by themselves within a day or two</li></ul>
+<h2>What not to do</h2>
+<ul><li>Do not hit, poke or throw stones at the nest</li><li>Do not try to burn the nest. Fire near the roof, wiring or a tree is dangerous</li><li>Do not spray water or household sprays on a large nest. This only makes the insects angry</li><li>Do not climb a ladder to remove a nest yourself. A sting while you are up high can make you fall</li></ul>
+<h2>Safety note</h2>
+<p>If someone is stung, move away from the nest calmly, remove any sting left in the skin by scraping it out, wash the area and use a cold pack. Get medical help at once if there are many stings, or if the person has swelling of the face or lips, difficulty breathing, dizziness or vomiting. People who are allergic to stings should stay well away from any nest.</p>
+<h2>When to call pest control</h2>
+<ul><li>The nest is large, high up or close to a door, window or walkway</li><li>The nest is inside a false ceiling, roof gap or meter box</li><li>The nest keeps coming back in the same place</li><li>Someone at home has a sting allergy or there are small children</li></ul>
+<p>FixMate Kerala offers pest control services, including safe removal of wasp nests, in North Paravur and nearby places.</p>
+""", "2026-12-28"),
 ]
