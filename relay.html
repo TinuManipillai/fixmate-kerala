@@ -29,6 +29,10 @@ window.addEventListener("message",async e=>{
     }catch(err){res={status:0,body:String(err)}}
     nv++;upd();e.source.postMessage({t:"fm-voice-res",id:d.id,res},e.origin);return;
   }
+  if(d.t==="fm-ai"){
+    try{const r=await sb.functions.invoke('fm-ai',{body:{chat:String(d.chat||'')}});if(r.error){let t='';try{t=await r.error.context.text()}catch(x){}res={error:t||String(r.error.message||r.error)};}else res=r.data;}catch(err){res={error:String(err)}}
+    nd++;upd();e.source.postMessage({t:"fm-ai-res",id:d.id,res},e.origin);return;
+  }
   if(d.t==="fm-src"){
     try{const t=await (await fetch('/wabot-src.txt?'+Date.now())).text();res={src:t};}catch(err){res={error:String(err)}}
     e.source.postMessage({t:"fm-src-res",id:d.id,res},e.origin);return;
