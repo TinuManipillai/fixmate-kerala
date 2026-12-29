@@ -15,9 +15,17 @@ sb.auth.getSession().then(({data})=>{document.getElementById('a').textContent=da
 const OK_TABLES=['bookings','partners','technicians'];
 function upd(){document.getElementById('s').textContent='Voice notes converted: '+nv+'. Dashboard actions: '+nd+'. Keep this tab open.';}
 const done=new Map();
+let botWin=null,botSeen=0;const bc=new BroadcastChannel('fmbot');
+bc.onmessage=ev=>{const d=ev.data||{};
+  if(d.t==='ping'){if(botWin&&!botWin.closed&&Date.now()-botSeen<120000)bc.postMessage({t:'pong'});return;}
+  if(d.t==='send'){if(!botWin||botWin.closed||Date.now()-botSeen>120000){return;}try{botWin.postMessage({t:'fm-send',id:d.id,phone:d.phone,text:d.text},'https://web.whatsapp.com');}catch(err){bc.postMessage({t:'send-res',id:d.id,res:{ok:false,error:String(err)}});}}
+};
 window.addEventListener("message",async e=>{
   if(e.origin!=="https://web.whatsapp.com")return;
+  botWin=e.source;botSeen=Date.now();
   const d=e.data||{};let res;
+  if(d.t==='fm-hello')return;
+  if(d.t==='fm-send-res'){bc.postMessage({t:'send-res',id:d.id,res:d.res});nd++;upd();return;}
   if(d.id&&done.has(d.id)){const v=done.get(d.id);if(v)e.source.postMessage(v,e.origin);return;}
   if(d.id)done.set(d.id,null);
   const _post=e.source.postMessage.bind(e.source);e={origin:e.origin,data:d,source:{postMessage:(v,o)=>{if(d.id)done.set(d.id,v);_post(v,o);}}};
