@@ -18,7 +18,7 @@ const done=new Map();
 let botWin=null,botSeen=0;const bc=new BroadcastChannel('fmbot');
 bc.onmessage=ev=>{const d=ev.data||{};
   if(d.t==='ping'){if(botWin&&!botWin.closed&&Date.now()-botSeen<120000)bc.postMessage({t:'pong'});return;}
-  if(d.t==='send'){if(!botWin||botWin.closed||Date.now()-botSeen>120000){return;}try{botWin.postMessage({t:'fm-send',id:d.id,phone:d.phone,text:d.text},'https://web.whatsapp.com');}catch(err){bc.postMessage({t:'send-res',id:d.id,res:{ok:false,error:String(err)}});}}
+  if(d.t==='send'){if(!botWin||botWin.closed||Date.now()-botSeen>120000){return;}try{botWin.postMessage({t:'fm-send',id:d.id,phone:d.phone,text:d.text,media:d.media||[]},'https://web.whatsapp.com');}catch(err){bc.postMessage({t:'send-res',id:d.id,res:{ok:false,error:String(err)}});}}
 };
 window.addEventListener("message",async e=>{
   if(e.origin!=="https://web.whatsapp.com")return;
@@ -36,6 +36,13 @@ window.addEventListener("message",async e=>{
       res={status:r.status,body:await r.text()};
     }catch(err){res={status:0,body:String(err)}}
     nv++;upd();e.source.postMessage({t:"fm-voice-res",id:d.id,res},e.origin);return;
+  }
+  if(d.t==="fm-media"){
+    try{const ext=(String(d.mime||'').split('/')[1]||'bin').split(';')[0].replace('jpeg','jpg');const path='bookings/'+d.bid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
+      const up=await sb.storage.from('job-media').upload(path,new Blob([d.buf],{type:d.mime||'application/octet-stream'}),{contentType:d.mime||undefined});if(up.error)throw new Error(up.error.message);
+      const cur=await sb.from('bookings').select('media').eq('id',d.bid).limit(1);const L=((cur.data&&cur.data[0]&&cur.data[0].media)||[]).concat([{path,kind:d.kind,msg:d.msg,chat:d.chat,at:new Date().toISOString(),caption:d.caption||''}]);
+      const u=await sb.from('bookings').update({media:L}).eq('id',d.bid);if(u.error)throw new Error(u.error.message);res={ok:true,path};}catch(err){res={error:String(err.message||err)}}
+    nd++;upd();e.source.postMessage({t:"fm-media-res",id:d.id,res},e.origin);return;
   }
   if(d.t==="fm-ai"){
     try{const r=await sb.functions.invoke('fm-ai',{body:{chat:String(d.chat||'')}});if(r.error){let t='';try{t=await r.error.context.text()}catch(x){}res={error:t||String(r.error.message||r.error)};}else res=r.data;}catch(err){res={error:String(err)}}
