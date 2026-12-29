@@ -17,12 +17,12 @@ Deno.serve(async (req) => {
     let url = "", headers: Record<string, string> = { "Content-Type": "application/json" }, body: Record<string, unknown>;
     const messages = [{ role: "system", content: SYS }, { role: "user", content: text }];
     if (okey) { url = "https://api.openai.com/v1/chat/completions"; headers.Authorization = `Bearer ${okey}`; body = { model: "gpt-4o-mini", messages, temperature: 0, response_format: { type: "json_object" } }; }
-    else if (skey) { url = "https://api.sarvam.ai/v1/chat/completions"; headers["api-subscription-key"] = skey; body = { model: "sarvam-105b", messages, temperature: 0 }; }
+    else if (skey) { url = "https://api.sarvam.ai/v1/chat/completions"; headers["api-subscription-key"] = skey; body = { model: "sarvam-105b", messages, temperature: 0, max_tokens: 4000, reasoning_effort: "low" }; }
     else return J({ error: "No AI key set (OPENAI_API_KEY or SARVAM_API_KEY)" }, 500);
     const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return J({ error: JSON.stringify(j).slice(0, 300) }, 502);
-    const out = String(j.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "");
+    const msg = j.choices?.[0]?.message || {}; let out = String(msg.content || "").replace(/<think>[\s\S]*?<\/think>/g, ""); if (out.indexOf("{") < 0) out = String(msg.reasoning_content || msg.reasoning || "") + " " + out; out = out.replace(/<think>[\s\S]*?(<\/think>|$)/g, (m) => m.slice(-1500));
     const a = out.indexOf("{"), b = out.lastIndexOf("}"); const m = a >= 0 && b > a ? [out.slice(a, b + 1)] : null;
     if (!m) return J({ error: "no json", raw: out.slice(0, 300) }, 502);
     return J({ provider: okey ? "openai" : "sarvam", ...JSON.parse(m[0]) });

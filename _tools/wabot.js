@@ -99,7 +99,7 @@ setInterval(hello,30000);setTimeout(hello,3000);
 /* v8.7: AI reads the whole chat (texts, voice notes, team lines), confirms work, place and name with the customer */
 var AIQ={work:{ml:"ഏത് ജോലിയാണ് വേണ്ടത്? ചുരുക്കി എഴുതുക, അല്ലെങ്കിൽ വോയ്സ് നോട്ട് അയക്കുക.",en:"What work do you need? Please type it in short, or send a voice note."},place:{ml:"ജോലി ചെയ്യേണ്ട സ്ഥലം ഏതാണ്? സ്ഥലപ്പേരോ പിൻകോഡോ അയക്കുക, അല്ലെങ്കിൽ ലൊക്കേഷൻ ഷെയർ ചെയ്യുക.",en:"Where is the work? Please send the place name or pincode, or share your location."},fix:{ml:"ശരിയായ വിവരം ഇവിടെ അയക്കുക. എഴുതുകയോ വോയ്സ് നോട്ട് അയക്കുകയോ ചെയ്യാം.",en:"Please send the correct details here. You can type or send a voice note."}};
 function aiSum(s){var w=(s.works||[]).map(function(x){return s.lang==='en'?(x.text||workName(x)):(x.ml||workNameMl(x)||x.text);}).join(', '),pl=placeOf(s),nm=s.info||s.pname||'';
- return s.lang==='en'?"From your messages we understood:\nWork : "+w+"\nPlace : "+pl+(nm?"\nName : "+nm:"")+"\nIs this correct?\n1) Yes\n2) No":"നിങ്ങൾ പറഞ്ഞത് ഇങ്ങനെയാണ് മനസ്സിലായത്:\nജോലി : "+w+"\nസ്ഥലം : "+pl+(nm?"\nപേര് : "+nm:"")+"\nഇത് ശരിയാണോ?\n1) ശരി\n2) അല്ല";}
+ return s.lang==='en'?"From your messages we understood:\nWork : "+w+(s.sqft?"\nArea : "+s.sqft+" sq ft":"")+"\nPlace : "+pl+(nm?"\nName : "+nm:"")+"\nIs this correct?\n1) Yes\n2) No":"നിങ്ങൾ പറഞ്ഞത് ഇങ്ങനെയാണ് മനസ്സിലായത്:\nജോലി : "+w+(s.sqft?"\nവിസ്തീർണം : "+s.sqft+" സ്ക്വയർ ഫീറ്റ്":"")+"\nസ്ഥലം : "+pl+(nm?"\nപേര് : "+nm:"")+"\nഇത് ശരിയാണോ?\n1) ശരി\n2) അല്ല";}
 async function aiTake(c,k,s){
  var t0=Date.now()/1000-7*86400,ms=c.msgs.getModelsArray().filter(function(m){return m.t>t0;}),L=[];s.vt=s.vt||{};
  for(var i=0;i<ms.length;i++){var m=ms[i],who=m.id.fromMe?'TEAM: ':'CUSTOMER: ';
@@ -120,12 +120,15 @@ async function aiTake(c,k,s){
  var miss=!(s.works&&s.works.length)?'work':(!hasPlace(s)?'place':'');
  s.aiAsks=(s.aiAsks||0)+1;if(s.aiAsks>4){await toTeam(c,s,k,phoneOf(c),true);return true;}
  if(miss){s.s='aiask';save();await send(c,AIQ[miss][s.lang==='en'?'en':'ml']);return true;}
+ s.aiFlow=1;if(!s.sqft&&!s.sqAsked&&(s.works||[]).some(function(w){return w.svc===3&&String(w.code||'').toUpperCase()==='3A';})){s.sqAsked=1;s.s='sqft';save();await send(c,s.lang==='en'?'What is the approximate area of the house in square feet? (for example: 1200)':'വീടിന്റെ ഏകദേശ വിസ്തീർണം എത്ര സ്ക്വയർ ഫീറ്റ് ആണ്? (ഉദാഹരണം: 1200)');return true;}
  s.s='aiok';save();await send(c,aiSum(s));return true;}
-async function takeSmart(c,k,ad){
+var OLDST={};
+async function takeSmart(c,k,ad){OLDST[k]=st[k]?JSON.parse(JSON.stringify(st[k])):{};
  try{var LE=R('WAWebChatLoadMessages');for(var li=0;li<4;li++){await LE.loadEarlierMsgs(c);}}catch(e){}
  var t0=Date.now()/1000-7*86400;var ins=c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.t>t0;});
  var txt=ins.filter(function(m){return m.type==='chat'&&!/^(hi,? i am interested in your service|hi fixmate kerala,? (i need a home service|i saw your ad))/i.test(String(m.body||'').trim());}).map(function(m){return String(m.body||'');}).join(' \n ');
  var s={s:'loc',lang:(txt&&!MLC.test(txt)&&/[a-z]{3,}/i.test(txt))?'en':'ml',ts:Date.now(),last:Date.now(),ad:ad};st[k]=s;
+ var o0=OLDST[k]||{};['place','area','np','dist','pincode','lat','lng','info','urgent','bid','booking','photo','sqft','vt','pname'].forEach(function(f){if(o0[f]!=null&&o0[f]!=='')s[f]=o0[f];});if(o0.lang)s.lang=o0.lang;if(o0.works&&o0.works.length)s.works=o0.works.slice();
  s.taken=1;save();try{var aiDone=await aiTake(c,k,s);if(aiDone)return;}catch(e){log('ai error '+e);}
  var p=parseText(txt,txt),en=txt,ml=txt;
  {var vs=ins.filter(function(m){return m.type==='ptt'||m.type==='audio';}).slice(-8);for(var i=0;i<vs.length;i++){var v=await voiceText(vs[i]);if(v){s.voice=((s.voice?s.voice+' | ':'')+(v.ml||v.en)).slice(0,600);en+=' '+v.en;ml+=' '+v.ml;}}if(s.voice){p=parseText(en,ml);if(!txt)s.lang=MLC.test(ml)?'ml':'en';}}
@@ -418,7 +421,7 @@ async function onIn(m){
   return afterLoc(chat,s);
  }
  if(s.s==='nameok'){s.info=(n==='1'||/^(yes|ok|okay|correct|sari|shari|athe|ശരി|അതെ)\b/i.test(t))?s.pname:t.slice(0,80);save();log('name '+s.info+' '+k);return finish(chat,s);}
- if(s.s==='sqft'){var sq=(t.replace(/,/g,'').match(/\d{3,5}/)||[])[0];s.sqft=sq||t.slice(0,40);save();log('sqft '+s.sqft+' '+k);return afterSq(chat,s);}
+ if(s.s==='sqft'){var sq=(t.replace(/,/g,'').match(/\d{3,5}/)||[])[0];s.sqft=sq||t.slice(0,40);save();log('sqft '+s.sqft+' '+k);if(s.aiFlow){s.s='aiok';save();return send(chat,aiSum(s));}return afterSq(chat,s);}
  if(s.s==='name'){return nameStep(chat,s,t,t,null);}
 }
 async function tinuAlert(chat,s,no){try{var tc=await chatFor(TINU);if(!tc)return;var ph=phoneOf(chat),nm=s.info||s.pname||((chat.contact&&(chat.contact.pushname||chat.contact.name))||'');var w=(s.works||[]).map(function(x,i){return (i+1)+') '+workName(x)+(x.text&&x.text!==workName(x)?' ('+x.text+')':'');}).join('\n');
@@ -492,7 +495,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v9.0 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v9.1 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbottech').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open the technician chat first.');return;}var ph=phoneOf(c);if(isPartnerPhone(ph)&&!confirm('This number is already a partner. Ask the registration questions anyway?'))return;if(!confirm('Bot will treat '+(c.formattedTitle||'this chat')+' as a technician, read the old messages and ask only the missing registration questions. OK?'))return;var k=c.id._serialized;var pre=await techFromChat(c);await startTreg(c,k,pre,true);};
