@@ -85,6 +85,7 @@ var T={confirm:function(w,pl){return "From your message we understood:\nWork : "
  notund:"Sorry, we did not understand. Please reply with the number only (for example: 1). To talk to our team, send 99.\n\nക്ഷമിക്കണം, മനസ്സിലായില്ല. താഴെയുള്ള ലിസ്റ്റിൽ നിന്ന് നമ്പർ മാത്രം അയക്കുക (ഉദാഹരണം: 1). ഞങ്ങളുടെ ടീമുമായി സംസാരിക്കാൻ 99 അയക്കുക."};
 function addWork(s,w){s.works=s.works||[];if(w&&PREFILL.test(String(w.text||'').trim()))w.text='';if(w&&(w.svc||w.text)){var ex=w.svc&&s.works.find(function(o){return o.svc===w.svc&&!o.code;});if(ex){if(w.code)ex.code=w.code;if(w.text&&!ex.text)ex.text=w.text;}else s.works.push({svc:w.svc||null,code:w.code||null,text:w.text||''});}s.cur=null;}
 async function askMore(chat,s){if(s.queue&&s.queue.length){var nx=s.queue.shift();save();return startPick(chat,s,nx);}return afterMore(chat,s);} /* v7.6: no 'any other work?' step, location asked right after the work */
+function codesIn(t){var out=[],re=/(\d{1,2})\s*[-.)_]?\s*([a-z])(?![a-z])/gi,m;while((m=re.exec(String(t||''))))if(+m[1]>=1&&+m[1]<=22){var c=m[1]+m[2].toUpperCase();if(qr(c.toLowerCase())&&out.indexOf(c)<0)out.push(c);}return out;}
 async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return csend(chat,s,T.other);}s.cur={svc:x};s.s='sub';save();if(x===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(String(x)));log('sub-menu '+x+' '+chat.id._serialized);}
 
 /* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
@@ -131,6 +132,7 @@ async function aiTake(c,k,s){
  if(!a||a.error||a.svc===undefined){log('ai no result '+JSON.stringify(a||{}).slice(0,150));return false;}
  if(a.is_technician&&!(s.works&&s.works.length)){log('ai: technician '+k);await startTreg(c,k);return true;}
  s.works=[];var sv=+a.svc||0,cd=String(a.code||'').toUpperCase().replace(/\s/g,'');if(cd&&!(sv>=1&&sv<=22&&(subOf({svc:sv,code:cd}).en)))cd='';
+ L.filter(function(x){return /^CUSTOMER: /.test(x)&&x.length<90;}).forEach(function(x){codesIn(x.slice(10)).forEach(function(c){var sv3=parseInt(c,10);var ex=s.works.find(function(o){return o.svc===sv3&&(!o.code||o.code===c);});if(ex){ex.code=c;}else s.works.push({svc:sv3,code:c,text:''});});});
  if(sv>=1&&sv<=22)s.works.push({svc:sv,code:cd||null,text:String(a.work_en||'').slice(0,160),ml:String(a.work_ml||'').slice(0,160)});else if(a.work_en||a.work_ml)s.works.push({svc:null,code:null,text:String(a.work_en||a.work_ml).slice(0,160),ml:String(a.work_ml||'').slice(0,160)});
  if(a.urgent)s.urgent=1;if(a.name)s.info=String(a.name).slice(0,80);
  if(!s.info&&!s.pname){try{var ct=c.contact||{},pn=String(ct.pushname||ct.name||ct.verifiedName||'').trim();if(pn&&!/^[+\d\s()-]+$/.test(pn)&&/[a-z\u0D00-\u0D7F]{2,}/i.test(pn))s.pname=pn.slice(0,60);}catch(e){}}
@@ -162,7 +164,7 @@ async function takeSmart(c,k,ad){OLDST[k]=st[k]?JSON.parse(JSON.stringify(st[k])
  /* v8.5: use menu codes the customer sent and the team's own Location / Works / Name lines */
  var tm=c.msgs.getModelsArray().filter(function(m){return m.id.fromMe&&m.t>t0&&m.type==='chat';}).map(function(m){return String(m.body||'');});
  var tLoc='',tWork='',tName='';tm.forEach(function(b){var a=b.match(/(?:location|place|സ്ഥലം)\s*:\s*([^\n,]+)/i);if(a)tLoc=a[1].trim();var w=b.match(/works?\s*:\s*([\s\S]+?)(?:\n\s*\n|correct|ശരി|$)/i);if(w)tWork=w[1].trim();var nm=b.match(/(?:^|\n)\s*name\s*:\s*([^\n]+)/i);if(nm)tName=nm[1].trim();});
- var codes=(txt.match(/\b\d{1,2}\s*[a-z]\b/gi)||[]).map(function(x){return x.replace(/\s/g,'').toUpperCase();});
+ var codes=(txt.match(/\b\d{1,2}\s*[-.)_]?\s*[a-z]\b/gi)||[]).map(function(x){return x.replace(/[\s\-.)_]/g,'').toUpperCase();});
  if(tWork){for(var sv=1;sv<=22;sv++){(String(qr(String(sv))||'').split('\n')).forEach(function(l){var lm=l.match(/^\s*(\d{1,2}[a-z])\)\s*(.+)$/i);if(!lm)return;var en1=lm[2].split(/\s+\/\s+/)[0].trim().toLowerCase();if(en1.length>3&&tWork.toLowerCase().indexOf(en1)>=0)codes.push(lm[1].toUpperCase());});}}
  codes.filter(function(x,i,a){return a.indexOf(x)===i;}).forEach(function(cd){var sv2=+cd.slice(0,-1);var sb2=subOf({svc:sv2,code:cd});if(sv2>=1&&sv2<=22&&(sb2.en||sb2.ml))addWork(s,{svc:sv2,code:cd});});
  if(!(s.works&&s.works.length)&&tWork){var pw=parseText(tWork,tWork);addWork(s,{svc:pw.svc||null,text:tWork.slice(0,160)});}
@@ -439,6 +441,7 @@ async function onIn(m){
   if(n==='2'){s.s='menu';save();await csend(chat,s,MENU);return;}
   return understood(chat,s,t,t,t);
  }
+ if((s.s==='menu'||s.s==='sub')&&t.length<80){var cz=codesIn(t);if(cz.length&&t.replace(/(\d{1,2})\s*[-.)_]?\s*([a-z])(?![a-z])/gi,'').replace(/[\s,.&/+\-]|and/gi,'')===''){if(cz.length===1&&s.s==='sub'){s.cur=s.cur||{};s.cur.code=cz[0];save();await csend(chat,s,qr(cz[0].toLowerCase()));return;}cz.forEach(function(c){addWork(s,{svc:parseInt(c,10),code:c});});log('codes '+cz.join(',')+' '+k);return askMore(chat,s);}}
  if(s.s==='menu'){
   var picks=(t.match(/\d{1,2}/g)||[]).map(Number).filter(function(x,i,a){return x>=1&&x<=23&&a.indexOf(x)===i;});
   if(picks.length>1&&/^[\d\s,.&/+-]+$/.test(t)){s.queue=picks.slice(1);save();return startPick(chat,s,picks[0]);}
@@ -560,7 +563,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v10.5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v10.6 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbotbook').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}var s=st[k];
  if(s&&s.bid){await mediaFlush(c,s);alert('Booking already saved: '+(s.booking||'')+'. Customer photos and videos from this chat are now saved to it.');return;}
