@@ -120,7 +120,7 @@ function aiSum(s){var w=(s.works||[]).map(function(x){return s.lang==='en'?(x.te
 async function aiTake(c,k,s){
  var t0=Date.now()/1000-7*86400,ms=c.msgs.getModelsArray().filter(function(m){return m.t>t0;}),L=[];s.vt=s.vt||{};
  for(var i=0;i<ms.length;i++){var m=ms[i],who=m.id.fromMe?'TEAM: ':'CUSTOMER: ';
-  if(m.type==='chat'){var b=String(m.body||'').trim();if(!b)continue;if(!m.id.fromMe&&PREFILL.test(b))continue;L.push(who+(m.id.fromMe?b.replace(/\s+/g,' ').slice(0,260):b.slice(0,500)));}
+  if(m.type==='chat'){var b=String(m.body||'').trim();if(!b)continue;if(!m.id.fromMe&&PREFILL.test(b))continue;L.push(who+(m.id.fromMe?b.replace(/\s+/g,' ').slice(0,/\n\s*\d{1,2}\s*[).]/.test(b)?1500:300):b.slice(0,500)));}
   else if(!m.id.fromMe&&(m.type==='ptt'||m.type==='audio')){var id=m.id._serialized;if(!(id in s.vt)){var v=await voiceText(m);s.vt[id]=v?(v.ml||v.en):'';}if(s.vt[id])L.push('CUSTOMER (voice note): '+s.vt[id]);}
   else if(!m.id.fromMe&&m.type==='location'){L.push('CUSTOMER: (shared location pin)');s.pin={lat:m.lat,lng:m.lng};}}
  if(!L.some(function(x){return /^CUSTOMER/.test(x);}))return false;
@@ -132,6 +132,8 @@ async function aiTake(c,k,s){
  if(a.urgent)s.urgent=1;if(a.name)s.info=String(a.name).slice(0,80);
  if(!s.info&&!s.pname){try{var ct=c.contact||{},pn=String(ct.pushname||ct.name||ct.verifiedName||'').trim();if(pn&&!/^[+\d\s()-]+$/.test(pn)&&/[a-z\u0D00-\u0D7F]{2,}/i.test(pn))s.pname=pn.slice(0,60);}catch(e){}}
  if(s.pin){try{await checkPlace(s,'',s.pin);}catch(e){}}
+ var distOnly=a.place&&(/^(ernakulam|എറണാകുളം|kerala)$/i.test(String(a.place).trim())||DISTS.some(function(x){return x&&String(x).toLowerCase()===String(a.place).trim().toLowerCase();}));
+ if(distOnly&&(s.area||s.np||(s.place&&!/^(ernakulam|എറണാകുളം)$/i.test(s.place)))){a.place='';}
  if(a.place){var ap=String(a.place).slice(0,60);s.place=ap;try{await checkPlace(s,a.place+(a.district?', '+a.district:''),null);}catch(e){}s.place=ap;}else if(s.area&&s.place&&/^(ernakulam|എറണാകുളം)$/i.test(s.place.trim())){delete s.place;}
  s.askedPin=1;s.taken=1;save();log('ai: '+JSON.stringify(a).slice(0,200));
  var miss=!(s.works&&s.works.length)?'work':(!hasPlace(s)?'place':'');
@@ -553,7 +555,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v10.2 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v10.3 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbotbook').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}var s=st[k];
  if(s&&s.bid){await mediaFlush(c,s);alert('Booking already saved: '+(s.booking||'')+'. Customer photos and videos from this chat are now saved to it.');return;}
