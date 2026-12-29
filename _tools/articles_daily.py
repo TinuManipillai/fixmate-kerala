@@ -851,4 +851,24 @@ ARTICLES_DAILY = [
 <ul><li>The nest is large, high up or close to a door, window or walkway</li><li>The nest is inside a false ceiling, roof gap or meter box</li><li>The nest keeps coming back in the same place</li><li>Someone at home has a sting allergy or there are small children</li></ul>
 <p>FixMate Kerala offers pest control services, including safe removal of wasp nests, in North Paravur and nearby places.</p>
 """, "2026-12-28"),
+    ("roof-gutter-terrace-drain-cleaning-dry-leaves-kerala",
+     "Roof Gutters and Terrace Drains: Clearing Dry Leaves Safely",
+     "Why dry leaves block roof gutters and terrace drain pipes in Kerala homes during the dry months, how to clear them safely, and when to call a handyman.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>From December to March, mango, jackfruit, coconut and other trees around Kerala homes drop a lot of dry leaves. Many of them end up in roof gutters, on the terrace and inside the mouth of the drain pipes. Because there is no rain, nobody notices. Then the first summer shower comes, water cannot flow away, and it spills over the walls, stands on the terrace or seeps through the roof. The dry season is the easiest time to clear this.</p>
+<div class="tip"><b>Quick tip:</b> after clearing a drain pipe, pour a bucket of water into the top. If the water comes out quickly at the bottom, the pipe is clear. If it backs up, there is still a block inside.</div>
+<h2>Why blocked gutters and drains are a problem</h2>
+<ul><li>Water overflows and runs down the walls, causing damp patches and peeling paint</li><li>Water stands on the terrace and slowly finds cracks, leading to roof leaks</li><li>Wet leaves rot and hold water where mosquitoes breed</li><li>Heavy, wet gutters can sag or pull away from the roof edge</li></ul>
+<h2>Places to check</h2>
+<ul><li>Roof gutters along sloping tiled or sheet roofs</li><li>The terrace floor, especially the corners and the area near the drain outlet</li><li>The mouth and grating of each terrace drain pipe</li><li>Sunshade tops and the joints where the gutter meets the down pipe</li><li>The bottom of each down pipe, where it meets the ground drain</li></ul>
+<h2>How to clear them</h2>
+<ul><li>Sweep the terrace and collect the leaves in a bag, do not push them into the drain</li><li>Remove leaves from gutters by hand with gloves or with a small scoop</li><li>Clean the drain grating and fit a mesh or dome cover if it is missing</li><li>Flush each pipe with water and check that it flows freely</li><li>Look for cracked gutters, loose clamps and broken pipe joints while you are there</li></ul>
+<h2>Prevent it next time</h2>
+<ul><li>Fit leaf guard mesh over open gutters under big trees</li><li>Trim branches that hang over the roof, using a trained person</li><li>Sweep the terrace once every week or two during the dry months</li></ul>
+<h2>Safety note</h2>
+<p>Do not climb a ladder alone, and always have someone hold it at the bottom. Keep the ladder and any rod well away from overhead electric lines. Do not walk on old tiled roofs, asbestos or metal sheets, as they can break or be slippery. Wear gloves, because gutters can hide broken glass, nails, snakes or wasp nests. Avoid working on the roof in the hot midday sun.</p>
+<h2>When to call a handyman</h2>
+<ul><li>The gutter is high up or can only be reached from the roof</li><li>The drain pipe stays blocked after flushing</li><li>The gutter is sagging, cracked or leaking at the joints</li><li>You need leaf guards or new drain covers fitted</li></ul>
+<p>FixMate Kerala offers handyman services, including gutter and terrace drain cleaning and small repairs, in North Paravur and nearby places.</p>
+""", "2026-12-29"),
 ]
