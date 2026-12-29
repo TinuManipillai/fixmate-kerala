@@ -4,6 +4,7 @@
    Voice notes from customers: converted to text, bot confirms the work and place with the customer. Technician replies Okay to the rules: marked Confirmed in Partners. Lists: Work added (booking saved, number sent to customer), Action needed (team must reply). Uses quick replies 1..22, 15a, loc, ekm, ekmotherarea, District, Jointechnician. */
 (function(){
 if(window.fmBot&&window.fmBot.on){alert('FixMate bot is already running.');return;}
+var GEN=(window.fmBotGen=(window.fmBotGen||0)+1);function live(){return GEN===window.fmBotGen&&window.fmBot&&window.fmBot.on;}
 var R=window.require; if(!R){alert('Open web.whatsapp.com first and wait until chats load.');return;}
 var C,S,W;try{C=R('WAWebCollections');S=R('WAWebSendTextMsgChatAction');W=R('WAWebWidFactory');}catch(e){alert('WhatsApp is still loading. Try again in a few seconds.');return;}
 var TINU='919003545783';
@@ -89,7 +90,7 @@ async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return
 /* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
 /* v9.2: 8 pm reminder (India time) for work scheduled tomorrow, to customer and technician */
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-async function remindLoop(){try{var now=new Date(Date.now()+5.5*3600e3),h=now.getUTCHours();if(h<20)return;
+async function remindLoop(){if(!live())return;try{var now=new Date(Date.now()+5.5*3600e3),h=now.getUTCHours();if(h<20)return;
  var tm=new Date(now.getTime()+86400e3),tds=tm.toISOString().slice(0,10),dl=tm.getUTCDate()+' '+MON[tm.getUTCMonth()];
  var r=await db('select','bookings',{select:'id,order_no,name,customer_name,phone,area,address,details,partner_name,preferred_date,preferred_time,lang,notes,items,status',match:{status:'Work scheduled',preferred_date:tds}});
  var L=(r&&r.data)||[];for(var i=0;i<L.length;i++){var b=L[i];var tag='Reminder sent for '+tds;if(String(b.notes||'').indexOf(tag)>=0||!b.partner_name)continue;
@@ -107,13 +108,13 @@ async function remindLoop(){try{var now=new Date(Date.now()+5.5*3600e3),h=now.ge
  }catch(e){log('reminder error '+e);}}
 setInterval(remindLoop,15*60e3);setTimeout(remindLoop,60e3);
 /* v8.8: send messages typed in the dashboard from this tab (no new WhatsApp tab, so the bot keeps running) */
-var sentIds={};
-window.addEventListener('message',async function(e){var d=e.data||{};if(d.t!=='fm-send'||e.origin!=='https://fixmatekerala.com'||!d.id)return;if(sentIds[d.id])return;sentIds[d.id]=1;var res={ok:false};
+window.__fmSentIds=window.__fmSentIds||{};var sentIds=window.__fmSentIds;
+window.addEventListener('message',async function(e){var d=e.data||{};if(d.t!=='fm-send'||e.origin!=='https://fixmatekerala.com'||!d.id)return;if(!live())return;if(sentIds[d.id])return;sentIds[d.id]=1;var res={ok:false};
  try{var ph=String(d.phone||'').replace(/\D/g,'');if(ph.length===10)ph='91'+ph;var chat=C.Chat.getModelsArray().find(function(x){var ct=x.contact||{};return String((ct.phoneNumber&&ct.phoneNumber.user)||x.id.user)===ph;});
   if(!chat){var W=R('WAWebWidFactory').createWid(ph+'@c.us');var fr=await R('WAWebFindChatAction').findOrCreateLatestChat(W);chat=fr&&(fr.chat||fr);}
   await S.sendTextMsgToChat(chat,String(d.text||''));var nf=0;if(d.media&&d.media.length){await new Promise(function(r){setTimeout(r,1500);});nf=await fwdMedia(d.media,chat);}res={ok:true,media:nf};log('dashboard message sent to '+ph+(nf?' with '+nf+' media':''));}catch(err){res={ok:false,error:String(err).slice(0,200)};log('dashboard send error '+err);}
  try{e.source.postMessage({t:'fm-send-res',id:d.id,res:res},e.origin);}catch(x){}});
-function hello(){try{if(!relay||relay.closed)openRelay();if(relay)relay.postMessage({t:'fm-hello'},'https://fixmatekerala.com');}catch(e){}}
+function hello(){if(!live())return;try{if(!relay||relay.closed)openRelay();if(relay)relay.postMessage({t:'fm-hello'},'https://fixmatekerala.com');}catch(e){}}
 setInterval(hello,30000);setTimeout(hello,3000);
 /* v8.7: AI reads the whole chat (texts, voice notes, team lines), confirms work, place and name with the customer */
 var AIQ={work:{ml:"ഏത് ജോലിയാണ് വേണ്ടത്? ചുരുക്കി എഴുതുക, അല്ലെങ്കിൽ വോയ്സ് നോട്ട് അയക്കുക.",en:"What work do you need? Please type it in short, or send a voice note."},place:{ml:"ജോലി ചെയ്യേണ്ട സ്ഥലം ഏതാണ്? സ്ഥലപ്പേരോ പിൻകോഡോ അയക്കുക, അല്ലെങ്കിൽ ലൊക്കേഷൻ ഷെയർ ചെയ്യുക.",en:"Where is the work? Please send the place name or pincode, or share your location."},fix:{ml:"ശരിയായ വിവരം ഇവിടെ അയക്കുക. എഴുതുകയോ വോയ്സ് നോട്ട് അയക്കുകയോ ചെയ്യാം.",en:"Please send the correct details here. You can type or send a voice note."}};
@@ -559,7 +560,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v10.4 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v10.5 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbotbook').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}var s=st[k];
  if(s&&s.bid){await mediaFlush(c,s);alert('Booking already saved: '+(s.booking||'')+'. Customer photos and videos from this chat are now saved to it.');return;}
