@@ -87,6 +87,23 @@ async function askMore(chat,s){if(s.queue&&s.queue.length){var nx=s.queue.shift(
 async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return csend(chat,s,T.other);}s.cur={svc:x};s.s='sub';save();if(x===3)await csend(chat,s,DCRATE);await csend(chat,s,qr(String(x)));log('sub-menu '+x+' '+chat.id._serialized);}
 
 /* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
+/* v9.2: 8 pm reminder (India time) for work scheduled tomorrow, to customer and technician */
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+async function remindLoop(){try{var now=new Date(Date.now()+5.5*3600e3),h=now.getUTCHours();if(h<20)return;
+ var tm=new Date(now.getTime()+86400e3),tds=tm.toISOString().slice(0,10),dl=tm.getUTCDate()+' '+MON[tm.getUTCMonth()];
+ var r=await db('select','bookings',{select:'id,order_no,name,customer_name,phone,area,address,details,partner_name,preferred_date,preferred_time,lang,notes,items,status',match:{status:'Work scheduled',preferred_date:tds}});
+ var L=(r&&r.data)||[];for(var i=0;i<L.length;i++){var b=L[i];var tag='Reminder sent for '+tds;if(String(b.notes||'').indexOf(tag)>=0||!b.partner_name)continue;
+  var p=(partners||[]).find(function(x){return x.company===b.partner_name||x.contact===b.partner_name;});if(!p||!p.phone){log('reminder: technician not found for '+b.order_no);continue;}
+  var tn=String(p.contact||p.company||'').trim(),tph=String(p.phone).replace(/\D/g,'').slice(-10),cph=String(b.phone||'').replace(/\D/g,'').slice(-10);
+  var wk=(b.items&&b.items.length?b.items.map(function(x){return String(x.name||'').replace(/^[^-]*-\s*/,'');}).filter(Boolean).join(', '):'')||String(b.name||'').replace(/^URGENT\s+/,'');
+  var pl=String(b.area||'').trim()||'-',tmL=b.preferred_time?String(b.preferred_time):'',id='Work ID : '+b.order_no;
+  var cm=b.lang==='en'?[id,'Hello, this is FixMate Kerala. Our technician will come tomorrow ('+dl+') for your work.','Work : '+wk,'Technician : '+tn+', '+tph].concat(tmL?['Time : '+tmL]:[]).concat(['If there is any change, please let us know here.']):[id,'നമസ്കാരം, FixMate Kerala-യിൽ നിന്നാണ്. നാളെ ('+dl+') നിങ്ങളുടെ ജോലിക്ക് ഞങ്ങളുടെ ടെക്നീഷ്യൻ വരും.','ജോലി : '+wk,'ടെക്നീഷ്യൻ : '+tn+', '+tph].concat(tmL?['സമയം : '+tmL]:[]).concat(['എന്തെങ്കിലും മാറ്റം ഉണ്ടെങ്കിൽ ഇവിടെ അറിയിക്കുക.']);
+  var tmsg=[id,tn+', നാളെ ('+dl+') ഷെഡ്യൂൾ ചെയ്ത ജോലിയുടെ ഓർമ്മപ്പെടുത്തൽ:','ജോലി : '+wk,'കസ്റ്റമർ : '+(b.customer_name?b.customer_name+', ':'')+cph,'സ്ഥലം : '+pl].concat(tmL?['സമയം : '+tmL]:[]).concat(['പോകുന്നതിന് മുൻപ് കസ്റ്റമറെ വിളിക്കുക. പറ്റില്ലെങ്കിൽ ഉടൻ ഇവിടെ അറിയിക്കുക.']);
+  await db('update','bookings',{match:{id:b.id},data:{notes:((b.notes||'')+' | '+tag+'.').trim()}});
+  var cc=cph?await chatFor(cph):null,tc=await chatFor(tph);
+  if(cc)await send(cc,cm.join('\n'));if(tc)await send(tc,tmsg.join('\n'));log('reminder sent '+b.order_no+(cc?'':' (no customer chat)')+(tc?'':' (no technician chat)'));}
+ }catch(e){log('reminder error '+e);}}
+setInterval(remindLoop,15*60e3);setTimeout(remindLoop,60e3);
 /* v8.8: send messages typed in the dashboard from this tab (no new WhatsApp tab, so the bot keeps running) */
 var sentIds={};
 window.addEventListener('message',async function(e){var d=e.data||{};if(d.t!=='fm-send'||e.origin!=='https://fixmatekerala.com'||!d.id)return;if(sentIds[d.id])return;sentIds[d.id]=1;var res={ok:false};
@@ -495,7 +512,7 @@ openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeou
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v9.1 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v9.2 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbottake').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}if(!confirm('Bot will take this chat and read the old messages of '+(c.formattedTitle||'this customer')+' and ask only what is missing. OK?'))return;var ad='';try{var am=c.msgs.getModelsArray().find(function(m){return m.ctwaContext;});if(am)ad=String(am.ctwaContext.title||'').slice(0,80);}catch(e){}lab(c,[LBL.newq,LBL.cust]);await takeSmart(c,k,ad);log('took chat '+(c.formattedTitle||k));};
 document.getElementById('fmbottech').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open the technician chat first.');return;}var ph=phoneOf(c);if(isPartnerPhone(ph)&&!confirm('This number is already a partner. Ask the registration questions anyway?'))return;if(!confirm('Bot will treat '+(c.formattedTitle||'this chat')+' as a technician, read the old messages and ask only the missing registration questions. OK?'))return;var k=c.id._serialized;var pre=await techFromChat(c);await startTreg(c,k,pre,true);};
