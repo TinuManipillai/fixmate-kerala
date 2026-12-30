@@ -871,4 +871,22 @@ ARTICLES_DAILY = [
 <ul><li>The gutter is high up or can only be reached from the roof</li><li>The drain pipe stays blocked after flushing</li><li>The gutter is sagging, cracked or leaking at the joints</li><li>You need leaf guards or new drain covers fitted</li></ul>
 <p>FixMate Kerala offers handyman services, including gutter and terrace drain cleaning and small repairs, in North Paravur and nearby places.</p>
 """, "2026-12-29"),
+    ("dry-grass-overgrown-plot-clearing-fire-safety-kerala",
+     "Dry Grass and Overgrown Plot Around Your House? Clearing It Safely Before Summer",
+     "Why dry grass, bushes and waste around Kerala homes become a fire and snake risk from January, how to clear the plot safely, and when to call a land cleaning team.",
+     "land-cleaning", "/images/fixmate-kerala-og-v2.jpg", """
+<p>After the monsoon, grass and bushes grow fast in the compound and in empty plots next to Kerala homes. From late December the rain stops and that green growth turns dry and brown. Dry grass, fallen coconut fronds and piled up leaves catch fire easily, give snakes and rats a place to hide and hold rubbish where mosquitoes breed when the first summer rain comes. January is a good time to clear it, before the hottest months.</p>
+<div class="tip"><b>Quick tip:</b> keep a clear strip of bare or short grass ground all around the house, the cattle shed and any firewood store. A fire in dry grass has a much harder time reaching the building across a clear strip.</div>
+<h2>Why an overgrown plot is a problem in the dry season</h2>
+<ul><li>Dry grass and fronds can catch fire from a thrown matchstick, a cigarette or waste burning nearby</li><li>Snakes, rats and scorpions hide in thick bushes and in piles of leaves and coconut husk</li><li>Plastic, bottles and coconut shells hidden in the grass collect water and breed mosquitoes after rain</li></ul>
+<h2>Areas to check</h2>
+<ul><li>The compound edges and the space behind the house</li><li>Empty plots right next to your boundary wall</li><li>Areas under coconut and other trees, where fronds and husks pile up</li><li>Around the well, the water tank and the septic tank lid</li><li>Near the electric meter, the gas cylinder area and the pole stay wire</li></ul>
+<h2>How to clear it safely</h2>
+<ul><li>Wear full shoes or boots, long pants and gloves</li><li>Tap the grass with a long stick before you walk in, so snakes can move away</li><li>Cut tall grass in stages from the outside, do not reach into thick bushes by hand</li><li>Collect dry leaves and fronds and move them away from the house and from fences</li><li>Pick out plastic, bottles and shells and give them for proper waste collection</li><li>Keep children and pets indoors while a brush cutter is running</li></ul>
+<h2>Safety note</h2>
+<p>Do not burn dry grass, leaves or waste close to the house, a coconut grove or the fence next door. In dry, windy weather a small fire can spread very fast. Never burn plastic, as the smoke is harmful. Check with your panchayat or municipality about local rules on burning and waste disposal. If a grass fire starts and you cannot put it out quickly with water, move everyone away and call the fire service on 101. Do not cut grass close to electric poles or stay wires, and do not touch any fallen or low hanging line. Anyone using a brush cutter should wear eye protection.</p>
+<h2>When to call a land cleaning team</h2>
+<ul><li>The plot is large or the grass is taller than waist height</li><li>There are thick bushes, thorny plants or a lot of waste to remove</li><li>You have seen snakes in the compound</li><li>You need the plot cleared before a function, a sale or new construction</li></ul>
+<p>FixMate Kerala offers land and compound cleaning services, including grass cutting and bush clearing, in North Paravur and nearby places.</p>
+""", "2026-12-30"),
 ]
