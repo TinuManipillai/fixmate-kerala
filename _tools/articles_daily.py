@@ -889,4 +889,22 @@ ARTICLES_DAILY = [
 <ul><li>The plot is large or the grass is taller than waist height</li><li>There are thick bushes, thorny plants or a lot of waste to remove</li><li>You have seen snakes in the compound</li><li>You need the plot cleared before a function, a sale or new construction</li></ul>
 <p>FixMate Kerala offers land and compound cleaning services, including grass cutting and bush clearing, in North Paravur and nearby places.</p>
 """, "2026-12-30"),
+    ("yellow-brown-iron-stains-well-water-tiles-taps-kerala",
+     "Yellow or Brown Stains on Tiles, Taps and Buckets? Iron in Well Water and What to Do",
+     "Why well water in many Kerala homes leaves yellow and brown stains on tiles, taps, buckets and clothes, how to clean them safely, and when to call a plumber about filters.",
+     "plumber", "/images/plumber-north-paravur.jpg", """
+<p>In many Kerala homes that use well or borewell water, the bathroom tiles, taps, buckets and the inside of the water tank slowly turn yellow, orange or brown. White clothes may also start to look dull or get rusty spots. The most common reason is dissolved iron in the water. The water can look clear when it comes out of the tap, but the iron reacts with air and settles as brown stains. In the dry months, when the well level drops, the problem often gets worse.</p>
+<div class="tip"><b>Quick tip:</b> fill a clean glass or white bucket with water straight from the well and leave it for a few hours. If it turns yellow or a brown layer settles at the bottom, there is likely iron in the water.</div>
+<h2>Signs of iron in your water</h2>
+<ul><li>Yellow or brown marks on tiles, the wash basin and the toilet bowl</li><li>Brown layer or slime inside the water tank and buckets</li><li>Metallic taste or smell in the water</li><li>Stained white clothes and a yellow tint in tea</li><li>Tap aerators and shower heads getting blocked with brown deposits</li></ul>
+<h2>How to clean the stains</h2>
+<ul><li>Clean stains often, before they become thick and hard</li><li>For light stains, use a paste of baking soda or a little lemon juice or vinegar, then scrub with a soft brush and rinse well</li><li>For tiles and toilets, use a cleaner made for rust or hard water stains and follow the label</li><li>Open the tap aerator and shower head, soak them in vinegar, brush and refit</li><li>Do not use steel wool or wire brushes on taps and glazed tiles, as they leave scratches</li></ul>
+<h2>Safety note</h2>
+<p>Never mix bleach with acid cleaners, vinegar or toilet cleaners, as this can give off harmful gas. Use one product at a time, rinse well in between, keep the bathroom door and window open, and wear gloves. Keep all cleaners away from children.</p>
+<h2>Fixing the cause, not just the stains</h2>
+<ul><li>Get a water sample tested at a recognised water testing lab before choosing any filter</li><li>Based on the result, an iron removal filter or a sand and gravel filter can be fitted before the overhead tank</li><li>Clean the overhead tank and sump regularly, as iron sludge collects at the bottom</li><li>Clean or backwash the filter as advised by its maker, or it will stop working</li></ul>
+<h2>When to call a plumber</h2>
+<ul><li>Stains keep coming back quickly even after cleaning</li><li>Water flow from taps and showers is getting weak because of deposits</li><li>You want an iron removal filter fitted or an old filter serviced</li><li>The water tank needs cleaning or new valves</li></ul>
+<p>FixMate Kerala offers plumbing services, including filter fitting, tap and shower cleaning and water tank work, in North Paravur and nearby places.</p>
+""", "2026-12-31"),
 ]
