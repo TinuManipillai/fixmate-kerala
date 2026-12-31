@@ -93,7 +93,7 @@ async function startPick(chat,s,x){if(x===23){s.cur={};s.s='other';save();return
 /* Bot take this chat: read the customer's earlier messages and voice notes, then ask only what is missing */
 /* v9.2: 8 pm reminder (India time) for work scheduled tomorrow, to customer and technician */
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-async function remindLoop(){if(!live())return;try{var now=new Date(Date.now()+5.5*3600e3),h=now.getUTCHours();if(h<20)return;
+async function remindLoop(){if(!live())return;try{var now=new Date(Date.now()+5.5*3600e3),h=now.getUTCHours();if(h<20||h>=21)return;
  var tm=new Date(now.getTime()+86400e3),tds=tm.toISOString().slice(0,10),dl=tm.getUTCDate()+' '+MON[tm.getUTCMonth()];
  var r=await db('select','bookings',{select:'id,order_no,name,customer_name,phone,area,address,details,partner_name,preferred_date,preferred_time,lang,notes,items,status',match:{status:'Work scheduled',preferred_date:tds}});
  var L=(r&&r.data)||[];for(var i=0;i<L.length;i++){var b=L[i];var tag='Reminder sent for '+tds;if(String(b.notes||'').indexOf(tag)>=0||!b.partner_name)continue;
@@ -138,17 +138,17 @@ async function dpNext(d,why){await offerSet(d.bid,d.cur,d.cn,d.pid,whyTxt(why));
  await toTinu(['FixMate: '+prev+' '+why+', work sent to the next technician','','Work ID : '+d.no,'Sent to : '+d.cn+' ('+best.km.toFixed(1)+' km)','Phone : +'+d.cur]);}
 async function dpReply(d,chat,t,isV){var p=(partners||[]).find(function(x){return x.id===d.pid;})||partnerByPhone(d.cur)||{};
  if(d.step==='offer'){if(!isV&&NORE.test(t)){await dpNext(d,'said no');return true;}
-  if(!isV&&YESRE.test(t)){if(p.confirmed){d.step='cost';d.at=Date.now();await offerSet(d.bid,d.cur,d.cn,d.pid,'Said yes, cost asked');await send(chat,'Work ID : '+d.no+'\nഈ ജോലിക്ക് ഏകദേശം എത്ര രൂപ ആകും? പറയാൻ പറ്റുമെങ്കിൽ അയക്കുക.');return true;}
+  if(!isV&&YESRE.test(t)){if(p.confirmed&&d.auto6){await autoShare(d,chat);return true;}if(p.confirmed){d.step='cost';d.at=Date.now();await offerSet(d.bid,d.cur,d.cn,d.pid,'Said yes, cost asked');await send(chat,'Work ID : '+d.no+'\nഈ ജോലിക്ക് ഏകദേശം എത്ര രൂപ ആകും? പറയാൻ പറ്റുമെങ്കിൽ അയക്കുക.');return true;}
    d.step='rules';d.at=Date.now();await offerSet(d.bid,d.cur,d.cn,d.pid,'Said yes, rules sent');await send(chat,RULES_TXT);if(p.id){p.rules_sent=true;try{await db('update','partners',{match:{id:p.id},data:{rules_sent:true}});}catch(e){}}log('rules sent to '+d.cn+' for '+d.no);return true;}
   d.stop=1;await offerSet(d.bid,d.cur,d.cn,d.pid,'Replied, check chat',{reply:(isV?'(voice note)':String(t).slice(0,120))});await toTinu(['FixMate: technician replied, please check','','Work ID : '+d.no,'Technician : '+d.cn,'Reply : '+(isV?'(voice note)':String(t).slice(0,120))]);return false;}
- if(d.step==='rules'){if(!isV&&OKRE.test(t)){d.step='cost';d.at=Date.now();await offerSet(d.bid,d.cur,d.cn,d.pid,'Accepted rules, cost asked');await send(chat,'Work ID : '+d.no+'\nഈ ജോലിക്ക് ഏകദേശം എത്ര രൂപ ആകും? പറയാൻ പറ്റുമെങ്കിൽ അയക്കുക.');return true;}
+ if(d.step==='rules'){if(!isV&&OKRE.test(t)&&d.auto6){if(p.id){try{await db('update','partners',{match:{id:p.id},data:{confirmed:true}});p.confirmed=true;}catch(e){}}await autoShare(d,chat);return true;}if(!isV&&OKRE.test(t)){d.step='cost';d.at=Date.now();await offerSet(d.bid,d.cur,d.cn,d.pid,'Accepted rules, cost asked');await send(chat,'Work ID : '+d.no+'\nഈ ജോലിക്ക് ഏകദേശം എത്ര രൂപ ആകും? പറയാൻ പറ്റുമെങ്കിൽ അയക്കുക.');return true;}
   if(!isV&&NORE.test(t)){await dpNext(d,'did not accept the rules');return true;}
   d.stop=1;await offerSet(d.bid,d.cur,d.cn,d.pid,'Replied to rules, check chat',{reply:(isV?'(voice note)':String(t).slice(0,120))});await toTinu(['FixMate: technician replied to the rules, please check','','Work ID : '+d.no,'Technician : '+d.cn,'Reply : '+(isV?'(voice note)':String(t).slice(0,120))]);return false;}
  if(d.step==='cost'){d.step='done';d.done=Date.now();var b={id:d.bid,notes:d.notes};var ct=isV?'(voice note)':String(t).slice(0,120);await addNote(b,'Accepted by '+d.cn+', cost said: '+ct);await offerSet(d.bid,d.cur,d.cn,d.pid,'Accepted',{cost:ct});d.notes=b.notes;try{await db('update','bookings',{match:{id:d.bid},data:{partner_name:d.cn}});}catch(e){}
   await toTinu(['FixMate: technician accepted the work','','Work ID : '+d.no,'Technician : '+d.cn,'Phone : +'+d.cur,'Cost : '+ct]);return true;}
  return false;}
 async function dpIn(chat,ph,t,isV){var D=dpGet();for(var id in D){var d=D[id];if(d.cur===ph&&!d.stop&&d.step!=='done'){var r=await dpReply(d,chat,t,isV);dpSet(D);return r;}}return false;}
-async function followLoop(){if(!live()||!partners)return;try{var h=istHour(),day=(h>=8&&h<20);
+async function followLoop(){if(!live()||!partners)return;try{var h=istHour(),day=(h>=8&&h<21);
  var r=await db('select','bookings',{select:'id,order_no,name,area,district,notes,status,partner_name,partner_forwarded_at,items'});
  var L=((r&&r.data)||[]).filter(function(b){return b.partner_forwarded_at&&!/scheduled|done|closed|not interested|cancel|payment|paid|completed|feedback/i.test(String(b.status||''));}),now=Date.now(),D=dpGet(),FU=fuGet();
  for(var i=0;i<L.length;i++){var b=L[i];if(!b.partner_forwarded_at||!b.partner_name)continue;var ft=Date.parse(b.partner_forwarded_at);if(!(ft>0)||ft<Date.parse('2026-12-29T08:00:00Z')||now-ft>24*3600e3)continue;
@@ -161,8 +161,10 @@ async function followLoop(){if(!live()||!partners)return;try{var h=istHour(),day
   if(d.stop)continue;
   if(day&&d.step==='offer'&&d.alt&&now-d.at>=30*60e3){var ac=await chatFor(d.alt);var was=d.cur;if(ac){await send(ac,String(d.text).replace(/(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g,''));await offerSet(d.bid,was,d.cn,d.pid,'No reply in 30 min on messages number');d.cur=d.alt;d.at=now;await offerSet(d.bid,d.cur,d.cn,d.pid,'Work sent to main number');var bb={id:d.bid,notes:d.notes};await addNote(bb,'Auto: no reply in 30 min on '+d.cn+' messages number, sent to main number '+istHM());d.notes=bb.notes;log('work '+d.no+' sent to main number of '+d.cn);}d.alt='';dpSet(D);continue;}
   if(day&&(d.step==='offer'||d.step==='rules')&&now-d.at>=30*60e3){await dpNext(d,d.step==='offer'?'no reply in 30 min':'did not accept the rules in 30 min');dpSet(D);continue;}
-  if(day&&d.step==='done'&&!d.asked&&now-d.done>=2*3600e3){var tc2=await chatFor(d.cur);if(tc2){await send(tc2,'Work ID : '+d.no+'\nഈ ജോലിക്ക് കസ്റ്റമറെ വിളിച്ചോ?\n1) വിളിച്ചു\n2) ഇതുവരെ ഇല്ല');FU[d.cur]={bid:d.bid,no:d.no,tn:d.cn,step:'called',at:now};fuSet(FU);}d.asked=1;dpSet(D);log('follow-up asked '+d.no);}}
- for(var k in FU){var f=FU[k];if(!f.al&&now-f.at>3*3600e3){f.al=1;fuSet(FU);await offerSet(f.bid,k,f.tn,null,'No reply to follow-up');await toTinu(['FixMate: technician not confirmed','','Work ID : '+f.no,'Technician : '+f.tn,'Please call him.']);delete FU[k];fuSet(FU);}}
+  if(day&&d.step==='done'&&!d.asked&&now-d.done>=30*60e3){var tc2=await chatFor(d.cur);if(tc2){await send(tc2,'Work ID : '+d.no+'\nകസ്റ്റമറെ വിളിച്ചോ?');FU[d.cur]={bid:d.bid,no:d.no,tn:d.cn,step:'called',at:now,n:1};fuSet(FU);}d.asked=1;dpSet(D);log('follow-up asked '+d.no);}}
+ for(var k in FU){var f=FU[k];if(f.step==='called'&&day&&now-f.at>=30*60e3&&(f.n||0)<3){var tc3=await chatFor(k);if(tc3){await send(tc3,'Work ID : '+f.no+'\nകസ്റ്റമറെ വിളിച്ചോ?');}f.n=(f.n||0)+1;f.at=now;fuSet(FU);continue;}
+  if(f.step==='called'&&(f.n||0)>=3&&now-f.at>=30*60e3){f.al=1;fuSet(FU);await offerSet(f.bid,k,f.tn,null,'No reply to did you call');await toTinu(['FixMate: technician not answering if he called the customer','','Work ID : '+f.no,'Technician : '+f.tn,'Asked 3 times. Please call him or assign another.']);delete FU[k];fuSet(FU);continue;}
+  if(f.step!=='called'&&!f.al&&now-f.at>3*3600e3){f.al=1;fuSet(FU);await offerSet(f.bid,k,f.tn,null,'No reply to follow-up');await toTinu(['FixMate: technician not confirmed','','Work ID : '+f.no,'Technician : '+f.tn,'Please call him.']);delete FU[k];fuSet(FU);}}
 }catch(e){log('follow-up error '+e);}}
 async function fuIn(chat,ph,t,isV){var FU=fuGet(),f=FU[ph];if(!f)return false;
  if(f.step==='called'){if(/^\s*0?1\s*$/.test(t)||/വിളിച്ചു|^yes\b|^called/i.test(t)){f.step='day';f.at=Date.now();fuSet(FU);await offerSet(f.bid,ph,f.tn,null,'Accepted, called customer');await send(chat,'ഏത് ദിവസം പോകും? (ഉദാ: ഇന്ന്, നാളെ, 31 Dec)');return true;}
@@ -448,11 +450,14 @@ async function onIn(m){
  var chat=C.Chat.get(m.id.remote);if(!chat||chat.isGroup||chat.id.server==='broadcast'||chat.id.server==='newsletter')return;
  var k=chat.id._serialized,s=st[k],t=String(m.type==='chat'?(m.body||''):'').trim(),ph=phoneOf(chat),isV=(m.type==='ptt'||m.type==='audio');
  if(s&&t&&!m.id.fromMe){if(/urgent|urgently|emergency|asap|immediately|അത്യാവശ്യ|അടിയന്തര|ഉടനെ|ഇന്ന് തന്നെ/i.test(t))s.urgent=1;if(t.length>8&&!PREFILL.test(t)&&!/^\d{1,2}\s*[a-z]?$/i.test(t)){var nl=(s.notes||'');if(nl.indexOf(t.slice(0,60))<0)s.notes=(nl?nl+' / ':'')+t.slice(0,160);if(s.notes.length>500)s.notes=s.notes.slice(-500);}}
+ if(ph===TINU&&!m.id.fromMe&&m.type==='chat'&&/^\s*(WA-\S+\s*)?[0-3]\s*$/i.test(t)){try{if(await tinuIn(t))return;}catch(e){log('Tinu reply error '+e);}}
  if(m.type==='chat'&&partners)checkRulesOk(ph,t);
  if(!m.id.fromMe&&(m.type==='chat'||isV)){try{if(fuGet()[ph]&&await fuIn(chat,ph,t,isV))return;if(await dpIn(chat,ph,t,isV))return;}catch(e){log('follow-up reply error '+e);}}
+ if(!m.id.fromMe&&(m.type==='chat'||isV)&&ph!==TINU&&(!s||s.s==='tech')&&(isTechChat(chat)||isPartnerPhone(ph))){try{if(await techIn(chat,ph,m,t,isV))return;}catch(e){log('technician reply error '+e);}}
+ if(s&&s.booking&&!m.id.fromMe&&m.type==='chat'&&/urgent|urgently|emergency|asap|immediately|അത്യാവശ്യ|അടിയന്തര|ഉടനെ|ഇന്ന് തന്നെ/i.test(t)){var UA=lget('fm_ua');if(UA[k]!==t.slice(0,40)){UA[k]=t.slice(0,40);lset('fm_ua',UA);toTinu(['FixMate: customer says it is urgent','','Work ID : '+s.booking,'Message : '+t.slice(0,150),'Chat : https://wa.me/'+ph]);}}
  if(s&&!m.id.fromMe&&(m.type==='image'||m.type==='video')){var ms0=m;setTimeout(function(){mediaUp(chat,st[k]||s,ms0);},2000);}
  /* v10.4: once a booking exists, every customer message is added to it (menu numbers skipped) */
- if(s&&s.booking&&s.s!=='done'&&!m.id.fromMe&&((m.type==='chat'&&!/^\s*(\d{1,2}\s*[a-z]?([\s,]+\d{1,2}\s*[a-z]?)*|0+|99|yes|no|ok|okay|sari|shari|ശരി|അതെ|hi|hello)\s*$/i.test(t)&&!PREFILL.test(t))||m.type==='ptt'||m.type==='audio'||m.type==='location'||m.type==='image'||m.type==='video'||m.type==='document')){var mm0=m;setTimeout(function(){addMore(chat,st[k]||s,mm0);},1500);}
+ if(s&&s.booking&&!m.id.fromMe&&((m.type==='chat'&&!/^\s*(\d{1,2}\s*[a-z]?([\s,]+\d{1,2}\s*[a-z]?)*|0+|99|yes|no|ok|okay|sari|shari|ശരി|അതെ|hi|hello)\s*$/i.test(t)&&!PREFILL.test(t))||m.type==='ptt'||m.type==='audio'||m.type==='location'||m.type==='image'||m.type==='video'||m.type==='document')){var mm0=m;setTimeout(function(){addMore(chat,st[k]||s,mm0);},1500);}
  if(m.type==='chat'&&RATEQ.test(t)&&DCQ.test(t)&&!isTechChat(chat)&&!isPartnerPhone(ph)&&(!s||['human','tech'].indexOf(s.s)<0)){await send(chat,tr(s&&s.lang,DCRATE));log('deep clean rate sent '+k);if(!s){st[k]={s:'loc',lang:'ml',ts:Date.now(),last:Date.now()};save();lab(chat,[LBL.newq,LBL.cust]);await csend(chat,st[k],STARTQ);}return;}
  var ad=m.ctwaContext?String(m.ctwaContext.title||''):''; /* only the ad title: the customer ad text also says 'technicians' */
  if(!s){
@@ -572,7 +577,7 @@ async function finish(chat,s){
  await csend(chat,s,(s.notech?NOTECH+(no?'\n\nBooking number : '+no+'\nബുക്കിംഗ് നമ്പർ : '+no:''):doneMsg(no))+(night?NIGHT:'')+'\n\nFixMate Kerala');
  if(s.notech){lab(chat,[LBL.action,LBL.notech].concat(s.dist?[LBL.outside]:[]));await tinuAlert(chat,s,no);return;}
  log('done '+chat.id._serialized+(no?' '+no:''));await tinuAlert(chat,s,no);
- if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTechnician(tp.bid,tp.rec,SVC[tp.svc],s,tp.wn,tp.pl,chat);}catch(e){log('tech error '+e);}}
+ if(no&&s.techPending){var tp=s.techPending;delete s.techPending;save();try{await askTinu(tp.bid,tp.rec,SVC[tp.svc],s,tp.wn,tp.pl);}catch(e){log('tech error '+e);}}
 }
 function placeFromHist(chat,s){try{var t0=Date.now()/1000-7*86400,ms=chat.msgs.getModelsArray().filter(function(m){return m.t>t0&&(m.type==='chat');});
  for(var i=ms.length-1;i>=0;i--){var m=ms[i];if(m.id.fromMe)continue;var b=String(m.body||'').trim();if(!b||b.length>80||/^[\d\s,.\-]+$/.test(b)||PREFILL.test(b)||START_RE.test(b)||codesIn(b).length)continue;
@@ -641,8 +646,110 @@ function waitCipher(m){var done=false;function go(){if(done)return;if(m.type&&m.
 openRelay();(function lp(){loadPartners().then(function(){if(!partners)setTimeout(lp,60000);});})();setInterval(loadPartners,30*60e3);
 var _nl=0;var nl=setInterval(nudgeLoop,10*60e3);
 C.Msg.on('add',onAdd);
+/* v13.0: daily summary, ask Tinu before sending a job, technician replies saved, customer messages after booking, schedule confirm reminders, did-you-call every 30 min, nothing after 9 pm IST */
+function quiet(){var h=istHour();return h>=21||h<8;}
+function sgtNow(){return new Date(Date.now()+8*3600e3);}
+function dLbl(d){return d.getUTCDate()+' '+MON[d.getUTCMonth()];}
+function lget(k){try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return {};}}function lset(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+function d10(x){return String(x||'').replace(/\D/g,'').slice(-10);}
+function svcMl(id){var s=SVC.find(function(x){return x&&x[0]===id;});return s?s[2]:id;}
+async function placeTxt(t){var segs=String(t||'').split(/[\/,\n|]+/);for(var i=0;i<segs.length;i++){var sg=segs[i];KWS.forEach(function(x){sg=sg.replace(new RegExp(x[1].source+'\\S*','gi'),' ');});sg=sg.replace(/work|ജോലി|പണി|ആണ്|aanu|njan|ഞാൻ|ചെയ്യും|cheyyum|technician|ടെക്നീഷ്യൻ|i am|my place|place|സ്ഥലം|location|ലൊക്കേഷൻ|\d+/gi,' ').replace(/[^\u0D00-\u0D7FA-Za-z .\-]/g,' ').replace(/\s+/g,' ').trim();if(sg.length<3||sg.length>40)continue;var r=null;try{r=await geo({kind:'name',q:sg});}catch(e){}if(r&&r.ok&&r.lat)return {place:sg,district:String(r.district||'').replace(/ district$/i,''),lat:+r.lat,lng:+r.lng};}return null;}
+/* A + 5 + 6: technician replies */
+var TQK='fm_tq',OFK='fm_of';
+async function techIn(chat,ph,m,t,isV){var txt=t;if(isV){var v=await voiceText(m);txt=v?(v.ml||v.en||''):'';}
+ txt=String(txt||'').trim();if(!txt||PREFILL.test(txt)||START_RE.test(txt)||/^(hi+|hello|ok+|okay|sari|shari|ശരി|👍|🙏|thanks?|thank you|nanni|നന്ദി)[\s.!]*$/i.test(txt))return false;
+ var svcs=[];KWS.forEach(function(x){if(x[1].test(txt))svcs.push(x[0]);});var pl=await placeTxt(txt);
+ var p=partnerByPhone(ph),dl=dLbl(new Date(Date.now()+5.5*3600e3)),note=dl+': '+(isV?'(voice) ':'')+txt.slice(0,200);
+ if(p){var cur=null;try{var rr=await db('select','partners',{select:'latest,services,location,district',match:{id:p.id},limit:1});cur=rr&&rr.data&&rr.data[0];}catch(e){}cur=cur||p;
+  var up={latest:((cur.latest||'')+'\n'+note).trim().slice(-3000),updated_at:new Date().toISOString()};var sv=(cur.services||[]).slice();svcs.forEach(function(x){if(sv.indexOf(x)<0)sv.push(x);});if(sv.length!==(cur.services||[]).length)up.services=sv;
+  if(pl&&!String(cur.location||'').trim())up.location=pl.place;if(pl&&pl.district&&!cur.district)up.district=pl.district;
+  await db('update','partners',{match:{id:p.id},data:up});['services','location','district'].forEach(function(f){if(up[f])p[f]=up[f];});if(!up.services)p.services=cur.services||p.services;if(!up.location)p.location=cur.location||p.location;if(!up.district)p.district=cur.district||p.district;log('partner updated from chat '+(p.company||ph));}
+ else if(svcs.length||pl){var nm=String((chat.contact&&(chat.contact.pushname||chat.contact.name))||ph.slice(-10)).slice(0,60);var r=await db('insert','partners',{data:{company:nm,contact:nm,phone:ph.slice(-10),services:svcs,location:pl?pl.place:null,district:pl&&pl.district?pl.district:null,latest:'Added by bot from WhatsApp. '+note,rules_sent:false,confirmed:false,informed:true,active:true,sort_order:1000,source:'WhatsApp'}});
+  if(r&&!r.error){await loadPartners();p=partnerByPhone(ph);lab(chat,[LBL.tech],[LBL.cust,LBL.newq]);log('partner added by bot '+nm);}}
+ else return false;
+ if(!p)return true;
+ var Q=lget(TQK),q=Q[ph]||{};
+ if(!quiet()){
+  if(!(p.services||[]).length&&!q.work){q.work=Date.now();Q[ph]=q;lset(TQK,Q);await send(chat,'നിങ്ങൾ ഏത് ജോലിയാണ് ചെയ്യുന്നത്?');return true;}
+  if((!String(p.location||'').trim()||!p.district)&&!q.place){q.place=Date.now();Q[ph]=q;lset(TQK,Q);await send(chat,'നിങ്ങളുടെ സ്ഥലം ഏതാണ്?');return true;}}
+ try{await offerOpen(chat,p);}catch(e){log('offer error '+e);}
+ return true;}
+async function offerOpen(chat,p){if(quiet()||!(p.services||[]).length||p.active===false)return;var O=lget(OFK),ph='91'+d10(mPh(p));if(O[ph]&&Date.now()-O[ph].at<24*3600e3)return;var D=dpGet();for(var k in D){if(D[k].cur===ph&&!D[k].stop&&D[k].step!=='done')return;}
+ var pg=await geoName(pPlc(p));if(!pg)return;
+ var r=await db('select','bookings',{select:'id,order_no,name,area,district,items,status,partner_name,created_at,notes'});
+ var L=((r&&r.data)||[]).filter(function(b){return !b.partner_name&&!/^TECH-/.test(b.order_no||'')&&/Technician not assigned|No technician|Work and location got/i.test(b.status||'')&&Date.now()-Date.parse(b.created_at)<7*86400e3&&(b.items||[]).some(function(i){return i&&(p.services||[]).indexOf(i.catId)>=0;});});
+ for(var i=0;i<L.length;i++){var b=L[i];if(D[b.id]&&(D[b.id].tried||[]).indexOf(ph)>=0)continue;var bg=await geoName(String(b.area||'').split(/[,\n(]/)[0]+(b.district?', '+b.district:''));if(!bg)continue;var km=kmB(pg,bg);if(km>25)continue;
+  var it=(b.items||[]).find(function(x){return x&&(p.services||[]).indexOf(x.catId)>=0;});var pl=String(b.area||'').split(/[,(]/)[0].trim()||'-';var sm=svcMl(it.catId);
+  var txt='Work ID : '+b.order_no+'\nനിങ്ങൾ '+sm+' ജോലി ചെയ്യുന്ന ആളാണല്ലോ. '+pl+' ഭാഗത്ത് ഒരു '+sm+' ജോലി ഉണ്ട്. ചെയ്യാൻ പറ്റുമോ?\nജോലി : '+String(it.name||sm).replace(/^[^-]*-\s*/,'');
+  var c=await chatFor(mPh(p));if(!c)return;await send(c,txt);
+  D[b.id]={bid:b.id,no:b.order_no,area:b.area,district:b.district,items:b.items,notes:b.notes,ft:Date.now(),text:txt,cur:ph,cn:p.company||p.contact,pid:p.id,tried:[ph],step:'offer',at:Date.now(),auto6:1};dpSet(D);
+  O[ph]={at:Date.now(),bid:b.id};lset(OFK,O);await offerSet(b.id,ph,p.company||p.contact,p.id,'Work offered (new technician)');
+  await toTinu(['FixMate: open job offered to a technician','','Work ID : '+b.order_no,'Technician : '+(p.company||p.contact)+' ('+km.toFixed(1)+' km)','The bot sends the rules and customer details if he says yes.']);log('offered '+b.order_no+' to '+(p.company||ph));return;}}
+async function autoShare(d,chat){try{var r=await db('select','bookings',{select:'customer_name,phone,area,address,notes',match:{id:d.bid},limit:1});var b=r&&r.data&&r.data[0];if(!b)return;
+ var cph=d10(b.phone);await send(chat,['Work ID : '+d.no,'കസ്റ്റമർ : '+(b.customer_name?b.customer_name+', ':'')+cph,'സ്ഥലം : '+(b.area||'-'),'','കസ്റ്റമറെ വിളിച്ച് സമയം ഉറപ്പിക്കുക. ജോലി കഴിഞ്ഞാലും ഇടയ്ക്ക് ഇവിടെ അപ്ഡേറ്റ് ചെയ്യണം.'].join('\n'));
+ await db('update','bookings',{match:{id:d.bid},data:{partner_name:d.cn,status:'Contacts shared',notes:((b.notes||'')+' | Auto: '+d.cn+' accepted, customer details sent '+istHM()).replace(/^\s*\|\s*/,'')}});
+ d.step='done';d.done=Date.now();d.asked=1;await offerSet(d.bid,d.cur,d.cn,d.pid,'Accepted, customer details sent');
+ var FU=fuGet();FU[d.cur]={bid:d.bid,no:d.no,tn:d.cn,step:'called',at:Date.now(),n:0};fuSet(FU);
+ await toTinu(['FixMate: technician accepted, customer details sent','','Work ID : '+d.no,'Technician : '+d.cn,'Phone : +'+d.cur]);}catch(e){log('auto share error '+e);}}
+/* 2: ask Tinu before sending a new booking to a technician, wait for his reply */
+var TAK='fm_ta';
+async function askTinu(bid,rec,sv,s,wn,pl){try{if(!partners)await loadPartners();var b={id:bid,order_no:rec.order_no,area:rec.area,district:rec.district,items:rec.items};var L=(await nearList(b,[])).slice(0,3);
+ var T=lget(TAK);T[rec.order_no]={bid:bid,no:rec.order_no,wn:wn,pl:pl,voice:s.voice||'',list:L.map(function(o){return {pid:o.p.id,km:Math.round(o.km*10)/10};}),at:Date.now()};T._last=rec.order_no;lset(TAK,T);
+ var msg=['New booking '+rec.order_no,'Work : '+wn,'Place : '+(pl||'-')];
+ if(L.length){msg.push('Nearest technicians:');L.forEach(function(o,i){msg.push((i+1)+') '+(o.p.company||o.p.contact)+' '+o.km.toFixed(1)+' km'+(o.p.confirmed?'':' (rules not accepted yet)'));});msg.push('Reply '+(L.length===1?'1':L.length===2?'1 or 2':'1, 2 or 3')+' to send the job, or 0 to skip.');}
+ else msg.push('No technician found near this place. Please assign in the dashboard.');
+ await toTinu(msg);await db('update','bookings',{match:{id:bid},data:{status:'Technician not assigned'}});log('asked Tinu for '+rec.order_no);}catch(e){log('ask Tinu error '+e);}}
+async function tinuIn(t){var m=String(t).trim().match(/^(WA-\S+)?\s*([0-3])$/i);if(!m)return false;var T=lget(TAK),no=m[1]?m[1].toUpperCase():T._last,e=no&&T[no];if(!e){await toTinu(['FixMate: no booking is waiting for your choice.']);return true;}
+ var n=+m[2];if(n===0){e.skip=1;lset(TAK,T);await toTinu(['OK, '+no+' skipped. Assign it in the dashboard when ready.']);return true;}
+ var o=e.list[n-1];if(!o){await toTinu(['FixMate: there is no technician '+n+' for '+no+'.']);return true;}
+ e.pick=n;lset(TAK,T);if(quiet()){await toTinu(['OK, '+no+' will go to technician '+n+' at 8 am India time.']);return true;}
+ await sendPick(no);return true;}
+async function sendPick(no){var T=lget(TAK),e=T[no];if(!e||!e.pick||e.sent)return;var o=e.list[e.pick-1],p=(partners||[]).find(function(x){return x.id===o.pid;});if(!p){await toTinu(['FixMate: technician not found for '+no+'.']);e.sent=1;lset(TAK,T);return;}
+ var nm=(p.contact&&!/^\(|ref /i.test(p.contact)?p.contact:p.company)||'';
+ var msg='Work ID : '+no+'\n\n'+(nm?nm+', ':'')+'FixMate ൽ ഒരു പുതിയ ജോലി ഉണ്ട്:\n\nജോലി : '+e.wn+'\nസ്ഥലം : '+(e.pl||'-')+(e.voice?'\n\nകസ്റ്റമർ വോയ്സ് നോട്ടിൽ പറഞ്ഞത് : "'+String(e.voice).slice(0,400)+'"':'')+'\n\nഈ ജോലി എടുക്കാമോ? എപ്പോൾ പോകാൻ പറ്റും, ഏകദേശ റേറ്റ് എത്ര എന്നും അറിയിക്കണം. ഓക്കേ ആണെങ്കിൽ കസ്റ്റമറുടെ വിവരം അയച്ചു തരാം.\n\nFixMate Kerala';
+ var c=await chatFor(mPh(p));if(!c){await toTinu(['FixMate: could not open the chat of '+(p.company||'')+'.']);return;}
+ await send(c,msg);e.sent=1;lset(TAK,T);
+ await db('update','bookings',{match:{id:e.bid},data:{partner_name:p.company,status:'Technician assigned',partner_forwarded_at:new Date().toISOString()}});
+ await toTinu(['Sent '+no+' to '+(p.company||nm)+' ('+o.km+' km).']);log('Tinu picked '+(p.company||nm)+' for '+no);}
+async function pickLoop(){if(!live()||quiet())return;var T=lget(TAK);for(var k in T){if(k!=='_last'&&T[k]&&T[k].pick&&!T[k].sent)await sendPick(k);}}
+setInterval(pickLoop,10*60e3);
+/* 5: old technicians who did not reply to the casual message: ask the work once */
+async function oldTechLoop(){if(!live()||quiet())return;try{var Q=lget(TQK),n=0,cs=C.Chat.getModelsArray();for(var i=0;i<cs.length&&n<15;i++){var c=cs[i];if(c.isGroup||!isTechChat(c))continue;var ph=phoneOf(c);if((Q[ph]||{}).work)continue;var ms=c.msgs.getModelsArray().filter(function(m){return m.type==='chat'||m.type==='ptt';});var mi=-1;for(var j=ms.length-1;j>=0;j--){if(ms[j].id.fromMe&&/രജിസ്റ്റർ ചെയ്യാൻ പറ്റിയോ/.test(ms[j].body||'')){mi=j;break;}}if(mi<0)continue;if(ms.slice(mi+1).some(function(m){return !m.id.fromMe;}))continue;if(Date.now()/1000-ms[mi].t<24*3600)continue;
+ Q[ph]=Object.assign(Q[ph]||{},{work:Date.now()});lset(TQK,Q);await send(c,'നിങ്ങൾ ഏത് ജോലിയാണ് ചെയ്യുന്നത്?');n++;await new Promise(function(r){setTimeout(r,20000);});}if(n)log('asked work to '+n+' old technicians');}catch(e){log('old tech error '+e);}}
+setInterval(oldTechLoop,60*60e3);setTimeout(oldTechLoop,5*60e3);
+/* 7 + 8: scheduled work or contacts shared */
+var SCK='fm_sc',SCT=[30,60,120,240],SCH=360;
+async function schedLoop(){if(!live())return;try{var S=lget(SCK),first=!S._init;S._init=1;var r=await db('select','bookings',{select:'id,order_no,phone,status,partner_name,preferred_date,lang,notes'});var now=Date.now(),FU=fuGet();
+ var L=((r&&r.data)||[]).filter(function(b){return /Work scheduled|Contacts shared/.test(b.status||'')&&b.partner_name;});
+ for(var i=0;i<L.length;i++){var b=L[i],key=b.id+'|'+b.status;if(!S[key]){S[key]={at:now,n:0,skip:first?1:0};
+   var tp=pByName(b.partner_name);if(!first&&/Contacts shared/.test(b.status)&&tp){var tph='91'+d10(mPh(tp));if(!FU[tph]){FU[tph]={bid:b.id,no:b.order_no,tn:b.partner_name,step:'called',at:now,n:0};fuSet(FU);}}continue;}
+  var e=S[key];if(e.skip||e.done||quiet())continue;
+  if(/called customer|technician called|വിളിച്ചു/i.test(b.notes||'')){e.done=1;continue;}
+  var cc=await chatFor(d10(b.phone));if(!cc)continue;if(cc.msgs.getModelsArray().some(function(m){return !m.id.fromMe&&m.t*1000>e.at&&['chat','ptt','audio','image'].indexOf(m.type)>=0;})){e.done=1;continue;}
+  var mins=(now-e.at)/60e3,en=b.lang==='en',dd=b.preferred_date?new Date(b.preferred_date+'T00:00:00Z'):null,day=dd?dLbl(dd):'';
+  if(e.n<SCT.length&&mins>=SCT[e.n]){await send(cc,en?'Work ID : '+b.order_no+'\nPlease confirm the work'+(day?' for '+day:'')+'. Can the technician come?':'Work ID : '+b.order_no+'\n'+(day?day+' ന് ':'')+'ജോലി ഉറപ്പിക്കാമോ? ടെക്നീഷ്യൻ വരട്ടെ?');e.n++;log('confirm reminder '+e.n+' '+b.order_no);}
+  else if(e.n>=SCT.length&&mins>=SCH){e.done=1;await send(cc,en?'Work ID : '+b.order_no+'\nWe did not get your reply, so we are holding this work for now. Please reply when you are ready.':'Work ID : '+b.order_no+'\nനിങ്ങളുടെ മറുപടി കിട്ടാത്തതിനാൽ ഈ ജോലി ഇപ്പോൾ ഹോൾഡ് ചെയ്യുന്നു. തയ്യാറാകുമ്പോൾ മറുപടി അയക്കുക.');
+   var p=pByName(b.partner_name);if(p){var tc=await chatFor(mPh(p));if(tc)await send(tc,'Work ID : '+b.order_no+'\nകസ്റ്റമർ ഇതുവരെ ഉറപ്പിച്ചിട്ടില്ല. അവർ ഉറപ്പിക്കുന്നത് വരെ പോകേണ്ട. ഉറപ്പിച്ചാൽ ഉടനെ അറിയിക്കാം.');}
+   try{await db('update','bookings',{match:{id:b.id},data:{status:'On hold',notes:((b.notes||'')+' | Auto: customer did not confirm after 4 reminders, work on hold '+istHM()).replace(/^\s*\|\s*/,'')}});}catch(x){}
+   await toTinu(['FixMate: customer did not confirm, work put on hold','','Work ID : '+b.order_no,'Technician told not to go yet.']);}}
+ lset(SCK,S);}catch(e){log('schedule loop error '+e);}}
+setInterval(schedLoop,5*60e3);setTimeout(schedLoop,2*60e3);
+/* B: customer waiting 2 h with no reply, urgent messages */
+var CWK='fm_cw';
+async function custWaitLoop(){if(!live()||quiet())return;try{var W=lget(CWK),now=Date.now()/1000;for(var k in st){var s=st[k];if(!s||!s.booking)continue;var c=C.Chat.get(k);if(!c||isTechChat(c))continue;var ms=c.msgs.getModelsArray().filter(function(m){return ['chat','ptt','audio','image','video','location'].indexOf(m.type)>=0;});var last=ms[ms.length-1];if(!last||last.id.fromMe||last.t<START||now-last.t<2*3600)continue;var id=mid(last);if(W[k]===id)continue;W[k]=id;lset(CWK,W);
+ await toTinu(['FixMate: customer waiting 2 hours with no reply','','Work ID : '+s.booking,'Customer : '+((c.contact&&(c.contact.pushname||c.contact.name))||phoneOf(c)),'Last message : '+(last.type==='chat'?String(last.body||'').slice(0,120):'('+last.type+')'),'Chat : https://wa.me/'+phoneOf(c)]);}}catch(e){log('wait loop error '+e);}}
+setInterval(custWaitLoop,10*60e3);
+/* 1: daily summary at 8:30 pm Singapore time */
+async function dailyLoop(){if(!live())return;try{var s=sgtNow(),hm=s.getUTCHours()*60+s.getUTCMinutes();if(hm<20*60+30)return;var day=s.toISOString().slice(0,10);if(localStorage.getItem('fm_sum')===day)return;localStorage.setItem('fm_sum',day);
+ var t0=(Date.UTC(s.getUTCFullYear(),s.getUTCMonth(),s.getUTCDate())-8*3600e3)/1000,nc=0,ec=0,tr=0,pend=[];
+ C.Chat.getModelsArray().forEach(function(c){if(c.isGroup||c.id.server==='broadcast'||c.id.server==='newsletter')return;var ph=phoneOf(c);if(ph===TINU)return;var ms=c.msgs.getModelsArray().filter(function(m){return ['chat','ptt','image','video','location','audio','document'].indexOf(m.type)>=0;});var inc=ms.filter(function(m){return !m.id.fromMe&&m.t>=t0;});if(!inc.length)return;var tech=isTechChat(c)||isPartnerPhone(ph);if(tech){tr++;return;}if(ms.some(function(m){return m.t<t0;}))ec++;else nc++;var last=ms[ms.length-1];if(last&&!last.id.fromMe&&Date.now()/1000-last.t>2*3600)pend.push(String((c.contact&&(c.contact.pushname||c.contact.name))||ph).slice(0,20));});
+ var r=await db('select','bookings',{select:'order_no,name,created_at'});var B=((r&&r.data)||[]).filter(function(b){return Date.parse(b.created_at)/1000>=t0;});var nb=B.filter(function(b){return !/^TECH-/.test(b.order_no||'');}),nt=B.filter(function(b){return /^TECH-/.test(b.order_no||'');});
+ var L=['FixMate today ('+dLbl(s)+')','','New bookings : '+nb.length].concat(nb.slice(0,12).map(function(b){return '- '+b.order_no+' : '+String(b.name||'').slice(0,60);})).concat(['New customers who messaged : '+nc,'Existing customers who messaged : '+ec,'Technicians : '+nt.length+' new registrations, '+tr+' messaged us','Pending, no reply 2 h+ : '+pend.length+(pend.length?' ('+pend.slice(0,8).join(', ')+')':'')]);
+ await toTinu(L);log('daily summary sent');}catch(e){log('summary error '+e);}}
+setInterval(dailyLoop,5*60e3);setTimeout(dailyLoop,3*60e3);
+
 var box=document.createElement('div');box.id='fmbotbox';box.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;background:#ff6b1a;color:#fff;font:12px sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-box.innerHTML='<b>FixMate bot v12.3 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbotpart" title="Add this chat as a partner technician now, with his work, place and rates from his messages (no questions sent)" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#fde68a">Add as partner</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
+box.innerHTML='<b>FixMate bot v13.0 ON</b> <button id="fmbotoff" style="margin-left:6px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Stop</button> <button id="fmbotpart" title="Add this chat as a partner technician now, with his work, place and rates from his messages (no questions sent)" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#fde68a">Add as partner</button> <button id="fmbottech" title="This chat is a technician: bot reads the old messages and asks only the missing registration questions" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Technician</button> <button id="fmbottake" title="Bot takes the chat that is open now and starts with the location question" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer">Bot take this chat</button> <button id="fmbotbook" title="Save a booking now from this chat (work and place the customer gave) and send the booking number" style="margin-left:4px;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;background:#25d366;color:#fff">Make booking</button><div id="fmbotlog" style="font-size:11px;opacity:.9"></div>';
 document.body.appendChild(box);
 document.getElementById('fmbotbook').onclick=async function(){var c=C.Chat.getActive();if(!c){alert('Open a customer chat first.');return;}var k=c.id._serialized;if(isTechChat(c)){alert('This is a technician chat.');return;}var s=st[k];
  if(s&&s.bid){log('Make booking: checking '+(s.booking||'')+' ...');var t1=Date.now()/1000-7*86400,added=0;c.msgs.getModelsArray().filter(function(m){return !m.id.fromMe&&m.type==='chat'&&m.t>t1;}).forEach(function(m){codesIn(m.body).forEach(function(cd){var sv3=parseInt(cd,10);s.works=s.works||[];if(s.works.some(function(o){return o.code===cd;}))return;var ex=s.works.find(function(o){return o.svc===sv3&&!o.code;});if(ex)ex.code=cd;else s.works.push({svc:sv3,code:cd,text:''});added++;});});
