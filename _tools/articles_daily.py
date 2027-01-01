@@ -907,4 +907,26 @@ ARTICLES_DAILY = [
 <ul><li>Stains keep coming back quickly even after cleaning</li><li>Water flow from taps and showers is getting weak because of deposits</li><li>You want an iron removal filter fitted or an old filter serviced</li><li>The water tank needs cleaning or new valves</li></ul>
 <p>FixMate Kerala offers plumbing services, including filter fitting, tap and shower cleaning and water tank work, in North Paravur and nearby places.</p>
 """, "2026-12-31"),
+    ("new-year-home-maintenance-checklist-kerala",
+     "New Year Home Maintenance Checklist for Kerala Homes",
+     "A simple New Year home maintenance checklist for Kerala homes: electrical, plumbing, water tank, roof, doors, appliances and pest checks to plan the year before summer and monsoon.",
+     "handyman", "/images/handyman-north-paravur.jpg", """
+<p>The start of a new year is a good time to walk around your house and make a simple plan for the year. In Kerala, January and February are dry and calm, so it is the easiest time for repairs, painting and cleaning before the summer heat and the monsoon arrive. Small problems found now are usually cheaper and quicker to fix than the same problems found during heavy rain.</p>
+<div class="tip"><b>Quick tip:</b> take a notebook or use your phone and walk through every room, the terrace and the compound. Write down every small problem you see, then sort the list into "fix now", "before summer" and "before monsoon".</div>
+<h2>Electrical checks</h2>
+<ul><li>Press the test button on your RCCB, if you have one, as the maker advises</li><li>Look for loose, cracked or warm switches and sockets</li><li>Note any lights that flicker or fans that make noise</li><li>Check that the inverter battery and connections are clean and dry</li></ul>
+<h2>Plumbing and water</h2>
+<ul><li>Look under sinks and around toilets for slow leaks and damp patches</li><li>Check that taps close fully and the toilet flush does not keep running</li><li>Plan water tank and sump cleaning, as tanks collect sludge over the year</li><li>Check the water motor, foot valve and float switch before summer, when wells run low</li></ul>
+<h2>Roof, terrace and walls</h2>
+<ul><li>Clear dry leaves from the terrace, gutters and drain pipes</li><li>Look for cracks on the terrace, parapet and outer walls</li><li>Note damp marks or stains on ceilings from the last monsoon</li><li>The dry months are the right time for terrace waterproofing and outside painting</li></ul>
+<h2>Doors, windows and furniture</h2>
+<ul><li>Oil stiff locks, hinges and sliding tracks</li><li>Tighten loose cabinet and wardrobe hinges</li><li>Check window mosquito nets for holes before the mosquito season</li></ul>
+<h2>Appliances and pests</h2>
+<ul><li>Book an AC service before the hot months start</li><li>Clean the fridge back area and the washing machine filter</li><li>Look for termite mud lines, rat droppings and cockroaches in the kitchen</li></ul>
+<h2>Safety note</h2>
+<p>Do not open switch boards, climb onto the roof or clean a deep well or overhead tank alone. Leave electrical work, work at height and tank or well cleaning to trained workers with proper safety gear.</p>
+<h2>When to call for help</h2>
+<ul><li>Your list has many small jobs and you want them done in one visit</li><li>You find a leak, a wall crack or an electrical fault you are not sure about</li><li>You want the house ready before summer or the monsoon</li></ul>
+<p>FixMate Kerala offers handyman, electrical, plumbing and home maintenance services in North Paravur and nearby places.</p>
+""", "2027-01-01"),
 ]
