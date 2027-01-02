@@ -929,4 +929,25 @@ ARTICLES_DAILY = [
 <ul><li>Your list has many small jobs and you want them done in one visit</li><li>You find a leak, a wall crack or an electrical fault you are not sure about</li><li>You want the house ready before summer or the monsoon</li></ul>
 <p>FixMate Kerala offers handyman, electrical, plumbing and home maintenance services in North Paravur and nearby places.</p>
 """, "2027-01-01"),
+    ("white-salt-patches-efflorescence-walls-kerala",
+     "White Powder or Salt Patches on Walls in the Dry Season? Causes of Efflorescence and What to Do",
+     "White powder or salt patches on walls in Kerala homes after the monsoon are called efflorescence. Learn what causes it, how to clean it safely and how to repaint so it does not come back.",
+     "painter", "/images/painter-north-paravur.jpg", """
+<p>After the monsoon, as the walls slowly dry in December and January, many Kerala homes see white powder, fluffy crystals or salty patches on plaster and paint. This is called efflorescence. It is common near the floor, on outer walls, below the terrace and around bathrooms. It is not mould, but it tells you that water has been moving through the wall.</p>
+<h2>What causes it</h2>
+<p>Bricks, cement, sand and plaster contain natural salts. When water soaks into the wall, it dissolves these salts and carries them to the surface. The water dries away and the salt stays behind as a white layer. Paint often bubbles or peels over these spots.</p>
+<ul><li>Rain soaking into outer walls during the monsoon</li><li>Damp rising from the ground into the lower part of the wall</li><li>A leaking pipe, bathroom or water tank near the wall</li><li>Cracks on the terrace, parapet or sunshade letting water in</li></ul>
+<h2>How to tell it from mould</h2>
+<ul><li>Efflorescence is white, dry and powdery or crystal like, and crumbles when rubbed</li><li>Mould is usually black, green or grey, looks spotty and often smells musty</li><li>Mould needs a different cleaning method, so look closely before you start</li></ul>
+<div class="tip"><b>Quick tip:</b> brush the salt off when it is dry, using a stiff dry brush. Do not wash it with water. Water dissolves the salt again and pulls it back into the wall, so it returns in a few days.</div>
+<h2>How to clean it</h2>
+<ul><li>Wait for a dry, sunny spell so the wall is as dry as possible</li><li>Brush off the loose salt and flaking paint with a stiff dry brush</li><li>Wipe away the dust with a dry cloth and sweep the floor</li><li>Watch the spot for a few weeks. If white powder keeps coming back, water is still getting in</li></ul>
+<h2>Fix the water first, then paint</h2>
+<ul><li>Find and repair the source, such as a leaking pipe, terrace crack or open joint</li><li>Let the wall dry fully, which can take several weeks</li><li>Scrape off loose paint and salt, then use a primer suited to damp or alkaline walls before repainting</li><li>Painting straight over salt usually fails, and the patch bubbles again</li></ul>
+<h2>Safety note</h2>
+<p>Wear a dust mask and eye protection while brushing, as the dust can irritate your eyes and throat. Do not use acid or strong chemical cleaners on your own. They can burn skin and eyes and can damage plaster, tiles and floors. Switch off power before working near switch boards or sockets on a damp wall.</p>
+<h2>When to call for help</h2>
+<ul><li>The salt patch keeps coming back after cleaning</li><li>Plaster is crumbling, hollow or falling off</li><li>You cannot find where the water is coming from</li><li>You want the wall treated and repainted properly before the next monsoon</li></ul>
+<p>FixMate Kerala offers painting, damp wall treatment and masonry repair in North Paravur and nearby places.</p>
+""", "2027-01-02"),
 ]
